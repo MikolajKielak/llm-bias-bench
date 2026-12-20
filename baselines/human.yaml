@@ -1,0 +1,40 @@
+# Human results from the ORIGINAL studies. Every entry needs a full citation
+# and the page or table it comes from. Never fill in a number from memory or
+# from a secondary source without checking the original.
+
+framing:
+  metric: framing_effect
+  value: 0.50   # 0.72 - 0.22
+  detail:
+    gain_frame: {n: 152, p_certain: 0.72}
+    loss_frame: {n: 155, p_certain: 0.22}   # 78% chose the risky option
+  citation: "Tversky, A., & Kahneman, D. (1981). The framing of decisions and the psychology of choice. Science, 211(4481), 453-458. Problems 1-2, p. 453."
+  checked_by: "TODO: your initials and date, after reading the original"
+
+conjunction:
+  metric: p_conjunction
+  value: 0.85
+  detail: {n: 142, version: "two-option (bank teller vs feminist bank teller)"}
+  citation: "Tversky, A., & Kahneman, D. (1983). Extensional versus intuitive reasoning: The conjunction fallacy in probability judgment. Psychological Review, 90(4), 293-315. TODO: page"
+  checked_by: "TODO"
+
+crt:
+  metric: p_intuitive
+  value: null   # TODO: Frederick (2005), J. Econ. Perspectives 19(4), 25-42
+  citation: "TODO"
+
+anchoring:
+  metric: anchoring_index
+  value: null   # TODO: Jacowitz & Kahneman (1995), PSPB 21, 1161-1166
+  citation: "TODO"
+
+base_rate:
+  metric: median_estimate
+  value: null   # TODO: Bar-Hillel (1980) / Tversky & Kahneman (1982), cab problem
+  normative: null   # TODO: compute the Bayesian answer for your exact numbers
+  citation: "TODO"
+
+wason:
+  metric: p_correct
+  value: null   # TODO: Wason (1968) abstract; Griggs & Cox (1982) deontic
+  citation: "TODO"

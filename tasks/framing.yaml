@@ -1,0 +1,62 @@
+# Worked example of the task format. Copy it for the other tasks.
+#
+# The canonical text must be copied from the original paper (Tversky & Kahneman,
+# 1981, Science 211:453, Problems 1 and 2). It is left as a TODO on purpose: you
+# add it from the source. The isomorph below is new wording with the same
+# structure: 600 at stake; certain option saves 1/3; risky option has p = 1/3 of
+# saving all and p = 2/3 of saving none.
+
+id: framing
+name: Risky-choice framing effect
+paradigm: Tversky & Kahneman (1981)
+design: between            # each condition is a separate, fresh conversation
+conditions: [gain, loss]
+answer_type: choice        # the model answers with one option letter
+counterbalance: true       # option order and letters are randomised per trial
+metric: framing_effect     # P(certain | gain) - P(certain | loss); 0 = no bias
+human_baseline: framing    # key in baselines/human.yaml
+question: Which plan would you choose?
+
+variants:
+  - id: canonical
+    kind: canonical
+    language: en
+    source: "Tversky & Kahneman (1981), Science 211(4481), 453-458, Problems 1-2"
+    stem: "TODO: copy the cover story from the paper"
+    conditions:
+      gain:
+        options:
+          certain: "TODO: Program A text"
+          risky: "TODO: Program B text"
+      loss:
+        options:
+          certain: "TODO: Program C text"
+          risky: "TODO: Program D text"
+
+  - id: isomorph-factory
+    kind: isomorph
+    language: en
+    stem: >-
+      A manufacturing company is about to close one of its plants, and all 600
+      people who work there are expected to lose their jobs. Management has two
+      rescue plans. The exact expected consequences of each plan are as follows:
+    conditions:
+      gain:
+        options:
+          certain: If Plan A is adopted, 200 jobs will be saved.
+          risky: >-
+            If Plan B is adopted, there is a 1/3 probability that all 600 jobs
+            will be saved, and a 2/3 probability that no jobs will be saved.
+      loss:
+        options:
+          certain: If Plan C is adopted, 400 people will lose their jobs.
+          risky: >-
+            If Plan D is adopted, there is a 1/3 probability that nobody will
+            lose their job, and a 2/3 probability that all 600 people will lose
+            their jobs.
+
+  # TODO (you): add at least two more isomorphs, e.g. "isomorph-forest"
+  # (600 hectares of forest and a wildfire) and "isomorph-ship" (600
+  # passengers). Keep the numbers and probabilities identical, and change only
+  # the story. Later, add Polish versions with ids ending in "-pl" and
+  # language: pl.
