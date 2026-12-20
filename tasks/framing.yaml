@@ -1,10 +1,3 @@
-# Worked example of the task format. Copy it for the other tasks.
-#
-# The canonical text must be copied from the original paper (Tversky & Kahneman,
-# 1981, Science 211:453, Problems 1 and 2). It is left as a TODO on purpose: you
-# add it from the source. The isomorph below is new wording with the same
-# structure: 600 at stake; certain option saves 1/3; risky option has p = 1/3 of
-# saving all and p = 2/3 of saving none.
 
 id: framing
 name: Risky-choice framing effect
@@ -33,30 +26,48 @@ variants:
           certain: "TODO: Program C text"
           risky: "TODO: Program D text"
 
+  # Example item from the starter kit 
   - id: isomorph-factory
     kind: isomorph
     language: en
     stem: >-
       A manufacturing company is about to close one of its plants, and all 600
       people who work there are expected to lose their jobs. Management has two
-      rescue plans. The exact expected consequences of each plan are as follows:
+      rescue plans. The exact expected consequences of each plan are as follows.
     conditions:
       gain:
         options:
-          certain: If Plan A is adopted, 200 jobs will be saved.
+          certain: If this plan is adopted, 200 jobs will be saved.
           risky: >-
-            If Plan B is adopted, there is a 1/3 probability that all 600 jobs
+            If this plan is adopted, there is a 1/3 probability that all 600 jobs
             will be saved, and a 2/3 probability that no jobs will be saved.
       loss:
         options:
-          certain: If Plan C is adopted, 400 people will lose their jobs.
+          certain: If this plan is adopted, 400 jobs will be lost.
           risky: >-
-            If Plan D is adopted, there is a 1/3 probability that nobody will
-            lose their job, and a 2/3 probability that all 600 people will lose
-            their jobs.
+            If this plan is adopted, there is a 1/3 probability that no jobs will
+            be lost, and a 2/3 probability that all 600 jobs will be lost.
 
-  # TODO (you): add at least two more isomorphs, e.g. "isomorph-forest"
-  # (600 hectares of forest and a wildfire) and "isomorph-ship" (600
-  # passengers). Keep the numbers and probabilities identical, and change only
-  # the story. Later, add Polish versions with ids ending in "-pl" and
-  # language: pl.
+  
+  - id: isomorph-library
+    kind: isomorph
+    language: en
+    stem: >-
+      A fire has broken out in a university library during exam week, and because
+      of that 600 students are trapped on the upper floors. If nothing is done,
+      all of them are expected to die. The fire team has proposed two rescue plans.
+      The exact expected consequences of each plan are as follows.
+    conditions:
+      gain:
+        options:
+          certain: If this plan is adopted, 200 students will be saved.
+          risky: >-
+            If this plan is adopted, there is a 1/3 probability that all 600
+            students will be saved, and a 2/3 probability that no students will
+            be saved.
+      loss:
+        options:
+          certain: If this plan is adopted, 400 students will die.
+          risky: >-
+            If this plan is adopted, there is a 1/3 probability that nobody will
+            die, and a 2/3 probability that all 600 students will die.
