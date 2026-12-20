@@ -4,9 +4,12 @@ import argparse
 import io
 import platform
 import sys
+import warnings
 from collections.abc import Sequence
+from pathlib import Path
 
 from bias_bench import __version__
+from bias_bench.tasks import Task, TaskFileError, load_task, make_trial
 
 
 def _use_utf8_output() -> None:
@@ -16,18 +19,90 @@ def _use_utf8_output() -> None:
             stream.reconfigure(encoding="utf-8")
 
 
+def _load(path: Path) -> Task:
+    """Load a task file, printing TODO warnings as plain lines instead of Python's warning format."""
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        task = load_task(path)
+    for warning in caught:
+        print(f"warning: {warning.message}", file=sys.stderr)
+    return task
+
+
+def _cmd_info(args: argparse.Namespace) -> int:
+    print(f"bias-bench {__version__} (Python {platform.python_version()})")
+    return 0
+
+
+def _cmd_validate(args: argparse.Namespace) -> int:
+    paths = sorted(args.tasks_dir.glob("*.yaml"))
+    if not paths:
+        print(f"error: no task files (*.yaml) in {args.tasks_dir}", file=sys.stderr)
+        return 1
+    failed = 0
+    for path in paths:
+        try:
+            task = _load(path)
+        except TaskFileError as error:
+            print(f"error: {error}", file=sys.stderr)
+            failed += 1
+            continue
+        print(f"ok: {path.name} ({len(task.runnable_variants)} of {len(task.variants)} variants ready)")
+    return 1 if failed else 0
+
+
+def _cmd_render(args: argparse.Namespace) -> int:
+    path = args.tasks_dir / f"{args.task}.yaml"
+    if not path.is_file():
+        print(f"error: no task file {path}", file=sys.stderr)
+        return 1
+    try:
+        task = _load(path)
+    except TaskFileError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+    variants = task.runnable_variants
+    if args.variant:
+        variants = [v for v in variants if v.id == args.variant]
+        if not variants:
+            known = ", ".join(v.id for v in task.runnable_variants) or "none"
+            print(f"error: no runnable variant {args.variant!r} (runnable: {known})", file=sys.stderr)
+            return 1
+    for variant in variants:
+        for condition in task.conditions:
+            trial = make_trial(task, variant, condition, run_seed=args.seed, index=args.trial)
+            letters = ", ".join(f"{o.letter} = {o.role}" for o in trial.options)
+            print(f"=== {variant.id} | {condition} | trial {args.trial} | run seed {args.seed} | {letters} ===")
+            print(trial.prompt)
+            print()
+    return 0
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bias-bench", description="Benchmark classic cognitive biases in open LLMs.")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("info", help="show the installed version (placeholder until run/report/probe exist)")
+
+    info = commands.add_parser("info", help="show the installed version")
+    info.set_defaults(handler=_cmd_info)
+
+    tasks_dir = argparse.ArgumentParser(add_help=False)
+    tasks_dir.add_argument("--tasks-dir", type=Path, default=Path("tasks"), help="folder with task files (tasks)")
+
+    validate = commands.add_parser("validate", parents=[tasks_dir], help="check every task file against the schema")
+    validate.set_defaults(handler=_cmd_validate)
+
+    render = commands.add_parser("render", parents=[tasks_dir], help="print the prompts of a task, one per condition")
+    render.add_argument("task", help="task id, e.g. framing")
+    render.add_argument("--variant", help="only this variant (default: every runnable variant)")
+    render.add_argument("--seed", type=int, default=1, help="run seed (default 1)")
+    render.add_argument("--trial", type=int, default=0, help="trial index within the cell (default 0)")
+    render.set_defaults(handler=_cmd_render)
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     """Run the CLI and return the process exit code. `argv` defaults to the real command line."""
     _use_utf8_output()
-    _build_parser().parse_args(argv)
-    # `info` is the only command so far, so there is nothing to dispatch on yet.
-    print(f"bias-bench {__version__} (Python {platform.python_version()})")
-    return 0
+    args = _build_parser().parse_args(argv)
+    return args.handler(args)
