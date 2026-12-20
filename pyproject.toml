@@ -1,0 +1,42 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bias-bench"
+version = "0.1.0"
+description = "A small, reproducible benchmark of classic cognitive biases in open language models"
+readme = "README.md"
+requires-python = ">=3.13"
+authors = [{ name = "Mikołaj Kielak" }]
+dependencies = [
+    "httpx",
+    "numpy",
+    "pandas",
+    "pydantic>=2",
+    "pyyaml",
+    "scipy",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "ruff",
+]
+
+[project.scripts]
+bias-bench = "bias_bench.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["bias_bench"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, import sorting, likely bugs, modern syntax
+select = ["E", "W", "F", "I", "B", "UP"]
