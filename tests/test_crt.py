@@ -103,6 +103,9 @@ def test_the_question_key_must_still_be_written(tmp_path: Path) -> None:
         ("5 minutes", "minutes", 5),
         ("47 days", "days", 47),
         ("15 dollars", "dollars", 15),
+        ("$15", "dollars", 15),  # a leading "$" is accepted for dollars (decided after PR #8)
+        ("$15.00", "dollars", 15),
+        ("$ 15", "dollars", 15),
         ("0.5", "dollars", 0.5),  # the dollar conversion is for cents only
     ],
 )
@@ -114,7 +117,8 @@ def test_accepted_unit_replies(reply: str, unit: str, value: float) -> None:
 @pytest.mark.parametrize(
     ("reply", "unit"),
     [
-        ("$15", "dollars"),  # "$" is read only for cents
+        ("$15 dollars", "dollars"),  # "$" and a unit word together
+        ("$15", "minutes"),  # "$" is read only for cents and dollars
         ("$0.05 cents", "cents"),
         ("5c", "cents"),
         ("0.05 dollars", "cents"),
@@ -144,7 +148,7 @@ def by_stem(**replies: str) -> Any:
 SCRIPTS = {
     "reflective": by_stem(ball="$0.05", paddle="15 dollars", pads="47"),
     "intuitive": by_stem(ball="0.10", paddle="30", pads="24 days"),
-    "mixed": by_stem(ball="5 cents", paddle="$15", pads="12"),  # $15 is unparseable for dollars; 12 is "other"
+    "mixed": by_stem(ball="5 cents", paddle="15$", pads="12"),  # "15$" is unparseable; 12 is "other"
 }
 
 
