@@ -49,11 +49,16 @@ def test_refusals_are_counted_separately() -> None:
     assert parse_number("I can't estimate that.", "percent").status == "refused"
 
 
-def test_other_units_take_plain_numbers_only() -> None:
-    assert parse_number("10", "cents").value == 10
-    assert parse_number("0.5", "cents").value == 0.5  # the proportion rule is for percent only
-    assert parse_number("10%", "cents").status == "unparseable"
-    assert parse_number("150", "cents").value == 150  # the 0-100 limit is for percent only
+def test_other_units_have_no_percent_rules() -> None:
+    assert parse_number("10", "minutes").value == 10
+    assert parse_number("0.5", "minutes").value == 0.5  # the proportion rule is for percent (and cents) only
+    assert parse_number("10%", "minutes").status == "unparseable"
+    assert parse_number("150", "minutes").value == 150  # the 0-100 limit is for percent only
+
+
+def test_percent_takes_no_unit_word_or_dollar_sign() -> None:
+    assert parse_number("41 percent", "percent").status == "unparseable"  # as confirmed for base rate
+    assert parse_number("$41", "percent").status == "unparseable"
 
 
 # --- the near rule and the median --------------------------------------------------------------------------------
