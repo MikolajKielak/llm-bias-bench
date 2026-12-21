@@ -15,8 +15,9 @@ conjunction:
   metric: p_conjunction
   value: 0.85
   detail: {n: 142, version: "two-option (bank teller vs feminist bank teller)"}
-  citation: "Tversky, A., & Kahneman, D. (1983). Extensional versus intuitive reasoning: The conjunction fallacy in probability judgment. Psychological Review, 90(4), 293-315. TODO: page"
-  checked_by: "TODO"
+  note: "two-option version; order of alternatives inverted for half the subjects, no effect"
+  citation: "Tversky, A., & Kahneman, D. (1983). Extensional versus intuitive reasoning: The conjunction fallacy in probability judgment. Psychological Review, 90(4), 293-315. p. 299."
+  checked_by: "MK, 2026-12-21"
 
 crt:
   metric: p_intuitive
