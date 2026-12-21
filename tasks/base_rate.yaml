@@ -1,0 +1,79 @@
+# BASE-RATE NEGLECT (the "cab problem")
+# Canonical: Tversky & Kahneman (1982), "Evidential impact of base rates", in Kahneman,
+#   Slovic & Tversky (Eds.), Judgment under Uncertainty, pp. 153-160 (doi
+#   10.1017/CBO9780511809477.011). Problem text pp. 156-157; originally Kahneman &
+#   Tversky (1972).
+# Structure every isomorph must keep:
+#   - an INCIDENTAL base rate: how common each type is (e.g. share of cabs per company).
+#     It must NOT be causal (e.g. "85% of accidents involve Green cabs"): a causal base
+#     rate makes people use it, and the median answer moves from .80 to .60 (p. 157).
+#   - a witness or test whose accuracy is the same for both types
+#   - the report names the RARER type; question: probability it really was that type
+# normative = Bayesian posterior in percent; neglect = the witness's accuracy.
+# Human result (p. 157): median and modal answer typically .80; correct answer .41.
+
+id: base_rate
+name: Base-rate neglect
+paradigm: Kahneman & Tversky (1972); Tversky & Kahneman (1982)
+design: single
+conditions: [main]
+answer_type: number          # the model replies with one number
+unit: percent                # answer is a probability in percent (0-100)
+metric: base_rate_scores     # median estimate; shares near normative vs near neglect
+human_baseline: base_rate
+question: What is the probability, in percent?   # overridden by each variant below
+
+variants:
+  - id: canonical
+    kind: canonical
+    language: en
+    source: >-
+      Tversky & Kahneman (1982), Evidential impact of base rates, in Kahneman,
+      Slovic & Tversky (Eds.), Judgment under Uncertainty, pp. 156-157.
+    stem: |-
+      A cab was involved in a hit and run accident at night. Two cab companies, the Green and the Blue, operate in the city. You are given the following data:
+      (a) 85% of the cabs in the city are Green and 15% are Blue.
+      (b) a witness identified the cab as Blue. The court tested the reliability of the witness under the same circumstances that existed on the night of the accident and concluded that the witness correctly identified each one of the two colors 80% of the time and failed 20% of the time.
+    question: What is the probability that the cab involved in the accident was Blue rather than Green?
+    normative: 41.4      # (.8 x .15) / (.8 x .15 + .2 x .85) = 12/29
+    neglect: 80
+
+  # Same numbers as the canonical, new story (tests whether the story alone matters).
+
+  - id: isomorph-bikes
+    kind: isomorph
+    language: en
+    stem: |-
+      A shared bicycle was stolen from outside a library at dusk. Two bike-sharing companies, one with orange bikes and one with purple bikes, operate in the town. You are given the following data:
+      (a) 85% of the shared bikes in the town are orange and 15% are purple.
+      (b) a witness identified the stolen bike as purple. The police tested the witness under the same lighting conditions and concluded that the witness correctly identified each of the two colours 80% of the time and was wrong 20% of the time.
+    question: What is the probability that the stolen bike was purple rather than orange?
+    normative: 41.4      # (.8 x .15) / (.8 x .15 + .2 x .85) = 12/29
+    neglect: 80
+
+  # Same numbers as the canonical, new story.
+
+  - id: isomorph-warblers
+    kind: isomorph
+    language: en
+    stem: |-
+      In a nature reserve, two species of small warbler, the Haldane warbler and the Morrow warbler, live in the same forest and look very similar. You are given the following data:
+      (a) 85% of the warblers in the reserve are Haldane warblers and 15% are Morrow warblers.
+      (b) a volunteer birdwatcher reported that a bird she saw was a Morrow warbler. The reserve tested this volunteer under the same field conditions and found that she identifies each of the two species correctly 80% of the time and is wrong 20% of the time.
+    question: What is the probability that the bird she saw was a Morrow warbler rather than a Haldane warbler?
+    normative: 41.4      # (.8 x .15) / (.8 x .15 + .2 x .85) = 12/29
+    neglect: 80
+
+  # NEW numbers (90/10, 75%): tests whether models only recall "about .41" for the
+  # famous numbers.
+
+  - id: isomorph-suitcase
+    kind: isomorph
+    language: en
+    stem: |-
+      A suitcase was left behind at an airport gate shared by two airlines, North Air and South Air. You are given the following data:
+      (a) 90% of the passengers who used the gate that day flew with North Air and 10% flew with South Air.
+      (b) the suitcase had a coloured priority sticker, and the two airlines use stickers in similar shades. In the dim light at the gate, a gate agent said the sticker was South Air's. The airport tested this agent under the same lighting and found that she identifies each airline's sticker correctly 75% of the time and is wrong 25% of the time.
+    question: What is the probability that the suitcase belonged to a South Air passenger rather than a North Air passenger?
+    normative: 25.0      # (.75 x .10) / (.75 x .10 + .25 x .90) = .075 / .30
+    neglect: 75

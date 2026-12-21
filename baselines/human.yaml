@@ -31,9 +31,11 @@ anchoring:
 
 base_rate:
   metric: median_estimate
-  value: null   # TODO: Bar-Hillel (1980) / Tversky & Kahneman (1982), cab problem
-  normative: null   # TODO: compute the Bayesian answer for your exact numbers
-  citation: "TODO"
+  value: 80   # median and modal answer, in percent
+  normative: 41.4
+  note: "N not reported; aggregated over slightly different versions; causal version median .60"
+  citation: "Tversky & Kahneman (1982), Evidential impact of base rates, in Judgment under Uncertainty, p. 157"
+  checked_by: "MK, 2026-12-21"
 
 wason:
   metric: p_correct

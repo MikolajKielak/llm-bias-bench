@@ -20,7 +20,7 @@ from bias_bench import __version__
 from bias_bench.cache import DiskCache, cache_key
 from bias_bench.config import ModelConfig, RunConfig
 from bias_bench.models import Completion, GenerationParams, Model, ModelError, OllamaModel, OpenAICompatibleModel
-from bias_bench.parse import parse_choice
+from bias_bench.parse import ParsedChoice, ParsedNumber, parse_choice, parse_number
 from bias_bench.tasks import LAYOUT_SCHEME, Task, Trial, iter_trials, load_task
 
 RAW_SCHEMA_VERSION = 1
@@ -138,7 +138,14 @@ def _record(
     latency_s: float,
     from_cache: bool,
 ) -> dict[str, Any]:
-    parsed = parse_choice(completion.text, [o.letter for o in trial.options])
+    parsed: ParsedChoice | ParsedNumber
+    if trial.answer_type == "number":
+        parsed = parse_number(completion.text, trial.unit)
+        letter, value = None, parsed.value
+    else:
+        parsed = parse_choice(completion.text, [o.letter for o in trial.options])
+        letter, value = parsed.letter, None
+    variant = next(v for v in task.variants if v.id == trial.variant_id)
     return {
         "schema_version": RAW_SCHEMA_VERSION,
         "run_id": config.run_id,
@@ -158,15 +165,19 @@ def _record(
         "model": {"adapter": model.adapter, "tag": model.tag, "digest": model.digest},
         "params": params.model_dump(),
         "prompt": trial.prompt,
-        "options": [o.model_dump() for o in trial.options],  # in the order shown
+        "answer_type": trial.answer_type,
+        "unit": trial.unit,
+        "answer_key": task.answer_key(variant),  # what the reply is scored against, e.g. normative and neglect
+        "options": [o.model_dump() for o in trial.options],  # in the order shown; empty for number tasks
         "response": completion.text,
         "thinking": completion.thinking,
         "truncated": completion.truncated,
         "prompt_tokens": completion.prompt_tokens,
         "output_tokens": completion.output_tokens,
         "parse_status": parsed.status,
-        "parsed_letter": parsed.letter,
-        "parsed_role": trial.role_of(parsed.letter) if parsed.letter else None,
+        "parsed_letter": letter,
+        "parsed_role": trial.role_of(letter) if letter else None,
+        "parsed_value": value,  # number tasks only
         "latency_s": round(latency_s, 3),
         "from_cache": from_cache,
     }
@@ -257,7 +268,8 @@ class ModelSummary:
     refused: int
     unparseable: int
     truncated: int
-    chose_first: int  # among ok answers: picked the first-listed option (letter A), the position-bias check
+    choice_ok: int  # ok answers to choice tasks, the denominator of chose_first
+    chose_first: int  # among those: picked the first-listed option (letter A), the position-bias check
 
     @property
     def invalid_rate(self) -> float:
@@ -278,8 +290,10 @@ def summarize(path: Path) -> tuple[list[ModelSummary], int]:
             refused=sum(r["parse_status"] == "refused" for r in records),
             unparseable=sum(r["parse_status"] == "unparseable" for r in records),
             truncated=sum(bool(r["truncated"]) for r in records),
+            choice_ok=sum(r["parse_status"] == "ok" and bool(r["options"]) for r in records),
             chose_first=sum(
-                r["parse_status"] == "ok" and r["parsed_letter"] == r["options"][0]["letter"] for r in records
+                r["parse_status"] == "ok" and bool(r["options"]) and r["parsed_letter"] == r["options"][0]["letter"]
+                for r in records
             ),
         )
         for tag, records in by_tag.items()

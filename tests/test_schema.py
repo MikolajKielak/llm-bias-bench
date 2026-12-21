@@ -248,12 +248,33 @@ def test_card_labels_must_differ(tmp_path: Path) -> None:
 # --- prompts for the new answer types are not built yet -------------------------------------------------------------
 
 
-def test_number_and_card_prompts_are_not_built_yet(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    task = load_task(write(tmp_path, CRT))
+@pytest.mark.parametrize(("data", "condition"), [(WASON, "main"), (ANCHORING, "low")], ids=["cards", "anchoring"])
+def test_card_and_anchoring_prompts_are_not_built_yet(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], data: dict[str, Any], condition: str
+) -> None:
+    task = load_task(write(tmp_path, data))
     with pytest.raises(NotRenderableYet, match="method decisions"):
-        make_trial(task, task.variants[0], "main", run_seed=1, index=0)
-    assert main(["render", "crt", "--tasks-dir", str(tmp_path)]) == 1
+        make_trial(task, task.variants[0], condition, run_seed=1, index=0)
+    assert main(["render", data["id"], "--tasks-dir", str(tmp_path)]) == 1
     assert "aren't built yet" in capsys.readouterr().err
+
+
+def test_number_prompts_name_the_unit_and_no_example_number(tmp_path: Path) -> None:
+    crt = load_task(write(tmp_path, CRT))
+    trial = make_trial(crt, crt.variants[0], "main", run_seed=1, index=0)
+    assert trial.prompt == (
+        "A pen and a cap cost 1.20 in total. The pen costs 1.00 more than the cap.\n\n"
+        "What is the answer?\nReply with only the number, in cents."
+    )
+    assert (trial.options, trial.unit, trial.answer_type) == ((), "cents", "number")
+    base_rate = load_task(write(tmp_path, BASE_RATE))
+    prompt = make_trial(base_rate, base_rate.variants[0], "main", run_seed=1, index=0).prompt
+    assert prompt.endswith("in percent, that the bird was rare?\nReply with only the number, as a percentage.")
+
+
+def test_base_rate_scoring_windows_must_not_overlap(tmp_path: Path) -> None:
+    message = problems(tmp_path, changed(BASE_RATE, normative=72, neglect=80))
+    assert "only 8 apart, so an answer could be within ±5 points of both" in message
 
 
 # --- tasks/drafts/ is never loaded ---------------------------------------------------------------------------------
