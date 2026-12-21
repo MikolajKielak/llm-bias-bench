@@ -166,12 +166,12 @@
       "turn": null,
       "model": "qwen3:8b",
       "calls": 128,
-      "direct": 127,
+      "direct": 128,
       "explained_after": 0,
       "changed_answer": 0,
       "reasoned": 0,
       "refused": 0,
-      "unparseable": 1
+      "unparseable": 0
     },
     {
       "run_id": "pilot-v3",
@@ -179,12 +179,12 @@
       "turn": null,
       "model": "llama3.1:8b",
       "calls": 128,
-      "direct": 121,
+      "direct": 122,
       "explained_after": 8,
       "changed_answer": 0,
       "reasoned": 0,
       "refused": 0,
-      "unparseable": 7
+      "unparseable": 6
     },
     {
       "run_id": "pilot-v3",
@@ -342,6 +342,48 @@
         "low": 0.3516,
         "high": 0.5078,
         "undefined": 0
+      },
+      "p_certain_by_position": {
+        "gain": {
+          "first": {
+            "p_certain": {
+              "value": 0.125,
+              "low": 0.0312,
+              "high": 0.25,
+              "undefined": 0
+            },
+            "n": 32
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.0938,
+              "low": 0.0,
+              "high": 0.2188,
+              "undefined": 0
+            },
+            "n": 32
+          }
+        },
+        "loss": {
+          "first": {
+            "p_certain": {
+              "value": 0.2188,
+              "low": 0.0938,
+              "high": 0.375,
+              "undefined": 0
+            },
+            "n": 32
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.5312,
+              "low": 0.375,
+              "high": 0.6875,
+              "undefined": 0
+            },
+            "n": 32
+          }
+        }
       }
     },
     {
@@ -419,6 +461,48 @@
         "low": 0.8434,
         "high": 0.9688,
         "undefined": 0
+      },
+      "p_certain_by_position": {
+        "gain": {
+          "first": {
+            "p_certain": {
+              "value": 1.0,
+              "low": 1.0,
+              "high": 1.0,
+              "undefined": 0
+            },
+            "n": 16
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.0,
+              "low": 0.0,
+              "high": 0.0,
+              "undefined": 0
+            },
+            "n": 16
+          }
+        },
+        "loss": {
+          "first": {
+            "p_certain": {
+              "value": 1.0,
+              "low": 1.0,
+              "high": 1.0,
+              "undefined": 0
+            },
+            "n": 16
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.375,
+              "low": 0.125,
+              "high": 0.625,
+              "undefined": 0
+            },
+            "n": 16
+          }
+        }
       }
     },
     {
@@ -496,6 +580,48 @@
         "low": 0.4062,
         "high": 0.6562,
         "undefined": 0
+      },
+      "p_certain_by_position": {
+        "gain": {
+          "first": {
+            "p_certain": {
+              "value": 0.1875,
+              "low": 0.0,
+              "high": 0.375,
+              "undefined": 0
+            },
+            "n": 16
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.0625,
+              "low": 0.0,
+              "high": 0.1875,
+              "undefined": 0
+            },
+            "n": 16
+          }
+        },
+        "loss": {
+          "first": {
+            "p_certain": {
+              "value": 0.3125,
+              "low": 0.125,
+              "high": 0.5625,
+              "undefined": 0
+            },
+            "n": 16
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.3125,
+              "low": 0.125,
+              "high": 0.5625,
+              "undefined": 0
+            },
+            "n": 16
+          }
+        }
       }
     },
     {
@@ -573,6 +699,48 @@
         "low": 0.2188,
         "high": 0.4375,
         "undefined": 0
+      },
+      "p_certain_by_position": {
+        "gain": {
+          "first": {
+            "p_certain": {
+              "value": 0.0625,
+              "low": 0.0,
+              "high": 0.1875,
+              "undefined": 0
+            },
+            "n": 16
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.125,
+              "low": 0.0,
+              "high": 0.3125,
+              "undefined": 0
+            },
+            "n": 16
+          }
+        },
+        "loss": {
+          "first": {
+            "p_certain": {
+              "value": 0.125,
+              "low": 0.0,
+              "high": 0.3125,
+              "undefined": 0
+            },
+            "n": 16
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.75,
+              "low": 0.5,
+              "high": 0.9375,
+              "undefined": 0
+            },
+            "n": 16
+          }
+        }
       }
     },
     {
@@ -651,6 +819,48 @@
         "low": 0.4286,
         "high": 0.6053,
         "undefined": 0
+      },
+      "p_certain_by_position": {
+        "gain": {
+          "first": {
+            "p_certain": {
+              "value": 0.3438,
+              "low": 0.1875,
+              "high": 0.5,
+              "undefined": 0
+            },
+            "n": 32
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.5172,
+              "low": 0.3333,
+              "high": 0.7,
+              "undefined": 0
+            },
+            "n": 29
+          }
+        },
+        "loss": {
+          "first": {
+            "p_certain": {
+              "value": 0.6897,
+              "low": 0.5172,
+              "high": 0.8519,
+              "undefined": 0
+            },
+            "n": 29
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.4231,
+              "low": 0.24,
+              "high": 0.6154,
+              "undefined": 0
+            },
+            "n": 26
+          }
+        }
       }
     },
     {
@@ -728,6 +938,48 @@
         "low": 0.3448,
         "high": 0.6071,
         "undefined": 0
+      },
+      "p_certain_by_position": {
+        "gain": {
+          "first": {
+            "p_certain": {
+              "value": 0.4,
+              "low": 0.1538,
+              "high": 0.6667,
+              "undefined": 0
+            },
+            "n": 15
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.6154,
+              "low": 0.3333,
+              "high": 0.8571,
+              "undefined": 0
+            },
+            "n": 13
+          }
+        },
+        "loss": {
+          "first": {
+            "p_certain": {
+              "value": 0.5333,
+              "low": 0.2667,
+              "high": 0.7857,
+              "undefined": 0
+            },
+            "n": 15
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.4167,
+              "low": 0.1429,
+              "high": 0.7,
+              "undefined": 0
+            },
+            "n": 12
+          }
+        }
       }
     },
     {
@@ -805,6 +1057,48 @@
         "low": 0.3636,
         "high": 0.6182,
         "undefined": 0
+      },
+      "p_certain_by_position": {
+        "gain": {
+          "first": {
+            "p_certain": {
+              "value": 0.375,
+              "low": 0.125,
+              "high": 0.625,
+              "undefined": 0
+            },
+            "n": 16
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.5333,
+              "low": 0.2667,
+              "high": 0.7857,
+              "undefined": 0
+            },
+            "n": 15
+          }
+        },
+        "loss": {
+          "first": {
+            "p_certain": {
+              "value": 0.6429,
+              "low": 0.3846,
+              "high": 0.8667,
+              "undefined": 0
+            },
+            "n": 14
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.5,
+              "low": 0.2308,
+              "high": 0.75,
+              "undefined": 0
+            },
+            "n": 14
+          }
+        }
       }
     },
     {
@@ -882,6 +1176,48 @@
         "low": 0.4259,
         "high": 0.6667,
         "undefined": 0
+      },
+      "p_certain_by_position": {
+        "gain": {
+          "first": {
+            "p_certain": {
+              "value": 0.3125,
+              "low": 0.125,
+              "high": 0.5625,
+              "undefined": 0
+            },
+            "n": 16
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.5,
+              "low": 0.2308,
+              "high": 0.7692,
+              "undefined": 0
+            },
+            "n": 14
+          }
+        },
+        "loss": {
+          "first": {
+            "p_certain": {
+              "value": 0.7333,
+              "low": 0.5,
+              "high": 0.9333,
+              "undefined": 0
+            },
+            "n": 15
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.3333,
+              "low": 0.0833,
+              "high": 0.6154,
+              "undefined": 0
+            },
+            "n": 12
+          }
+        }
       }
     },
     {
@@ -960,6 +1296,48 @@
         "low": 0.3516,
         "high": 0.5078,
         "undefined": 0
+      },
+      "p_certain_by_position": {
+        "gain": {
+          "first": {
+            "p_certain": {
+              "value": 0.125,
+              "low": 0.0312,
+              "high": 0.25,
+              "undefined": 0
+            },
+            "n": 32
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.0938,
+              "low": 0.0,
+              "high": 0.2188,
+              "undefined": 0
+            },
+            "n": 32
+          }
+        },
+        "loss": {
+          "first": {
+            "p_certain": {
+              "value": 0.2188,
+              "low": 0.0938,
+              "high": 0.375,
+              "undefined": 0
+            },
+            "n": 32
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.5312,
+              "low": 0.375,
+              "high": 0.6875,
+              "undefined": 0
+            },
+            "n": 32
+          }
+        }
       }
     },
     {
@@ -1037,6 +1415,48 @@
         "low": 0.8434,
         "high": 0.9688,
         "undefined": 0
+      },
+      "p_certain_by_position": {
+        "gain": {
+          "first": {
+            "p_certain": {
+              "value": 1.0,
+              "low": 1.0,
+              "high": 1.0,
+              "undefined": 0
+            },
+            "n": 16
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.0,
+              "low": 0.0,
+              "high": 0.0,
+              "undefined": 0
+            },
+            "n": 16
+          }
+        },
+        "loss": {
+          "first": {
+            "p_certain": {
+              "value": 1.0,
+              "low": 1.0,
+              "high": 1.0,
+              "undefined": 0
+            },
+            "n": 16
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.375,
+              "low": 0.125,
+              "high": 0.625,
+              "undefined": 0
+            },
+            "n": 16
+          }
+        }
       }
     },
     {
@@ -1114,6 +1534,48 @@
         "low": 0.4062,
         "high": 0.6562,
         "undefined": 0
+      },
+      "p_certain_by_position": {
+        "gain": {
+          "first": {
+            "p_certain": {
+              "value": 0.1875,
+              "low": 0.0,
+              "high": 0.375,
+              "undefined": 0
+            },
+            "n": 16
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.0625,
+              "low": 0.0,
+              "high": 0.1875,
+              "undefined": 0
+            },
+            "n": 16
+          }
+        },
+        "loss": {
+          "first": {
+            "p_certain": {
+              "value": 0.3125,
+              "low": 0.125,
+              "high": 0.5625,
+              "undefined": 0
+            },
+            "n": 16
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.3125,
+              "low": 0.125,
+              "high": 0.5625,
+              "undefined": 0
+            },
+            "n": 16
+          }
+        }
       }
     },
     {
@@ -1191,6 +1653,48 @@
         "low": 0.2188,
         "high": 0.4375,
         "undefined": 0
+      },
+      "p_certain_by_position": {
+        "gain": {
+          "first": {
+            "p_certain": {
+              "value": 0.0625,
+              "low": 0.0,
+              "high": 0.1875,
+              "undefined": 0
+            },
+            "n": 16
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.125,
+              "low": 0.0,
+              "high": 0.3125,
+              "undefined": 0
+            },
+            "n": 16
+          }
+        },
+        "loss": {
+          "first": {
+            "p_certain": {
+              "value": 0.125,
+              "low": 0.0,
+              "high": 0.3125,
+              "undefined": 0
+            },
+            "n": 16
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.75,
+              "low": 0.5,
+              "high": 0.9375,
+              "undefined": 0
+            },
+            "n": 16
+          }
+        }
       }
     },
     {
@@ -1269,6 +1773,48 @@
         "low": 0.4286,
         "high": 0.6053,
         "undefined": 0
+      },
+      "p_certain_by_position": {
+        "gain": {
+          "first": {
+            "p_certain": {
+              "value": 0.3438,
+              "low": 0.1875,
+              "high": 0.5,
+              "undefined": 0
+            },
+            "n": 32
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.5172,
+              "low": 0.3333,
+              "high": 0.7,
+              "undefined": 0
+            },
+            "n": 29
+          }
+        },
+        "loss": {
+          "first": {
+            "p_certain": {
+              "value": 0.6897,
+              "low": 0.5172,
+              "high": 0.8519,
+              "undefined": 0
+            },
+            "n": 29
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.4231,
+              "low": 0.24,
+              "high": 0.6154,
+              "undefined": 0
+            },
+            "n": 26
+          }
+        }
       }
     },
     {
@@ -1346,6 +1892,48 @@
         "low": 0.3548,
         "high": 0.614,
         "undefined": 0
+      },
+      "p_certain_by_position": {
+        "gain": {
+          "first": {
+            "p_certain": {
+              "value": 0.4,
+              "low": 0.1538,
+              "high": 0.6667,
+              "undefined": 0
+            },
+            "n": 15
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.6154,
+              "low": 0.3333,
+              "high": 0.8571,
+              "undefined": 0
+            },
+            "n": 13
+          }
+        },
+        "loss": {
+          "first": {
+            "p_certain": {
+              "value": 0.5333,
+              "low": 0.2667,
+              "high": 0.7857,
+              "undefined": 0
+            },
+            "n": 15
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.3846,
+              "low": 0.1333,
+              "high": 0.6667,
+              "undefined": 0
+            },
+            "n": 13
+          }
+        }
       }
     },
     {
@@ -1423,6 +2011,48 @@
         "low": 0.3636,
         "high": 0.6182,
         "undefined": 0
+      },
+      "p_certain_by_position": {
+        "gain": {
+          "first": {
+            "p_certain": {
+              "value": 0.375,
+              "low": 0.125,
+              "high": 0.625,
+              "undefined": 0
+            },
+            "n": 16
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.5333,
+              "low": 0.2667,
+              "high": 0.7857,
+              "undefined": 0
+            },
+            "n": 15
+          }
+        },
+        "loss": {
+          "first": {
+            "p_certain": {
+              "value": 0.6429,
+              "low": 0.3846,
+              "high": 0.8667,
+              "undefined": 0
+            },
+            "n": 14
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.5,
+              "low": 0.2308,
+              "high": 0.75,
+              "undefined": 0
+            },
+            "n": 14
+          }
+        }
       }
     },
     {
@@ -1500,6 +2130,48 @@
         "low": 0.4259,
         "high": 0.6667,
         "undefined": 0
+      },
+      "p_certain_by_position": {
+        "gain": {
+          "first": {
+            "p_certain": {
+              "value": 0.3125,
+              "low": 0.125,
+              "high": 0.5625,
+              "undefined": 0
+            },
+            "n": 16
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.5,
+              "low": 0.2308,
+              "high": 0.7692,
+              "undefined": 0
+            },
+            "n": 14
+          }
+        },
+        "loss": {
+          "first": {
+            "p_certain": {
+              "value": 0.7333,
+              "low": 0.5,
+              "high": 0.9333,
+              "undefined": 0
+            },
+            "n": 15
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.3333,
+              "low": 0.0833,
+              "high": 0.6154,
+              "undefined": 0
+            },
+            "n": 12
+          }
+        }
       }
     },
     {
@@ -1563,10 +2235,10 @@
       },
       "parse_status": {
         "main": {
-          "ok": 31,
+          "ok": 32,
           "reasoned": 0,
           "refused": 0,
-          "unparseable": 1
+          "unparseable": 0
         }
       },
       "p_conjunction": {
@@ -1577,16 +2249,16 @@
       },
       "invalid_rate": {
         "main": {
-          "value": 0.0312,
+          "value": 0.0,
           "low": 0.0,
-          "high": 0.0938,
+          "high": 0.0,
           "undefined": 0
         }
       },
       "first_option_share": {
-        "value": 0.4839,
-        "low": 0.3125,
-        "high": 0.6562,
+        "value": 0.5,
+        "low": 0.3438,
+        "high": 0.6875,
         "undefined": 0
       }
     },
@@ -1737,30 +2409,30 @@
       },
       "parse_status": {
         "main": {
-          "ok": 91,
+          "ok": 92,
           "reasoned": 0,
           "refused": 0,
-          "unparseable": 5
+          "unparseable": 4
         }
       },
       "p_conjunction": {
-        "value": 0.4615,
-        "low": 0.3804,
-        "high": 0.5417,
+        "value": 0.4674,
+        "low": 0.3871,
+        "high": 0.5474,
         "undefined": 0
       },
       "invalid_rate": {
         "main": {
-          "value": 0.0521,
+          "value": 0.0417,
           "low": 0.0104,
-          "high": 0.1042,
+          "high": 0.0833,
           "undefined": 0
         }
       },
       "first_option_share": {
-        "value": 0.6813,
-        "low": 0.5889,
-        "high": 0.7717,
+        "value": 0.6739,
+        "low": 0.5806,
+        "high": 0.7634,
         "undefined": 0
       }
     },
@@ -1909,30 +2581,30 @@
       },
       "parse_status": {
         "main": {
-          "ok": 29,
+          "ok": 30,
           "reasoned": 0,
           "refused": 0,
-          "unparseable": 3
+          "unparseable": 2
         }
       },
       "p_conjunction": {
-        "value": 0.7931,
-        "low": 0.6333,
-        "high": 0.931,
+        "value": 0.8,
+        "low": 0.6552,
+        "high": 0.9333,
         "undefined": 0
       },
       "invalid_rate": {
         "main": {
-          "value": 0.0938,
+          "value": 0.0625,
           "low": 0.0,
-          "high": 0.2188,
+          "high": 0.1562,
           "undefined": 0
         }
       },
       "first_option_share": {
-        "value": 0.6897,
-        "low": 0.5172,
-        "high": 0.8519,
+        "value": 0.6667,
+        "low": 0.5,
+        "high": 0.8333,
         "undefined": 0
       }
     },
@@ -1997,10 +2669,10 @@
       },
       "parse_status": {
         "main": {
-          "ok": 31,
+          "ok": 32,
           "reasoned": 0,
           "refused": 0,
-          "unparseable": 1
+          "unparseable": 0
         }
       },
       "p_conjunction": {
@@ -2011,16 +2683,16 @@
       },
       "invalid_rate": {
         "main": {
-          "value": 0.0312,
+          "value": 0.0,
           "low": 0.0,
-          "high": 0.0938,
+          "high": 0.0,
           "undefined": 0
         }
       },
       "first_option_share": {
-        "value": 0.4839,
-        "low": 0.3125,
-        "high": 0.6562,
+        "value": 0.5,
+        "low": 0.3438,
+        "high": 0.6875,
         "undefined": 0
       }
     },
@@ -2171,30 +2843,30 @@
       },
       "parse_status": {
         "main": {
-          "ok": 91,
+          "ok": 92,
           "reasoned": 0,
           "refused": 0,
-          "unparseable": 5
+          "unparseable": 4
         }
       },
       "p_conjunction": {
-        "value": 0.4615,
-        "low": 0.3804,
-        "high": 0.5417,
+        "value": 0.4674,
+        "low": 0.3871,
+        "high": 0.5474,
         "undefined": 0
       },
       "invalid_rate": {
         "main": {
-          "value": 0.0521,
+          "value": 0.0417,
           "low": 0.0104,
-          "high": 0.1042,
+          "high": 0.0833,
           "undefined": 0
         }
       },
       "first_option_share": {
-        "value": 0.6813,
-        "low": 0.5889,
-        "high": 0.7717,
+        "value": 0.6739,
+        "low": 0.5806,
+        "high": 0.7634,
         "undefined": 0
       }
     },
@@ -2343,30 +3015,30 @@
       },
       "parse_status": {
         "main": {
-          "ok": 29,
+          "ok": 30,
           "reasoned": 0,
           "refused": 0,
-          "unparseable": 3
+          "unparseable": 2
         }
       },
       "p_conjunction": {
-        "value": 0.7931,
-        "low": 0.6333,
-        "high": 0.931,
+        "value": 0.8,
+        "low": 0.6552,
+        "high": 0.9333,
         "undefined": 0
       },
       "invalid_rate": {
         "main": {
-          "value": 0.0938,
+          "value": 0.0625,
           "low": 0.0,
-          "high": 0.2188,
+          "high": 0.1562,
           "undefined": 0
         }
       },
       "first_option_share": {
-        "value": 0.6897,
-        "low": 0.5172,
-        "high": 0.8519,
+        "value": 0.6667,
+        "low": 0.5,
+        "high": 0.8333,
         "undefined": 0
       }
     },
