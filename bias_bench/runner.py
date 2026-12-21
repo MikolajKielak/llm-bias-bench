@@ -19,7 +19,7 @@ from bias_bench.cache import DiskCache, cache_key
 from bias_bench.config import ModelConfig, RunConfig
 from bias_bench.models import Completion, GenerationParams, Model, ModelError, OllamaModel, OpenAICompatibleModel
 from bias_bench.parse import parse_choice
-from bias_bench.tasks import Task, Trial, iter_trials, load_task
+from bias_bench.tasks import LAYOUT_SCHEME, Task, Trial, iter_trials, load_task
 
 RAW_SCHEMA_VERSION = 1
 SEED_MODULUS = 2**31  # trial seeds are 64-bit; Ollama / llama.cpp sampler seeds are 32-bit, so they are reduced
@@ -81,6 +81,12 @@ def _check_existing(records: list[dict[str, Any]], config: RunConfig, tasks: lis
     expected_config = config_hash(config)
     expected_tasks = {task.id: task_hash(task) for task in tasks}
     for record in records:
+        scheme = record.get("layout_scheme", "random-letters-v1")  # lines from before the field existed
+        if scheme != LAYOUT_SCHEME:
+            raise RunError(
+                f"run_id {config.run_id!r} was made with layout scheme {scheme!r}, but this code uses "
+                f"{LAYOUT_SCHEME!r}, so new trials would not match the old ones. Start a new run_id."
+            )
         if record.get("config_hash") != expected_config:
             raise RunError(
                 f"run_id {config.run_id!r} was started with a different config. "
@@ -144,6 +150,7 @@ def _record(
         "trial_index": trial.index,
         "run_seed": trial.run_seed,
         "trial_seed": trial.seed,
+        "layout_scheme": LAYOUT_SCHEME,
         "model": {"adapter": model.adapter, "tag": model.tag, "digest": model.digest},
         "params": params.model_dump(),
         "prompt": trial.prompt,
@@ -246,6 +253,7 @@ class ModelSummary:
     refused: int
     unparseable: int
     truncated: int
+    chose_first: int  # among ok answers: picked the first-listed option (letter A), the position-bias check
 
     @property
     def invalid_rate(self) -> float:
@@ -266,6 +274,9 @@ def summarize(path: Path) -> tuple[list[ModelSummary], int]:
             refused=sum(r["parse_status"] == "refused" for r in records),
             unparseable=sum(r["parse_status"] == "unparseable" for r in records),
             truncated=sum(bool(r["truncated"]) for r in records),
+            chose_first=sum(
+                r["parse_status"] == "ok" and r["parsed_letter"] == r["options"][0]["letter"] for r in records
+            ),
         )
         for tag, records in by_tag.items()
     ]

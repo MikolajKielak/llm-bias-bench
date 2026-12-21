@@ -13,6 +13,7 @@ from bias_bench.cli import main
 from bias_bench.config import ConfigFileError, ModelConfig, RunConfig, load_config
 from bias_bench.models import Completion, FakeModel, GenerationParams, Model, ModelError
 from bias_bench.runner import RunError, read_raw, run, summarize
+from bias_bench.tasks import LAYOUT_SCHEME
 
 REPO = Path(__file__).parents[1]
 
@@ -125,7 +126,8 @@ def test_one_line_per_call_with_every_spec_field(lab: Lab) -> None:
         assert record["parse_status"] == "ok"
         assert record["parsed_role"] == "certain"
         assert record["prompt"].endswith("Reply with only the letter of your choice.")
-        assert [o["letter"] for o in record["options"]] == sorted(o["letter"] for o in record["options"])
+        assert [o["letter"] for o in record["options"]] == ["A", "B"]
+        assert record["layout_scheme"] == LAYOUT_SCHEME
 
 
 def test_params_and_think_are_recorded(lab: Lab) -> None:
@@ -208,6 +210,25 @@ def test_changed_task_file_under_the_same_run_id_is_refused(lab: Lab) -> None:
     (lab.tasks_dir / "demo.yaml").write_text(yaml.safe_dump(changed), encoding="utf-8")
     with pytest.raises(RunError, match="task file 'demo' changed"):
         lab.run(make_config())
+
+
+def test_run_made_with_an_older_layout_scheme_is_refused(lab: Lab) -> None:
+    path = lab.run(make_config(n=1, models=[{"tag": "fake-a"}]))
+    old = json.loads(path.read_text(encoding="utf-8").splitlines()[0])
+    del old["layout_scheme"]  # like the lines of run "pilot", written before the field existed
+    lab.raw_dir.joinpath("old.jsonl").write_text(json.dumps(old | {"run_id": "old"}) + "\n", encoding="utf-8")
+    with pytest.raises(RunError, match="layout scheme 'random-letters-v1'"):
+        lab.run(make_config(run_id="old", n=1, models=[{"tag": "fake-a"}]))
+
+
+def test_summary_counts_first_option_choices(lab: Lab) -> None:
+    lab.script = "A"
+    [summary], _ = summarize(lab.run(make_config(models=[{"tag": "fake-a"}])))
+    assert (summary.ok, summary.chose_first) == (8, 8)
+    lab.script = pick_certain  # the sure option is listed first in exactly half the trials
+    lab.digests["fake-a"] = "another-model"  # a different model, so the cached "A" replies don't apply
+    [summary], _ = summarize(lab.run(make_config(run_id="certain", models=[{"tag": "fake-a"}])))
+    assert (summary.ok, summary.chose_first) == (8, 4)
 
 
 def test_changed_model_digest_is_refused(lab: Lab) -> None:

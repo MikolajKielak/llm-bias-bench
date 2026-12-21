@@ -14,8 +14,13 @@ from typing import Any, Literal, Self
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
-# Option letters are drawn from this pool for each trial, then listed in alphabetical order.
+# Options are always labelled with the first letters of this string, in order: A), B), ...
 LETTER_POOL = "ABCD"
+
+# Names the way option order and letters are chosen. It is written to every raw line, and a run refuses to resume
+# under a different scheme. "random-letters-v1" (letters drawn from A-D per trial) was used only by run "pilot":
+# llama3.1 often answered with a letter that wasn't shown, so it was replaced by fixed letters.
+LAYOUT_SCHEME = "fixed-letters-v2"
 
 # The fixed answer instruction that ends every prompt of a given answer type (the same for all tasks).
 INSTRUCTIONS = {"choice": "Reply with only the letter of your choice."}
@@ -239,7 +244,7 @@ class Trial(_Strict):
     condition: str
     index: int  # position of this trial within its cell (variant x condition)
     run_seed: int
-    seed: int  # derived from run_seed and the trial's identity; fixes its letters
+    seed: int  # derived from run_seed and the trial's identity; the model's sampling seed comes from it
     options: tuple[RenderedOption, ...]  # in the order shown
     prompt: str
 
@@ -257,13 +262,13 @@ def _derive_seed(*parts: object) -> int:
 def layout_options(
     task: Task, variant: Variant, condition: str, *, run_seed: int, index: int
 ) -> tuple[RenderedOption, ...]:
-    """Choose the option order and letters for one trial.
+    """Choose the option order for one trial. The letters are always A, B, ... in the order shown.
 
     Order is balanced exactly within blocks: with k options, each run of k consecutive trials of a cell uses every
-    rotation of the options once, in a seeded random order. So each option is listed first equally often (15/15 at
-    n = 30 with two options), and the first trials of a longer run are the same as those of a shorter one.
-
-    Letters: k different letters are drawn at random from LETTER_POOL for each trial and listed alphabetically.
+    rotation of the options once, in a seeded random order. So each option is listed first, as A, equally often
+    (15/15 at n = 30 with two options), and the first trials of a longer run are the same as those of a shorter one.
+    Because the order is balanced within each condition, a preference for A (or for the first position) adds the
+    same amount to both options and cancels out of the framing effect.
     """
     options = variant.conditions[condition].options
     roles = list(options)
@@ -274,9 +279,9 @@ def layout_options(
         rotations = [roles[i:] + roles[:i] for i in range(k)]
         random.Random(_derive_seed(*cell, "block", block)).shuffle(rotations)
         order = rotations[position]
-        letters = sorted(random.Random(_derive_seed(*cell, "trial", index)).sample(LETTER_POOL, k))
     else:
-        order, letters = roles, list(LETTER_POOL[:k])
+        order = roles
+    letters = LETTER_POOL[:k]
     return tuple(
         RenderedOption(letter=letter, role=role, text=options[role].strip())
         for letter, role in zip(letters, order, strict=True)
