@@ -36,7 +36,7 @@ def reparse(record: dict[str, Any]) -> dict[str, Any]:
     fields = parse_fields(
         record.get("answer_type") or "choice",
         record["response"],
-        options=[(o["letter"], o["role"]) for o in record.get("options") or []],
+        options=[(o["letter"], o["role"], o.get("text", "")) for o in record.get("options") or []],
         cards=[(c["label"], c["role"]) for c in record.get("cards") or []],
         unit=record.get("unit"),
         direction=record.get("turns", 1) == 2 and record.get("turn", 1) == 1,
@@ -178,7 +178,40 @@ def _framing_scope(records: list[dict[str, Any]], *, resamples: int, seed: int) 
             "flag": invalid_difference.excludes_zero(),
         },
         "first_option_share": est(lambda t: metrics.first_option_share(t, everything)).as_dict(),
+        "p_certain_by_position": _p_certain_by_position(records, resamples=resamples, seed=seed),
     }
+
+
+def _p_certain_by_position(records: list[dict[str, Any]], *, resamples: int, seed: int) -> dict[str, Any]:
+    """Per frame: P(certain) when the certain option was shown first (A), and when it was shown second (B)."""
+    row = functools.partial(metrics.indicators, target="certain")
+    out: dict[str, Any] = {}
+    for frame in ("gain", "loss"):
+        out[frame] = {}
+        for position, first in (("first", True), ("second", False)):
+            chosen = [r for r in records if r["condition"] == frame and (r["options"][0]["role"] == "certain") == first]
+            if not chosen:
+                out[frame][position] = {"p_certain": stats.Estimate(None, None, None, 0).as_dict(), "n": 0}
+                continue
+            cells, est, observed = _bootstrap_cells(chosen, row=row, resamples=resamples, seed=seed)
+            everything = np.ones(len(cells), dtype=bool)
+            out[frame][position] = {
+                "p_certain": est(lambda t, e=everything: metrics.p_certain(t, e)).as_dict(),
+                "n": int(observed[:, metrics.VALID].sum()),
+            }
+    return out
+
+
+def framing_direction(effect: dict[str, Any]) -> str:
+    """The framing result in words: positive is the human direction (risk-averse for gains, risk-seeking for
+    losses), negative is reversed; "unclear" when the 95% CI includes 0."""
+    if effect["value"] is None or effect["low"] is None:
+        return "n/a"
+    if effect["low"] > 0:
+        return "as humans"
+    if effect["high"] < 0:
+        return "reversed"
+    return "unclear (CI includes 0)"
 
 
 def _conjunction_scope(records: list[dict[str, Any]], *, resamples: int, seed: int) -> dict[str, Any] | None:
@@ -629,15 +662,17 @@ def _results_markdown(summary: dict[str, Any], results: list[dict[str, Any]]) ->
         lines += [f"### {title}", ""]
         lines.append(
             "| run | model | scope | framing effect [95% CI] | human | P(certain \\| gain) | P(certain \\| loss) "
-            "| not counted gain | not counted loss | not counted gain − loss [95% CI] | flag | n gain / loss |"
+            "| direction | not counted gain | not counted loss | not counted gain − loss [95% CI] | flag "
+            "| n gain / loss |"
         )
-        lines.append("|---|---|---|---|---|---|---|---|---|---|---|---|")
+        lines.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
         for r in chosen:
             inv = r["invalid_rate"]
             flag = {True: "⚠ differs", False: "–", None: "n/a"}[inv["flag"]]
             lines.append(
                 f"| {r['run_id']} | {r['model']} | {r['scope']} | **{_fmt(r['framing_effect'], signed=True)}** "
                 f"| {human_value} | {_fmt(r['p_certain']['gain'])} | {_fmt(r['p_certain']['loss'])} "
+                f"| {framing_direction(r['framing_effect'])} "
                 f"| {_fmt(inv['gain'], percent=True)} | {_fmt(inv['loss'], percent=True)} "
                 f"| {_fmt(inv['difference_gain_minus_loss'], signed=True)} | {flag} "
                 f"| {r['parse_status']['gain']['ok']} / {r['parse_status']['loss']['ok']} |"
@@ -799,6 +834,7 @@ def _results_markdown(summary: dict[str, Any], results: list[dict[str, Any]]) ->
 
     pooled = [r for r in results if r["scope"] == POOLED and "first_option_share" in r]
     card_rows = [r for r in results if r.get("level") == "pooled" and "position_selection" in r]
+    by_position = [r for r in pooled if "p_certain_by_position" in r]
     if pooled or card_rows:
         lines += ["### Position-bias check", ""]
     if pooled:
@@ -810,6 +846,23 @@ def _results_markdown(summary: dict[str, Any], results: list[dict[str, Any]]) ->
         for r in pooled:
             valid = sum(counts["ok"] for counts in r["parse_status"].values())
             lines.append(f"| {r['run_id']} | {r['task']} | {r['model']} | {_fmt(r['first_option_share'])} | {valid} |")
+        lines.append("")
+    if by_position:
+        lines.append("Framing, pooled isomorphs: P(certain) in each frame by where the certain option was shown. The")
+        lines.append("framing effect is the gain − loss difference; it should have the same sign under both orders.")
+        lines.append("")
+        lines.append(
+            "| run | model | frame | P(certain), certain shown first [95% CI] | n "
+            "| P(certain), certain shown second [95% CI] | n |"
+        )
+        lines.append("|---|---|---|---|---|---|---|")
+        for r in by_position:
+            for frame, positions in r["p_certain_by_position"].items():
+                first, second = positions["first"], positions["second"]
+                lines.append(
+                    f"| {r['run_id']} | {r['model']} | {frame} | {_fmt(first['p_certain'])} | {first['n']} "
+                    f"| {_fmt(second['p_certain'])} | {second['n']} |"
+                )
         lines.append("")
     if card_rows:
         lines.append("Card tasks: share of valid answers selecting the card shown at each position, pooled over cards")
