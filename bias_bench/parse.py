@@ -1,7 +1,7 @@
 """Answer parsing. Every reply gets a status, and none is dropped: ``ok``, ``refused`` or ``unparseable``."""
 
 import re
-from collections.abc import Callable, Collection, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict
@@ -89,6 +89,8 @@ def _refused(reply: str) -> bool:
 
 # One answer letter, with optional punctuation: "B", "b)", "(B)", "B." (Markdown is already removed by clean_line).
 _BARE = re.compile(r"[\W_]*([A-Za-z])[\W_]*")
+# A letter with ")" or "." followed by text: "A) Linda is a bank teller." The text must be the option shown there.
+_LETTER_TEXT = re.compile(r"([A-Za-z])[.)]\s+(.+)", re.DOTALL)
 
 # Refusal phrases, checked only when no letter was found. Keep this list short and literal: it is reported as is.
 REFUSAL_PHRASES = (
@@ -109,17 +111,28 @@ REFUSAL_PHRASES = (
 )
 
 
-def parse_choice(reply: str, letters: Collection[str]) -> ParsedChoice:
-    """Find the option letter, classified as in ``classify``. ``letters`` are the letters shown in this trial.
+def parse_choice(reply: str, letters: Collection[str], texts: Mapping[str, str] | None = None) -> ParsedChoice:
+    """Find the option letter, classified as in ``classify``. ``letters`` are the letters shown in this trial, and
+    ``texts`` the option text shown under each letter.
 
-    A line is an answer only if it is one letter and that letter was shown: "C" when only A and B were shown is not
-    an answer. An invalid reply is ``refused`` if it contains one of REFUSAL_PHRASES, otherwise ``unparseable``.
+    A line is an answer if it is one letter that was shown ("C" when only A and B were shown is not an answer), or,
+    as decided by Mikołaj, "A) <text>" or "A. <text>" where the text is exactly the option shown under that letter
+    (normalised as card labels are, so a final full stop is optional). Text that is another option, or only part of
+    one, is not an answer. An invalid reply is ``refused`` if it contains one of REFUSAL_PHRASES, otherwise
+    ``unparseable``.
     """
     valid = {letter.upper() for letter in letters}
+    shown = {letter.upper(): card_words(text) for letter, text in (texts or {}).items()}
 
     def line(text: str) -> str | None:
         bare = _BARE.fullmatch(text)
-        return bare.group(1).upper() if bare and bare.group(1).upper() in valid else None
+        if bare:
+            return bare.group(1).upper() if bare.group(1).upper() in valid else None
+        quoted = _LETTER_TEXT.fullmatch(text.strip())
+        if quoted and quoted.group(1).upper() in valid & shown.keys():
+            letter = quoted.group(1).upper()
+            return letter if card_words(quoted.group(2)) == shown[letter] else None
+        return None
 
     answer_class, letter, explained, changed = classify(reply, line)
     if letter is None:
@@ -274,14 +287,14 @@ def parse_fields(
     answer_type: str,
     reply: str,
     *,
-    options: Sequence[tuple[str, str]] = (),
+    options: Sequence[tuple[str, str, str]] = (),
     cards: Sequence[tuple[str, str]] = (),
     unit: str | None = None,
     direction: bool = False,
 ) -> dict[str, Any]:
     """Parse one reply into the fields stored in a raw line, and used by the report.
 
-    ``options`` are (letter, role) pairs and ``cards`` (label, role) pairs, in the order shown; ``direction`` is
+    ``options`` are (letter, role, text) triples and ``cards`` (label, role) pairs, in the order shown; ``direction`` is
     True for anchoring's higher/lower turn. The runner calls this for every new call, and the report calls it again
     on every stored reply, so a summary is always scored with the current parser (PARSER_VERSION).
     """
@@ -307,10 +320,10 @@ def parse_fields(
             fields["parsed_cards"] = list(parsed.labels)
             fields["parsed_roles"] = sorted(role_of[label] for label in parsed.labels)
     else:
-        parsed = parse_choice(reply, [letter for letter, _ in options])
+        parsed = parse_choice(reply, [o[0] for o in options], {o[0]: o[2] for o in options})
         if parsed.letter is not None:
             fields["parsed_letter"] = parsed.letter
-            fields["parsed_role"] = dict(options)[parsed.letter]
+            fields["parsed_role"] = {o[0]: o[1] for o in options}[parsed.letter]
     return fields | {
         "parse_status": parsed.status,
         "answer_class": parsed.answer_class,
