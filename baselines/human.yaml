@@ -30,8 +30,11 @@ crt:
 
 anchoring:
   metric: anchoring_index
-  value: null   # TODO: Jacowitz & Kahneman (1995), PSPB 21, 1161-1166
-  citation: "TODO"
+  value: 0.364   # (45 - 25) / (65 - 10)
+  detail: {median_low: 25, median_high: 45, anchor_low: 10, anchor_high: 65}
+  note: "N not reported; procedure described but wording not printed; subjects estimated 'by moving upward or downward from the given number', which we leave out; payoffs for accuracy did not reduce the effect"
+  citation: "Tversky & Kahneman (1974), Science 185, p. 1128"
+  checked_by: "MK, 2026-12-21"
 
 base_rate:
   metric: median_estimate
