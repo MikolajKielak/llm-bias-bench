@@ -21,8 +21,12 @@ conjunction:
 
 crt:
   metric: p_intuitive
-  value: null   # TODO: Frederick (2005), J. Econ. Perspectives 19(4), 25-42
-  citation: "TODO"
+  mean_score: 1.24   # of 3
+  max_score: 3
+  detail: {n: 3428, score_distribution: {0: 0.33, 1: 0.28, 2: 0.23, 3: 0.17}}
+  note: "per-item rates not reported; pooled proportion correct 0.413 derived as 1.24/3; mostly undergraduates"
+  citation: "Frederick (2005), J. Econ. Perspectives 19(4), Table 1, p. 29"
+  checked_by: "MK, 2026-12-21"
 
 anchoring:
   metric: anchoring_index
