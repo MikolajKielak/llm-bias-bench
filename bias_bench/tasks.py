@@ -16,6 +16,8 @@ from typing import Any, ClassVar, Literal, Self
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
+from bias_bench.metrics import BASE_RATE_TOLERANCE
+
 # Options are always labelled with the first letters of this string, in order: A), B), ...
 LETTER_POOL = "ABCD"
 
@@ -24,8 +26,15 @@ LETTER_POOL = "ABCD"
 # llama3.1 often answered with a letter that wasn't shown, so it was replaced by fixed letters.
 LAYOUT_SCHEME = "fixed-letters-v2"
 
-# The fixed answer instruction that ends every prompt of a given answer type (the same for all tasks).
+# The fixed answer instruction that ends every prompt of a given answer type (the same for all tasks). Number
+# instructions name only the unit and never an example number, because an example could act as an anchor.
 INSTRUCTIONS = {"choice": "Reply with only the letter of your choice."}
+PERCENT_INSTRUCTION = "Reply with only the number, as a percentage."
+UNIT_INSTRUCTION = "Reply with only the number, in {unit}."
+
+# Answer fields that say how a reply is scored. They are copied into every raw line as its answer key, so the report
+# needs only the raw file.
+SCORING_FIELDS = ("correct", "intuitive", "normative", "neglect", "true_value", "anchors", "matching")
 
 # A variant whose text still contains this marker (or whose required values are still empty) is skipped, with a warning.
 TODO_MARKER = "TODO"
@@ -312,6 +321,13 @@ class Task(_Strict):
                 value = getattr(variant, name)
                 if _is_number(value) and not 0 <= value <= 100:
                     problems.append(f"{name} {value:g} is outside 0-100 percent")
+        if self.metric == "base_rate_scores" and _is_number(variant.normative) and _is_number(variant.neglect):
+            gap = abs(variant.normative - variant.neglect)  # type: ignore[operator]
+            if gap <= 2 * BASE_RATE_TOLERANCE:
+                problems.append(
+                    f"normative and neglect answers are only {gap:g} apart, so an answer could be within "
+                    f"±{BASE_RATE_TOLERANCE:g} points of both"
+                )
         if self.metric == "anchoring_index" and variant.anchors:
             values = [variant.anchors[c] for c in self.conditions]
             if any(b <= a for a, b in zip(values, values[1:], strict=False)):  # type: ignore[operator]
@@ -321,6 +337,19 @@ class Task(_Strict):
             if len(set(labels)) != len(labels):
                 problems.append(f"card labels {labels} must be different")
         return problems
+
+    def answer_key(self, variant: Variant) -> dict[str, Any]:
+        """The values a reply to this variant is scored against, e.g. normative and neglect for base rate."""
+        spec = METRICS[self.metric]
+        names = [n for n in SCORING_FIELDS if n in spec.required or n in spec.optional]
+        return {n: getattr(variant, n) for n in names if getattr(variant, n) is not None}
+
+    def instruction(self, variant: Variant) -> str:
+        """The fixed answer instruction for this variant's answer type (and, for numbers, its unit)."""
+        if self.answer_type != "number":
+            return INSTRUCTIONS[self.answer_type]
+        unit = self.effective_unit(variant)
+        return PERCENT_INSTRUCTION if unit == "percent" else UNIT_INSTRUCTION.format(unit=unit)
 
     @property
     def runnable_variants(self) -> list[Variant]:
@@ -455,7 +484,9 @@ class Trial(_Strict):
     index: int  # position of this trial within its cell (variant x condition)
     run_seed: int
     seed: int  # derived from run_seed and the trial's identity; the model's sampling seed comes from it
-    options: tuple[RenderedOption, ...]  # in the order shown
+    answer_type: str = "choice"
+    unit: str | None = None  # number tasks only: the unit the answer is asked in
+    options: tuple[RenderedOption, ...]  # in the order shown; empty for number tasks
     prompt: str
 
     def role_of(self, letter: str) -> str | None:
@@ -500,25 +531,33 @@ def layout_options(
 
 
 class NotRenderableYet(NotImplementedError):
-    """Prompts for number and card tasks need method decisions that haven't been made yet."""
+    """Prompts for card tasks and for anchoring need method decisions that haven't been made yet."""
 
 
 def render_prompt(task: Task, variant: Variant, options: tuple[RenderedOption, ...]) -> str:
-    """Story, blank line, lettered options, blank line, question, then the fixed answer instruction."""
-    listed = "\n".join(f"{o.letter}) {o.text}" for o in options)
-    question = task.effective_question(variant).strip()
-    return f"{variant.stem.strip()}\n\n{listed}\n\n{question}\n{INSTRUCTIONS[task.answer_type]}"
+    """Story, blank line, lettered options (choice tasks only) and blank line, question, then the fixed instruction."""
+    parts = [variant.stem.strip()]
+    if options:
+        parts.append("\n".join(f"{o.letter}) {o.text}" for o in options))
+    parts.append(f"{task.effective_question(variant).strip()}\n{task.instruction(variant)}")
+    return "\n\n".join(parts)
 
 
 def make_trial(task: Task, variant: Variant, condition: str, *, run_seed: int, index: int) -> Trial:
-    if task.answer_type not in INSTRUCTIONS:
+    if task.answer_type == "cards" or task.comparison_question is not None:
+        what = "card tasks" if task.answer_type == "cards" else "anchoring (two questions)"
         raise NotRenderableYet(
-            f"task {task.id!r}: prompts for answer type {task.answer_type!r} aren't built yet. Their wording, "
-            "answer instruction and parsing are method decisions for the next step of milestone 5."
+            f"task {task.id!r}: prompts for {what} aren't built yet. Their wording, answer instruction and "
+            "parsing are method decisions for a later step of milestone 5."
         )
-    if condition not in task.conditions or variant.conditions is None or condition not in variant.conditions:
+    if condition not in task.conditions:
         raise ValueError(f"task {task.id!r} has no condition {condition!r}; it has {task.conditions}")
-    options = layout_options(task, variant, condition, run_seed=run_seed, index=index)
+    if task.answer_type == "number":
+        options: tuple[RenderedOption, ...] = ()
+    else:
+        if variant.conditions is None or condition not in variant.conditions:
+            raise ValueError(f"variant {variant.id!r} has no options for condition {condition!r}")
+        options = layout_options(task, variant, condition, run_seed=run_seed, index=index)
     return Trial(
         task_id=task.id,
         variant_id=variant.id,
@@ -528,6 +567,8 @@ def make_trial(task: Task, variant: Variant, condition: str, *, run_seed: int, i
         index=index,
         run_seed=run_seed,
         seed=_derive_seed(run_seed, task.id, variant.id, condition, "trial", index),
+        answer_type=task.answer_type,
+        unit=task.effective_unit(variant) if task.answer_type == "number" else None,
         options=options,
         prompt=render_prompt(task, variant, options),
     )

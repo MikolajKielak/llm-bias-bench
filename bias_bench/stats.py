@@ -82,3 +82,20 @@ def estimate(
         tail = 100 * (1 - confidence) / 2
         low, high = (float(x) for x in np.percentile(finite, [tail, 100 - tail]))
     return Estimate(value=value if np.isfinite(value) else None, low=low, high=high, undefined=undefined)
+
+
+def bootstrap_median(
+    values: Sequence[float], *, resamples: int = RESAMPLES, seed: int = SEED, confidence: float = CONFIDENCE
+) -> Estimate:
+    """The median of one group of values, with a percentile bootstrap interval (resampling the values themselves).
+
+    Used for one variant at a time, so there is one group and no stratification is needed.
+    """
+    data = np.asarray(values, dtype=float)
+    if data.size == 0:
+        return Estimate(value=None, low=None, high=None, undefined=resamples)
+    rng = np.random.default_rng(seed)
+    medians = np.median(data[rng.integers(0, data.size, size=(resamples, data.size))], axis=1)
+    tail = 100 * (1 - confidence) / 2
+    low, high = (float(x) for x in np.percentile(medians, [tail, 100 - tail]))
+    return Estimate(value=float(np.median(data)), low=low, high=high, undefined=0)

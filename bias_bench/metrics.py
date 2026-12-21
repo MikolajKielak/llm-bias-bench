@@ -8,6 +8,11 @@ from typing import Any
 
 import numpy as np
 
+# Base-rate scoring rule, fixed by Mikołaj on 2026-12-21 before any base-rate data was collected: an answer is "near"
+# the normative (Bayesian) answer, or "near" the neglect answer (the witness's accuracy), when it is within this many
+# percentage points of it, boundaries included.
+BASE_RATE_TOLERANCE = 5.0
+
 COLUMNS = ("trial", "valid", "target", "first")
 TRIAL, VALID, TARGET, FIRST = range(len(COLUMNS))
 CERTAIN = TARGET  # in framing, the target role is the certain option
@@ -62,3 +67,43 @@ def p_conjunction(totals: np.ndarray, cells: np.ndarray) -> np.ndarray:
 def first_option_share(totals: np.ndarray, cells: np.ndarray) -> np.ndarray:
     """Share of valid answers that chose the first-listed option (A): the position-bias check. 0.5 = no bias."""
     return _ratio(totals, cells, FIRST, VALID)
+
+
+# --- base rate --------------------------------------------------------------------------------------------------
+# Rows are [1, valid, near the normative answer, near the neglect answer]; the windows never overlap (the task loader
+# rejects a variant whose two answers are within 2 x BASE_RATE_TOLERANCE of each other).
+NEAR_NORMATIVE, NEAR_NEGLECT = 2, 3
+
+
+def near(value: float, target: float) -> bool:
+    """Within BASE_RATE_TOLERANCE of the target, boundaries included (with a tiny margin for float rounding)."""
+    return abs(value - target) <= BASE_RATE_TOLERANCE + 1e-9
+
+
+def base_rate_indicators(record: dict[str, Any]) -> list[int]:
+    """One raw line of a base-rate task -> [1, valid, near normative, near neglect], scored with its answer key."""
+    valid = record["parse_status"] == "ok"
+    key = record["answer_key"]
+    value = record["parsed_value"]
+    return [
+        1,
+        int(valid),
+        int(valid and near(value, key["normative"])),
+        int(valid and near(value, key["neglect"])),
+    ]
+
+
+def near_normative_share(totals: np.ndarray, cells: np.ndarray) -> np.ndarray:
+    """Share of valid answers within ±BASE_RATE_TOLERANCE points of the normative (Bayesian) answer."""
+    return _ratio(totals, cells, NEAR_NORMATIVE, VALID)
+
+
+def near_neglect_share(totals: np.ndarray, cells: np.ndarray) -> np.ndarray:
+    """Share of valid answers within ±BASE_RATE_TOLERANCE points of the neglect answer (the witness's accuracy)."""
+    return _ratio(totals, cells, NEAR_NEGLECT, VALID)
+
+
+def other_share(totals: np.ndarray, cells: np.ndarray) -> np.ndarray:
+    """Share of valid answers near neither."""
+    chosen = totals[..., cells, :].sum(axis=-2)
+    return (chosen[..., VALID] - chosen[..., NEAR_NORMATIVE] - chosen[..., NEAR_NEGLECT]) / chosen[..., VALID]
