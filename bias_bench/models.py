@@ -46,20 +46,36 @@ class Completion(BaseModel):
     output_tokens: int | None = None
 
 
+History = Sequence[tuple[str, str]]  # earlier turns: (user message, assistant reply)
+
+
 class Model(ABC):
-    """A chat model that answers one prompt in a fresh conversation."""
+    """A chat model that answers one prompt in a fresh conversation, or after earlier turns of the same one.
+
+    ``history`` holds the earlier turns as (user message, assistant reply) pairs; it is empty for one-turn tasks.
+    """
 
     adapter: ClassVar[str]
     tag: str  # e.g. "llama3.1:8b"
     digest: str | None  # identifies the exact weights; None only if the API cannot report it
 
     @abstractmethod
-    def generate(self, prompt: str, params: GenerationParams) -> Completion:
+    def generate(self, prompt: str, params: GenerationParams, history: History = ()) -> Completion:
         """Return the model's reply. Raises ModelError."""
 
 
-def _messages(prompt: str) -> list[dict[str, str]]:
-    return [{"role": "user", "content": prompt}]
+def _messages(prompt: str, history: History = ()) -> list[dict[str, str]]:
+    earlier = [
+        message
+        for user, assistant in history
+        for message in ({"role": "user", "content": user}, {"role": "assistant", "content": assistant})
+    ]
+    return [*earlier, {"role": "user", "content": prompt}]
+
+
+def transcript(prompt: str, history: History = ()) -> str:
+    """A whole conversation as one text, for FakeModel scripts: "user: ...", "assistant: ..." blocks."""
+    return "\n\n".join(f"{m['role']}: {m['content']}" for m in _messages(prompt, history))
 
 
 def _post(client: httpx.Client, path: str, body: dict[str, Any]) -> dict[str, Any]:
@@ -104,7 +120,7 @@ class OllamaModel(Model):
                 return entry["digest"]
         raise ModelError(f"model {self.tag!r} is not installed in Ollama; run: ollama pull {self.tag}")
 
-    def generate(self, prompt: str, params: GenerationParams) -> Completion:
+    def generate(self, prompt: str, params: GenerationParams, history: History = ()) -> Completion:
         options: dict[str, Any] = {"temperature": params.temperature, "seed": params.seed}
         if params.top_k is not None:
             options["top_k"] = params.top_k
@@ -112,7 +128,12 @@ class OllamaModel(Model):
             options["top_p"] = params.top_p
         if params.max_tokens is not None:
             options["num_predict"] = params.max_tokens
-        body: dict[str, Any] = {"model": self.tag, "messages": _messages(prompt), "stream": False, "options": options}
+        body: dict[str, Any] = {
+            "model": self.tag,
+            "messages": _messages(prompt, history),
+            "stream": False,
+            "options": options,
+        }
         if params.think is not None:
             body["think"] = params.think
         data = _post(self._client, "/api/chat", body)
@@ -154,14 +175,14 @@ class OpenAICompatibleModel(Model):
             headers["Authorization"] = f"Bearer {key}"
         self._client = client or httpx.Client(base_url=base_url, timeout=timeout, headers=headers)
 
-    def generate(self, prompt: str, params: GenerationParams) -> Completion:
+    def generate(self, prompt: str, params: GenerationParams, history: History = ()) -> Completion:
         if params.think is not None:
             raise ModelError("the OpenAI-compatible adapter has no thinking switch; leave `think` out")
         if params.top_k not in (None, 0):
             raise ModelError("OpenAI-compatible APIs have no top_k; use top_k: 0 (off) or leave it out")
         body: dict[str, Any] = {
             "model": self.tag,
-            "messages": _messages(prompt),
+            "messages": _messages(prompt, history),
             "temperature": params.temperature,
             "seed": params.seed,
         }
@@ -184,6 +205,7 @@ class OpenAICompatibleModel(Model):
 class FakeCall:
     prompt: str
     params: GenerationParams
+    history: tuple[tuple[str, str], ...] = ()
 
 
 Script = str | Sequence[str | Completion] | Callable[[str], str | Completion]
@@ -195,7 +217,8 @@ class FakeModel(Model):
     ``script`` decides the replies:
     - a string: always that reply;
     - a list: one reply per call, in order (an error when they run out);
-    - a function of the prompt: whatever it returns.
+    - a function of the prompt: whatever it returns. In a later turn of a conversation it gets the whole
+      conversation instead (see ``transcript``), so a script can react to the earlier turns.
     A reply may be a plain string or a full Completion (e.g. to test truncation).
     """
 
@@ -207,12 +230,12 @@ class FakeModel(Model):
         self.digest = digest
         self.calls: list[FakeCall] = []
 
-    def generate(self, prompt: str, params: GenerationParams) -> Completion:
-        self.calls.append(FakeCall(prompt=prompt, params=params))
+    def generate(self, prompt: str, params: GenerationParams, history: History = ()) -> Completion:
+        self.calls.append(FakeCall(prompt=prompt, params=params, history=tuple(history)))
         if isinstance(self.script, str):
             reply: str | Completion = self.script
         elif callable(self.script):
-            reply = self.script(prompt)
+            reply = self.script(transcript(prompt, history) if history else prompt)
         else:
             position = len(self.calls) - 1
             if position >= len(self.script):

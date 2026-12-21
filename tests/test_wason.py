@@ -158,6 +158,13 @@ LONG = ["drinking a beer", "drinking a coke", "22 years of age", "16 years of ag
         ("A", LABELS, ("A",)),
         ("A, A, 2", LABELS, ("A", "2")),  # naming a card twice counts once
         ("Drinking a Beer, 16  years of age", LONG, ("drinking a beer", "16 years of age")),
+        # Parser version 2: Markdown, quotes and punctuation are removed, and a card may be named by whole words
+        # found in exactly one label
+        ("**A**, 2", LABELS, ("A", "2")),
+        ("'A', '2'", LABELS, ("A", "2")),
+        ("A, 2..", LABELS, ("A", "2")),
+        ("beer, 16", LONG, ("drinking a beer", "16 years of age")),
+        ('"drinking-a-beer" and 22', LONG, ("drinking a beer", "22 years of age")),
     ],
 )
 def test_accepted_card_replies(reply: str, labels: list[str], chosen: tuple[str, ...]) -> None:
@@ -174,10 +181,10 @@ def test_accepted_card_replies(reply: str, labels: list[str], chosen: tuple[str,
         ("A; 2", LABELS),  # other separators
         ("A & 2", LABELS),
         ("A, 2,", LABELS),  # an empty piece is not a label
-        ("**A**, 2", LABELS),
-        ("'A', '2'", LABELS),
-        ("A, 2..", LABELS),  # only one final full stop is ignored
-        ("beer, 16", LONG),  # labels must be given exactly as shown
+        ("drinking, 16", LONG),  # "drinking" is in two labels
+        ("beer, 17", LONG),  # one named card matches no label: the whole answer is invalid
+        ("years of age", LONG),  # in two labels
+        ("drinking a bee", LONG),  # whole words only
     ],
 )
 def test_unparseable_card_replies(reply: str, labels: list[str]) -> None:
@@ -346,13 +353,13 @@ def test_shares(summary: dict[str, Any]) -> None:
     assert (logician["correct"]["value"], logician["matching"]["value"]) == (1.0, 0.0)
     assert (matcher["correct"]["value"], matcher["matching"]["value"]) == (0.0, 1.0)
     mixed = result(summary, "mixed", ALL_VARIANTS)
-    assert mixed["parse_status"]["main"] == {"ok": 8, "refused": 0, "unparseable": 4}
+    assert mixed["parse_status"]["main"] == {"ok": 8, "reasoned": 0, "refused": 0, "unparseable": 4}
     assert (mixed["correct"]["value"], mixed["matching"]["value"], mixed["other"]["value"]) == (0.0, 0.0, 1.0)
     assert result(summary, "mixed", "canonical-abstract")["correct"]["value"] is None  # undefined, not 0
 
 
 def test_scopes(summary: dict[str, Any]) -> None:
-    scopes = [r["scope"] for r in summary["results"] if r["model"] == "logician"]
+    scopes = [r["scope"] for r in summary["results"] if r["model"] == "logician" and r["answers"] == "direct"]
     assert scopes == [
         ALL_VARIANTS,
         "canonical",

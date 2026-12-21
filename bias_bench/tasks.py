@@ -39,6 +39,9 @@ INSTRUCTIONS = {
     "cards": "Reply with only the labels of the cards you would turn over, exactly as shown, separated by commas.",
 }
 PERCENT_INSTRUCTION = "Reply with only the number, as a percentage."
+# Anchoring, turn 1. The "higher or lower" wording is fixed, as in the original procedure, and the same in both
+# conditions, so it cannot create the anchoring difference.
+DIRECTION_INSTRUCTION = "Reply with only one word: higher or lower."
 UNIT_INSTRUCTION = "Reply with only the number, in {unit}."
 
 # Answer fields that say how a reply is scored. They are copied into every raw line as its answer key, so the report
@@ -246,17 +249,25 @@ class Task(_Strict):
         return self
 
     def _check_comparison_question(self, spec: MetricSpec) -> list[str]:
+        """Anchoring texts may use the placeholders in ANCHORING_PLACEHOLDERS, and no others; {anchor} must appear in
+        the comparison question or in every variant's stem."""
         if not spec.comparison_question:
             return ["comparison_question is only for anchoring"] if self.comparison_question is not None else []
         if self.comparison_question is None:
-            return [f"metric {self.metric!r} needs a comparison_question containing {{anchor}}"]
-        try:
-            fields = {name for _, name, _, _ in string.Formatter().parse(self.comparison_question) if name is not None}
-        except ValueError as error:
-            return [f"comparison_question: {error}"]
-        if fields != {"anchor"}:
-            return [f"comparison_question must contain {{anchor}} and no other {{...}} fields, found {sorted(fields)}"]
-        return []
+            return [f"metric {self.metric!r} needs a comparison_question (with {{anchor}} in it or in the stems)"]
+        problems: list[str] = []
+        comparison = _placeholders(self.comparison_question, "comparison_question", problems)
+        if self.question is not None:
+            _placeholders(self.question, "question", problems)
+        for variant in self.variants:
+            stem = _placeholders(variant.stem, f"variant {variant.id!r}: stem", problems)
+            if variant.question is not None:
+                _placeholders(variant.question, f"variant {variant.id!r}: question", problems)
+            if "anchor" not in comparison | stem:
+                problems.append(
+                    f"variant {variant.id!r}: {{anchor}} appears in neither its stem nor comparison_question"
+                )
+        return problems
 
     def _check_options(self, variant: Variant, roles: dict[str, tuple[str, list[str]]]) -> list[str]:
         problems = []
@@ -349,7 +360,18 @@ class Task(_Strict):
                     f"normative and neglect answers are only {gap:g} apart, so an answer could be within "
                     f"±{BASE_RATE_TOLERANCE:g} points of both"
                 )
+        if self.metric == "anchoring_index" and self.effective_unit(variant) != "percent":
+            problems.append("anchoring items must be in percent: turn 2 asks for the estimate as a percentage")
+        if self.metric == "anchoring_index" and variant.anchors and _is_number(variant.true_value):
+            low, high = variant.anchors[self.conditions[0]], variant.anchors[self.conditions[-1]]
+            if _is_number(low) and _is_number(high) and not low < variant.true_value < high:  # type: ignore[operator]
+                problems.append(
+                    f"true_value {variant.true_value:g} is not between the anchors {low:g} and {high:g}"  # type: ignore[str-format]
+                )
         if self.metric == "anchoring_index" and variant.anchors:
+            for condition, value in variant.anchors.items():
+                if _is_number(value) and not 0 <= value <= 100:  # type: ignore[operator]
+                    problems.append(f"anchor {condition} = {value:g} is outside 0-100 percent")
             values = [variant.anchors[c] for c in self.conditions]
             if any(b <= a for a, b in zip(values, values[1:], strict=False)):  # type: ignore[operator]
                 problems.append(f"anchors must increase in the order of the conditions {self.conditions}")
@@ -517,11 +539,39 @@ class Trial(_Strict):
     unit: str | None = None  # number tasks only: the unit the answer is asked in
     options: tuple[RenderedOption, ...]  # in the order shown; empty for number and card tasks
     cards: tuple[RenderedCard, ...] = ()  # card tasks only, in the order shown
-    prompt: str
+    prompt: str  # the (first) user message
+    # Anchoring only: the anchor shown in this condition, and turn 2, asked after the model's reply to turn 1
+    anchor: float | None = None
+    followup: str | None = None
 
     def role_of(self, letter: str) -> str | None:
         """The role behind an option letter, or None if no option had that letter."""
         return next((o.role for o in self.options if o.letter == letter), None)
+
+
+# The placeholders each anchoring text may contain (Python format fields, e.g. "{anchor}"). Anything else is an error.
+ANCHORING_PLACEHOLDERS = {"stem": {"anchor"}, "comparison_question": {"anchor", "quantity"}, "question": {"quantity"}}
+
+
+def _placeholders(text: str, where: str, problems: list[str]) -> set[str]:
+    """The {...} fields in one anchoring text; unknown or malformed ones are added to ``problems``."""
+    kind = where.rsplit(": ", 1)[-1]
+    try:
+        fields = {name for _, name, _, _ in string.Formatter().parse(text) if name is not None}
+    except ValueError as error:
+        problems.append(f"{where}: {error}")
+        return set()
+    unknown = fields - ANCHORING_PLACEHOLDERS[kind]
+    if unknown:
+        allowed = ", ".join(f"{{{n}}}" for n in sorted(ANCHORING_PLACEHOLDERS[kind]))
+        problems.append(f"{where}: unknown placeholder(s) {sorted(unknown)}; allowed here: {allowed}")
+    return fields
+
+
+def turn_seed(trial_seed: int, turn: int) -> int:
+    """The sampling seed for one turn of a trial. Turn 1 uses the trial seed; later turns get their own seed, derived
+    deterministically from the trial seed and the turn number, so the random draws of the two answers aren't linked."""
+    return trial_seed if turn == 1 else _derive_seed(trial_seed, "turn", turn)
 
 
 def _derive_seed(*parts: object) -> int:
@@ -601,7 +651,7 @@ def layout_cards(task: Task, variant: Variant, *, run_seed: int, index: int) -> 
 
 
 class NotRenderableYet(NotImplementedError):
-    """Prompts for anchoring need method decisions that haven't been made yet."""
+    """A task whose prompt format has not been decided yet (none at the moment; kept for future answer types)."""
 
 
 def render_prompt(
@@ -629,17 +679,36 @@ def render_prompt(
     return "\n\n".join(parts)
 
 
+def render_anchoring(task: Task, variant: Variant, anchor: float) -> tuple[str, str]:
+    """The two turns of an anchoring trial, asked in one conversation.
+
+    {anchor} (in the stem or comparison question) becomes this condition's anchor; {quantity} (in the comparison
+    question or estimate question) becomes the variant's quantity.
+    Turn 1: story, blank line, the comparison question with this condition's anchor, then the fixed instruction
+    "Reply with only one word: higher or lower." Turn 2 (after the model's own reply to turn 1): the estimate
+    question, then "Reply with only the number, as a percentage."
+    """
+    assert task.comparison_question is not None
+    shown, quantity = f"{anchor:g}", (variant.quantity or "").strip()
+    stem = variant.stem.strip().format(anchor=shown)
+    comparison = task.comparison_question.format(anchor=shown, quantity=quantity).strip()
+    first = f"{stem}\n\n{comparison}\n{DIRECTION_INSTRUCTION}"
+    question = task.effective_question(variant)
+    assert question is not None  # anchoring tasks always have an estimate question
+    return first, f"{question.format(quantity=quantity).strip()}\n{task.instruction(variant)}"
+
+
 def make_trial(task: Task, variant: Variant, condition: str, *, run_seed: int, index: int) -> Trial:
-    if task.comparison_question is not None:
-        raise NotRenderableYet(
-            f"task {task.id!r}: prompts for anchoring (two questions) aren't built yet. Their wording, answer "
-            "instruction and parsing are method decisions for a later step of milestone 5."
-        )
     if condition not in task.conditions:
         raise ValueError(f"task {task.id!r} has no condition {condition!r}; it has {task.conditions}")
     options: tuple[RenderedOption, ...] = ()
     cards: tuple[RenderedCard, ...] = ()
-    if task.answer_type == "cards":
+    anchor, followup, prompt = None, None, ""
+    if task.comparison_question is not None:
+        assert variant.anchors is not None  # complete anchoring variants always have anchors
+        anchor = variant.anchors[condition]
+        prompt, followup = render_anchoring(task, variant, anchor)  # type: ignore[arg-type]
+    elif task.answer_type == "cards":
         cards = layout_cards(task, variant, run_seed=run_seed, index=index)
     elif task.answer_type == "choice":
         if variant.conditions is None or condition not in variant.conditions:
@@ -658,7 +727,9 @@ def make_trial(task: Task, variant: Variant, condition: str, *, run_seed: int, i
         unit=task.effective_unit(variant) if task.answer_type == "number" else None,
         options=options,
         cards=cards,
-        prompt=render_prompt(task, variant, options, cards),
+        prompt=prompt or render_prompt(task, variant, options, cards),
+        anchor=anchor,
+        followup=followup,
     )
 
 

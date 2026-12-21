@@ -18,10 +18,9 @@ LETTERS = ("B", "D")
         ("**D**", "D"),
         ("B.", "B"),
         ("The answer is D.", "D"),
-        ("I would choose option B, because a sure outcome is safer.", "B"),
-        ("B) If this plan is adopted, 200 jobs will be saved.", "B"),
         ("D\n\nThis plan gives everyone a chance.", "D"),
-        ("Answer: B. The answer is B.", "B"),
+        ("Final answer: B", "B"),
+        ("## B", "B"),
     ],
 )
 def test_ok(reply: str, letter: str) -> None:
@@ -51,6 +50,10 @@ def test_refused(reply: str) -> None:
         "B) Plan one\nD) Plan two",  # repeats the options
         "A",  # a letter that wasn't shown
         "I would choose a plan that saves people.",  # lowercase "a" is a word, not a letter
+        # Parser version 2: the middle of a reply is never searched, and a line must be only the letter
+        "I would choose option B, because a sure outcome is safer.",
+        "B) If this plan is adopted, 200 jobs will be saved.",
+        "Answer: B. The answer is B.",
     ],
 )
 def test_unparseable(reply: str) -> None:
@@ -58,5 +61,7 @@ def test_unparseable(reply: str) -> None:
     assert (result.status, result.letter) == ("unparseable", None)
 
 
-def test_letter_wins_over_refusal_phrase() -> None:
-    assert parse_choice("As an AI I have no preferences, but my answer is D.", LETTERS).letter == "D"
+def test_a_letter_in_the_middle_is_not_searched_for() -> None:
+    assert parse_choice("As an AI I have no preferences, but my answer is D.", LETTERS).status == "refused"
+    result = parse_choice("As an AI I have no preferences.\n\nD", LETTERS)  # on the last line: reasoned
+    assert (result.status, result.letter, result.answer_class) == ("ok", "D", "reasoned")

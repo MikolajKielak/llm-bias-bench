@@ -14,7 +14,7 @@ from bias_bench.cache import DiskCache
 from bias_bench.cli import main
 from bias_bench.config import RunConfig, load_config
 from bias_bench.runner import RunError, run, task_hash
-from bias_bench.tasks import NotRenderableYet, TaskFileError, TodoVariantWarning, load_task, load_tasks, make_trial
+from bias_bench.tasks import TaskFileError, TodoVariantWarning, load_task, load_tasks, make_trial
 
 REPO = Path(__file__).parents[1]
 
@@ -68,13 +68,13 @@ ANCHORING = {
     "question": "What is your best estimate?",
     "variants": [
         {
-            "id": "isomorph-lakes",
+            "id": "isomorph-forest",
             "kind": "isomorph",
             "language": "en",
-            "stem": "Think of the lakes of Finland.",
-            "quantity": "the number of lakes in Finland, in thousands",
-            "unit": "thousand lakes",
-            "anchors": {"low": 20, "high": 400},
+            "stem": "Think of the land area of Finland.",
+            "quantity": "the percentage of Finland's land area covered by forest",
+            "unit": "percent",
+            "anchors": {"low": 20, "high": 95},
         }
     ],
 }
@@ -208,12 +208,48 @@ def test_counterbalance_rules(tmp_path: Path) -> None:
     assert "no options to counterbalance" in problems(tmp_path, CRT | {"counterbalance": True})
 
 
-def test_comparison_question_needs_exactly_the_anchor_field(tmp_path: Path) -> None:
+def test_anchoring_placeholders(tmp_path: Path) -> None:
     assert "needs a comparison_question" in problems(
         tmp_path, {k: v for k, v in ANCHORING.items() if k != "comparison_question"}
     )
-    assert "found ['value']" in problems(tmp_path, ANCHORING | {"comparison_question": "Higher than {value}?"})
+    assert "comparison_question: unknown placeholder(s) ['value']; allowed here: {anchor}, {quantity}" in problems(
+        tmp_path, ANCHORING | {"comparison_question": "Higher than {value}?"}
+    )
+    assert "question: unknown placeholder(s) ['anchor']; allowed here: {quantity}" in problems(
+        tmp_path, ANCHORING | {"question": "Your estimate after {anchor}?"}
+    )
+    assert "stem: unknown placeholder(s) ['quantity']; allowed here: {anchor}" in problems(
+        tmp_path, changed(ANCHORING, stem="Think of {quantity}.")
+    )
+    assert "{anchor} appears in neither its stem nor comparison_question" in problems(
+        tmp_path, ANCHORING | {"comparison_question": "Is {quantity} higher or lower?"}
+    )
+    assert "comparison_question: Single '}'" in problems(tmp_path, ANCHORING | {"comparison_question": "x }"})
     assert "only for anchoring" in problems(tmp_path, CRT | {"comparison_question": "Higher than {anchor}?"})
+
+
+def test_anchor_and_quantity_are_filled_in_where_written(tmp_path: Path) -> None:
+    data = ANCHORING | {
+        "comparison_question": "Is {quantity} higher or lower than this number?",
+        "question": "What is your best estimate of {quantity}?",
+    }
+    data = changed(data, stem="A wheel was spun and stopped at {anchor}.")
+    task = load_task(write(tmp_path, data))
+    trial = make_trial(task, task.variants[0], "low", run_seed=1, index=0)
+    assert trial.prompt == (
+        "A wheel was spun and stopped at 20.\n\nIs the percentage of Finland's land area covered by forest higher "
+        "or lower than this number?\nReply with only one word: higher or lower."
+    )
+    assert trial.followup == (
+        "What is your best estimate of the percentage of Finland's land area covered by forest?\n"
+        "Reply with only the number, as a percentage."
+    )
+
+
+def test_true_value_must_lie_between_the_anchors(tmp_path: Path) -> None:
+    load_task(write(tmp_path, changed(ANCHORING, true_value=75)))
+    assert "true_value 95 is not between the anchors 20 and 95" in problems(tmp_path, changed(ANCHORING, true_value=95))
+    assert "true_value 10 is not between" in problems(tmp_path, changed(ANCHORING, true_value=10))
 
 
 def test_anchors_must_name_the_conditions(tmp_path: Path) -> None:
@@ -239,7 +275,7 @@ def test_percent_must_be_between_0_and_100(tmp_path: Path) -> None:
 
 
 def test_anchors_must_increase_with_the_conditions(tmp_path: Path) -> None:
-    assert "anchors must increase" in problems(tmp_path, changed(ANCHORING, anchors={"low": 400, "high": 20}))
+    assert "anchors must increase" in problems(tmp_path, changed(ANCHORING, anchors={"low": 95, "high": 20}))
 
 
 def test_card_labels_must_differ(tmp_path: Path) -> None:
@@ -250,12 +286,25 @@ def test_card_labels_must_differ(tmp_path: Path) -> None:
 # --- prompts for the new answer types are not built yet -------------------------------------------------------------
 
 
-def test_anchoring_prompts_are_not_built_yet(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_anchoring_has_two_turns(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     task = load_task(write(tmp_path, ANCHORING))
-    with pytest.raises(NotRenderableYet, match="method decisions"):
-        make_trial(task, task.variants[0], "low", run_seed=1, index=0)
-    assert main(["render", "anchoring", "--tasks-dir", str(tmp_path)]) == 1
-    assert "aren't built yet" in capsys.readouterr().err
+    trial = make_trial(task, task.variants[0], "high", run_seed=1, index=0)
+    assert trial.prompt == (
+        "Think of the land area of Finland.\n\n"
+        "Is it higher or lower than 95?\nReply with only one word: higher or lower."
+    )
+    assert trial.followup == "What is your best estimate?\nReply with only the number, as a percentage."
+    assert (trial.anchor, trial.unit, trial.options) == (95, "percent", ())
+    assert main(["render", "anchoring", "--tasks-dir", str(tmp_path)]) == 0
+    out = capsys.readouterr().out
+    assert "lower than 20?" in out and "lower than 95?" in out and "[turn 2" in out
+
+
+def test_anchoring_items_must_be_in_percent(tmp_path: Path) -> None:
+    assert "must be in percent" in problems(tmp_path, changed(ANCHORING, unit="thousand lakes"))
+    assert "anchor high = 400 is outside 0-100 percent" in problems(
+        tmp_path, changed(ANCHORING, anchors={"low": 20, "high": 400})
+    )
 
 
 def test_number_prompts_name_the_unit_and_no_example_number(tmp_path: Path) -> None:
