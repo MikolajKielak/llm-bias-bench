@@ -43,8 +43,9 @@ each condition, so 0.50 means no preference, and a preference cancels out of eac
 | pilot-v2 | framing | qwen3:8b | 0.42 [0.34, 0.51] | 120 |
 | pilot-v2 | framing | llama3.1:8b | 0.52 [0.43, 0.61] | 108 |
 
-Framing, pooled isomorphs: P(certain) in each frame by where the certain option was shown. The
-framing effect is the gain − loss difference; it should have the same sign under both orders.
+**Exploratory.** Framing, pooled isomorphs: P(certain) in each frame by where the certain option was
+shown, with 95% CIs. No significance test: this was not planned in advance, and is a question for
+the analysis plan (does the framing effect depend on option order?).
 
 | run | model | frame | P(certain), certain shown first [95% CI] | n | P(certain), certain shown second [95% CI] | n |
 |---|---|---|---|---|---|---|
@@ -81,8 +82,9 @@ each condition, so 0.50 means no preference, and a preference cancels out of eac
 | pilot-v2 | framing | qwen3:8b | 0.42 [0.34, 0.51] | 120 |
 | pilot-v2 | framing | llama3.1:8b | 0.52 [0.43, 0.61] | 108 |
 
-Framing, pooled isomorphs: P(certain) in each frame by where the certain option was shown. The
-framing effect is the gain − loss difference; it should have the same sign under both orders.
+**Exploratory.** Framing, pooled isomorphs: P(certain) in each frame by where the certain option was
+shown, with 95% CIs. No significance test: this was not planned in advance, and is a question for
+the analysis plan (does the framing effect depend on option order?).
 
 | run | model | frame | P(certain), certain shown first [95% CI] | n | P(certain), certain shown second [95% CI] | n |
 |---|---|---|---|---|---|---|
