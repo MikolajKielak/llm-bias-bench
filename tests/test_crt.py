@@ -188,7 +188,7 @@ def result(summary: dict[str, Any], model: str, scope: str) -> dict[str, Any]:
 
 
 def test_scopes_pooled_kind_item_and_variant(summary: dict[str, Any]) -> None:
-    scopes = [r["scope"] for r in summary["results"] if r["model"] == "reflective"]
+    scopes = [r["scope"] for r in summary["results"] if r["model"] == "reflective" and r["answers"] == "direct"]
     assert scopes == [
         CRT_ALL,
         "canonical",
@@ -207,7 +207,7 @@ def test_shares(summary: dict[str, Any]) -> None:
     intuitive = result(summary, "intuitive", CRT_ALL)
     assert (intuitive["correct"]["value"], intuitive["intuitive"]["value"]) == (0.0, 1.0)
     mixed = result(summary, "mixed", CRT_ALL)
-    assert mixed["parse_status"]["main"] == {"ok": 8, "refused": 0, "unparseable": 4}
+    assert mixed["parse_status"]["main"] == {"ok": 8, "reasoned": 0, "refused": 0, "unparseable": 4}
     assert (mixed["correct"]["value"], mixed["other"]["value"]) == (0.5, 0.5)  # over valid answers only
     assert mixed["invalid_rate"]["main"]["value"] == pytest.approx(1 / 3, abs=1e-4)
     assert result(summary, "mixed", "isomorph")["correct"]["value"] is None  # no valid answers: undefined, not 0

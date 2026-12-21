@@ -20,7 +20,8 @@ GRID = "#e5e5e5"
 def plot_framing(summary: dict[str, Any], path: Path) -> Path | None:
     """Dot-and-interval plot: each model's pooled framing effect with its 95% CI, per-isomorph values, and the human
     baseline. Returns None if there is nothing to plot."""
-    rows = [r for r in summary["results"] if r["task"] == "framing"]
+    # the primary view: direct answers only (summaries from before answer classes have no "answers")
+    rows = [r for r in summary["results"] if r["task"] == "framing" and r.get("answers", "direct") == "direct"]
     pooled = [r for r in rows if r["scope"] == POOLED and r["framing_effect"]["value"] is not None]
     if not pooled:
         return None

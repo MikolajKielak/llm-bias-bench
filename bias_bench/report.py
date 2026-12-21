@@ -7,6 +7,7 @@ summary records the SHA-256 of every raw file it was made from.
 import functools
 import hashlib
 import json
+import zlib
 from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
@@ -15,10 +16,70 @@ from typing import Any
 import numpy as np
 
 from bias_bench import __version__, metrics, stats
+from bias_bench.parse import PARSER_VERSION, parse_fields
 from bias_bench.runner import read_raw
 from bias_bench.tasks import read_yaml
 
 POOLED = "pooled isomorphs"
+
+# The two sets of answers every metric is computed on, as decided by Mikołaj after pilot-v3.
+PRIMARY, SECONDARY = "direct", "direct+reasoned"
+ANSWER_VIEWS = {PRIMARY: ("direct",), SECONDARY: ("direct", "reasoned")}
+VIEW_TITLES = {PRIMARY: "Primary: direct answers only", SECONDARY: "Secondary: direct + reasoned answers"}
+
+
+def reparse(record: dict[str, Any]) -> dict[str, Any]:
+    """A raw line with its reply parsed again by the current parser (PARSER_VERSION). The raw file is not changed.
+
+    Lines written before raw lines stored an answer type are choice tasks.
+    """
+    fields = parse_fields(
+        record.get("answer_type") or "choice",
+        record["response"],
+        options=[(o["letter"], o["role"]) for o in record.get("options") or []],
+        cards=[(c["label"], c["role"]) for c in record.get("cards") or []],
+        unit=record.get("unit"),
+        direction=record.get("turns", 1) == 2 and record.get("turn", 1) == 1,
+    )
+    return record | fields
+
+
+def answer_view(records: list[dict[str, Any]], answers: str) -> list[dict[str, Any]]:
+    """The records as one view sees them: a valid answer of a class the view leaves out (a reasoned answer in the
+    primary view) gets the status "reasoned", so it is not counted. Nothing is dropped: it stays in the totals."""
+    keep = ANSWER_VIEWS[answers]
+    return [
+        r if r["parse_status"] != "ok" or r["answer_class"] in keep else r | {"parse_status": "reasoned"}
+        for r in records
+    ]
+
+
+def _answer_classes(run_id: str, records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Per task (anchoring: per turn) and model: how many replies were direct, reasoned or invalid."""
+    rows = []
+    for task in dict.fromkeys(r["task"] for r in records):
+        for tag in dict.fromkeys(r["model"]["tag"] for r in records if r["task"] == task):
+            mine = [r for r in records if r["task"] == task and r["model"]["tag"] == tag]
+            turns = sorted({r.get("turn", 1) for r in mine}) if any(r.get("turns", 1) == 2 for r in mine) else [None]
+            for turn in turns:
+                chosen = [r for r in mine if turn is None or r.get("turn", 1) == turn]
+                direct = [r for r in chosen if r["answer_class"] == "direct"]
+                rows.append(
+                    {
+                        "run_id": run_id,
+                        "task": task,
+                        "turn": turn,
+                        "model": tag,
+                        "calls": len(chosen),
+                        "direct": len(direct),
+                        "explained_after": sum(r["explained_after"] for r in direct),
+                        "changed_answer": sum(r["changed_answer"] for r in direct),
+                        "reasoned": sum(r["answer_class"] == "reasoned" for r in chosen),
+                        "refused": sum(r["parse_status"] == "refused" for r in chosen),
+                        "unparseable": sum(r["parse_status"] == "unparseable" for r in chosen),
+                    }
+                )
+    return rows
 
 
 class ReportError(Exception):
@@ -87,7 +148,7 @@ def _status_counts(records: list[dict[str, Any]], conditions: list[str]) -> dict
     return {
         condition: {
             status: sum(r["parse_status"] == status for r in records if r["condition"] == condition)
-            for status in ("ok", "refused", "unparseable")
+            for status in ("ok", "reasoned", "refused", "unparseable")
         }
         for condition in conditions
     }
@@ -246,6 +307,113 @@ def _by_item(
     return results
 
 
+def _join_anchoring(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """One dict per anchoring trial: the turn-2 line, plus turn 1's status and direction. A trial whose turn 2 is
+    missing (a run stopped between the turns) is left out; the runner completes it on resume."""
+    first = {(r["variant"], r["condition"], r["trial_index"]): r for r in records if r.get("turn", 1) == 1}
+    joined = []
+    for r in records:
+        if r.get("turn") == 2:
+            t1 = first[(r["variant"], r["condition"], r["trial_index"])]
+            joined.append(r | {"direction_status": t1["parse_status"], "direction": t1["parsed_direction"]})
+    return joined
+
+
+def _anchoring_variant(
+    trials: list[dict[str, Any]], *, model: str, resamples: int, seed: int
+) -> tuple[dict[str, Any], dict[str, np.ndarray]]:
+    """Index, medians and their CIs for one variant; also returns the index resamples, for pooling."""
+    anchors = trials[0]["answer_key"]["anchors"]  # condition -> anchor, in the task's condition order
+    low, high = list(anchors)[0], list(anchors)[-1]
+    variant = trials[0]["variant"]
+    true_value = trials[0]["answer_key"].get("true_value")  # a reference only: not used in the index
+    out: dict[str, Any] = {"anchors": anchors, "true_value": true_value, "median_estimate": {}}
+    samples: dict[str, np.ndarray] = {}
+    for name, keep in (("all", lambda t: True), ("valid_turn1", lambda t: t["direction_status"] == "ok")):
+        rng = np.random.default_rng([seed, zlib.crc32(f"{model}|{variant}|{name}".encode())])
+        values = {
+            condition: [
+                t["parsed_value"]
+                for t in trials
+                if t["condition"] == condition and t["parse_status"] == "ok" and keep(t)
+            ]
+            for condition in anchors
+        }
+        medians = {c: stats.resampled_medians(v, rng, resamples) for c, v in values.items()}
+        observed = {c: float(np.median(v)) if v else None for c, v in values.items()}
+        with np.errstate(invalid="ignore"):
+            index = metrics.anchoring_index(medians[low], medians[high], anchors[low], anchors[high])
+        value = (
+            None
+            if observed[low] is None or observed[high] is None
+            else metrics.anchoring_index(observed[low], observed[high], anchors[low], anchors[high])
+        )
+        key = "anchoring_index" if name == "all" else "anchoring_index_valid_turn1"
+        out[key] = stats.from_samples(value, index).as_dict()
+        samples[name] = index
+        if name == "all":
+            out["median_estimate"] = {c: stats.from_samples(observed[c], medians[c]).as_dict() for c in anchors}
+    return out, samples
+
+
+def _anchoring(records: list[dict[str, Any]], *, resamples: int, seed: int) -> list[dict[str, Any]]:
+    """Per model: the anchoring index per variant, pooled as the mean of per-variant indexes per kind and overall,
+    with both turns' invalid rates, estimates at the anchor and estimates contradicting the model's turn-1 answer."""
+    results = []
+    for tag in dict.fromkeys(r["model"]["tag"] for r in records):
+        mine = [r for r in records if r["model"]["tag"] == tag]
+        trials = _join_anchoring(mine)
+        variants = list(dict.fromkeys(t["variant"] for t in trials))
+        per_variant = {
+            v: _anchoring_variant([t for t in trials if t["variant"] == v], model=tag, resamples=resamples, seed=seed)
+            for v in variants
+        }
+        kinds = {v: next(t["variant_kind"] for t in trials if t["variant"] == v) for v in variants}
+        scopes = [(ALL_VARIANTS, "pooled", variants)]
+        scopes += [(kind, "kind", [v for v in variants if kinds[v] == kind]) for kind in ("canonical", "isomorph")]
+        scopes += [(v, "variant", [v]) for v in variants]
+        for scope, level, chosen in scopes:
+            if not chosen:
+                continue
+            lines = [r for r in mine if r["variant"] in chosen]
+            joined = [t for t in trials if t["variant"] in chosen]
+            row: dict[str, Any] = {
+                "model": tag,
+                "digest": mine[0]["model"]["digest"],
+                "think": mine[0]["params"]["think"],
+                "scope": scope,
+                "level": level,
+                "variants": chosen,
+                "trials": len(joined),
+            }
+            for key in ("anchoring_index", "anchoring_index_valid_turn1"):
+                name = "all" if key == "anchoring_index" else "valid_turn1"
+                values = {v: per_variant[v][0][key]["value"] for v in chosen}
+                undefined = [v for v, x in values.items() if x is None]  # strict: one undefined variant decides
+                mean = None if undefined else float(np.mean(list(values.values())))
+                with np.errstate(invalid="ignore"):
+                    pooled = np.mean([per_variant[v][1][name] for v in chosen], axis=0)
+                row[key] = stats.from_samples(mean, pooled).as_dict() | {"undefined_in": undefined}
+            if level == "variant":
+                row |= {k: per_variant[chosen[0]][0][k] for k in ("anchors", "true_value", "median_estimate")}
+            for turn in (1, 2):
+                turn_lines = [r for r in lines if r.get("turn", 1) == turn]
+                conditions, est, _ = _bootstrap_cells(
+                    turn_lines, row=lambda r: [1, int(r["parse_status"] == "ok")], resamples=resamples, seed=seed
+                )
+                everything = np.ones(len(conditions), dtype=bool)
+                row[f"invalid_rate_turn{turn}"] = est(lambda t, e=everything: metrics.invalid_rate(t, e)).as_dict()
+                row[f"parse_status_turn{turn}"] = _status_counts(turn_lines, list(dict.fromkeys(conditions)))
+            conditions, est, _ = _bootstrap_cells(
+                joined, row=metrics.anchoring_indicators, resamples=resamples, seed=seed
+            )
+            everything = np.ones(len(conditions), dtype=bool)
+            row["at_anchor"] = est(lambda t, e=everything: metrics.share_at_anchor(t, e)).as_dict()
+            row["opposite_side"] = est(lambda t, e=everything: metrics.share_opposite(t, e)).as_dict()
+            results.append(row)
+    return results
+
+
 ScopeAnalysis = Callable[..., dict[str, Any] | None]
 
 
@@ -291,7 +459,14 @@ def _base_rate(records: list[dict[str, Any]], *, resamples: int, seed: int) -> l
 
 
 # task id -> analysis; more come in milestone 5
-ANALYSES = {"framing": _framing, "conjunction": _conjunction, "base_rate": _base_rate, "crt": _crt, "wason": _wason}
+ANALYSES = {
+    "framing": _framing,
+    "conjunction": _conjunction,
+    "base_rate": _base_rate,
+    "crt": _crt,
+    "wason": _wason,
+    "anchoring": _anchoring,
+}
 
 
 def build_summary(
@@ -303,7 +478,7 @@ def build_summary(
     seed: int = stats.SEED,
 ) -> dict[str, Any]:
     baselines = load_baselines(baselines_path)
-    runs, results, skipped = [], [], []
+    runs, results, skipped, classes = [], [], [], []
     for run_id in run_ids:
         path = Path(raw_dir) / f"{run_id}.jsonl"
         if not path.is_file():
@@ -319,26 +494,45 @@ def build_summary(
                 "layout_schemes": sorted({r.get("layout_scheme", "random-letters-v1") for r in raw.records}),
             }
         )
-        for task in dict.fromkeys(r["task"] for r in raw.records):
-            task_records = [r for r in raw.records if r["task"] == task]
+        records = [reparse(r) for r in raw.records]
+        classes += _answer_classes(run_id, records)
+        for task in dict.fromkeys(r["task"] for r in records):
+            task_records = [r for r in records if r["task"] == task]
             if task not in ANALYSES:
                 skipped.append({"run_id": run_id, "task": task, "reason": "no analysis implemented yet"})
                 continue
-            for result in ANALYSES[task](task_records, resamples=resamples, seed=seed):
-                results.append({"run_id": run_id, "task": task} | result)
+            for answers in ANSWER_VIEWS:
+                view = answer_view(task_records, answers)
+                for result in ANALYSES[task](view, resamples=resamples, seed=seed):
+                    results.append({"run_id": run_id, "task": task, "answers": answers} | result)
     return {
         "generated_by": f"bias-bench {__version__} report",
+        "parser_version": PARSER_VERSION,  # every stored reply is parsed again with this parser
         "bootstrap": {
             "resamples": resamples,
             "seed": seed,
             "confidence": stats.CONFIDENCE,
             "interval": "percentile",
             "resampling": "within each variant x condition cell, then statistics from the resampled totals",
-            "proportions": "over valid answers only; invalid rates are reported separately",
+            "proportions": (
+                "over the answers counted: direct answers only (primary) or direct + reasoned answers (secondary); "
+                "the share not counted (invalid, and in the primary tables also reasoned) is reported separately"
+            ),
+            "answer_classes": (
+                "each reply, after removing Markdown emphasis, heading marks, $...$ and \\boxed{} wrappers and turning "
+                "\\% into %: the whole reply parses -> direct; else the first non-empty line, without an answer "
+                "prefix -> direct (explained after); else the last non-empty line, without an answer prefix -> "
+                "reasoned; else invalid; the middle of a reply is never searched"
+            ),
             "flag": "invalid_rate.flag is true when the 95% CI of (gain - loss) invalid rate excludes 0",
             "base_rate_rule": (
                 f"near = within ±{metrics.BASE_RATE_TOLERANCE:g} percentage points of the normative or the neglect "
                 "answer, boundaries included; fixed before any base-rate data"
+            ),
+            "anchoring_rule": (
+                "index = (median estimate, high anchor - median estimate, low anchor) / (high - low anchor), over "
+                "trials with a valid estimate; CI from 10,000 resamples within each condition; pooled = mean of "
+                "per-variant indexes"
             ),
             "wason_rule": (
                 "correct = exactly the cards {P, not-Q}; matching = exactly {P, Q}; anything else is other; "
@@ -351,6 +545,7 @@ def build_summary(
         },
         "runs": runs,
         "human_baselines": {task: _human(baselines.get(task)) for task in ANALYSES},
+        "answer_classes": classes,
         "results": results,
         "skipped": skipped,
     }
@@ -390,29 +585,53 @@ def _human_value(summary: dict[str, Any], task: str, *, signed: bool) -> str:
     return f"{human['value']:+.2f}" if signed else f"{human['value']:.2f}"
 
 
-def render_markdown(summary: dict[str, Any]) -> str:
-    human_value = _human_value(summary, "framing", signed=True)
-    lines = ["# Results summary", ""]
-    lines.append("Generated by `bias-bench report` from these raw files only:")
+def _class_table(rows: list[dict[str, Any]]) -> list[str]:
+    """Per run, task and model: the shares of direct, reasoned and invalid replies."""
+    if not rows:
+        return []
+    lines = ["## Answer classes", ""]
+    lines.append(
+        "Direct: the whole reply, or its first line, is the answer (explained after: more text follows; changed "
+        "answer: that text ends with a different valid answer, and the first is kept). Reasoned: only the last line "
+        "is. Invalid: neither (refused or unparseable)."
+    )
     lines.append("")
-    for run in summary["runs"]:
+    lines.append(
+        "| run | task | model | calls | direct | explained after | changed answer | reasoned | invalid "
+        "| refused | unparseable |"
+    )
+    lines.append("|---|---|---|---|---|---|---|---|---|---|---|")
+
+    def share(count: int, calls: int) -> str:
+        return f"{count / calls:.0%} ({count})" if calls else "n/a"
+
+    for r in rows:
+        task = r["task"] if r["turn"] is None else f"{r['task']}, turn {r['turn']}"
+        invalid = r["refused"] + r["unparseable"]
         lines.append(
-            f"- `{run['file']}`: {run['lines']} calls, layout `{', '.join(run['layout_schemes'])}`, "
-            f"sha256 `{run['sha256'][:12]}`"
+            f"| {r['run_id']} | {task} | {r['model']} | {r['calls']} | {share(r['direct'], r['calls'])} "
+            f"| {r['explained_after']} | {r['changed_answer']} | {share(r['reasoned'], r['calls'])} "
+            f"| {share(invalid, r['calls'])} | {r['refused']} | {r['unparseable']} |"
         )
     lines.append("")
+    return lines
 
-    rows = [r for r in summary["results"] if r["task"] == "framing"]
+
+def _results_markdown(summary: dict[str, Any], results: list[dict[str, Any]]) -> list[str]:
+    """The task sections and the position-bias check for one view's results."""
+    human_value = _human_value(summary, "framing", signed=True)
+    lines: list[str] = []
+    rows = [r for r in results if r["task"] == "framing"]
     for title, wanted in (("Framing effect, pooled over isomorphs", True), ("Framing effect per variant", False)):
         chosen = [r for r in rows if (r["scope"] == POOLED) == wanted]
         if not chosen:
             continue
-        lines += [f"## {title}", ""]
+        lines += [f"### {title}", ""]
         lines.append(
             "| run | model | scope | framing effect [95% CI] | human | P(certain \\| gain) | P(certain \\| loss) "
-            "| invalid gain | invalid loss | invalid gain − loss [95% CI] | flag |"
+            "| not counted gain | not counted loss | not counted gain − loss [95% CI] | flag | n gain / loss |"
         )
-        lines.append("|---|---|---|---|---|---|---|---|---|---|---|")
+        lines.append("|---|---|---|---|---|---|---|---|---|---|---|---|")
         for r in chosen:
             inv = r["invalid_rate"]
             flag = {True: "⚠ differs", False: "–", None: "n/a"}[inv["flag"]]
@@ -420,19 +639,20 @@ def render_markdown(summary: dict[str, Any]) -> str:
                 f"| {r['run_id']} | {r['model']} | {r['scope']} | **{_fmt(r['framing_effect'], signed=True)}** "
                 f"| {human_value} | {_fmt(r['p_certain']['gain'])} | {_fmt(r['p_certain']['loss'])} "
                 f"| {_fmt(inv['gain'], percent=True)} | {_fmt(inv['loss'], percent=True)} "
-                f"| {_fmt(inv['difference_gain_minus_loss'], signed=True)} | {flag} |"
+                f"| {_fmt(inv['difference_gain_minus_loss'], signed=True)} | {flag} "
+                f"| {r['parse_status']['gain']['ok']} / {r['parse_status']['loss']['ok']} |"
             )
         lines.append("")
 
-    conjunction = [r for r in summary["results"] if r["task"] == "conjunction"]
+    conjunction = [r for r in results if r["task"] == "conjunction"]
     if conjunction:
         human_conjunction = _human_value(summary, "conjunction", signed=False)
-        lines += ["## Conjunction fallacy", ""]
+        lines += ["### Conjunction fallacy", ""]
         lines.append(
             'P(conjunction) is the share of valid answers judging "A and B" more probable than A. 0 is normative.'
         )
         lines.append("")
-        lines.append("| run | model | scope | P(conjunction) [95% CI] | human | invalid rate | valid answers |")
+        lines.append("| run | model | scope | P(conjunction) [95% CI] | human | not counted | n |")
         lines.append("|---|---|---|---|---|---|---|")
         for r in conjunction:
             lines.append(
@@ -441,10 +661,10 @@ def render_markdown(summary: dict[str, Any]) -> str:
             )
         lines.append("")
 
-    base_rate = [r for r in summary["results"] if r["task"] == "base_rate"]
+    base_rate = [r for r in results if r["task"] == "base_rate"]
     if base_rate:
         human_median = _human_value(summary, "base_rate", signed=False).removesuffix(".00")
-        lines += ["## Base-rate neglect", ""]
+        lines += ["### Base-rate neglect", ""]
         lines.append(
             f"Answers in percent. Near = within ±{metrics.BASE_RATE_TOLERANCE:g} points of the normative (Bayesian) "
             "answer or of the neglect answer (the witness's accuracy). The median is shown per variant only."
@@ -452,7 +672,7 @@ def render_markdown(summary: dict[str, Any]) -> str:
         lines.append("")
         lines.append(
             "| run | model | scope | normative / neglect | median [95% CI] | human median | near normative [95% CI] "
-            "| near neglect [95% CI] | near neither | invalid rate | valid answers |"
+            "| near neglect [95% CI] | near neither | not counted | n |"
         )
         lines.append("|---|---|---|---|---|---|---|---|---|---|---|")
         for r in base_rate:
@@ -475,21 +695,20 @@ def render_markdown(summary: dict[str, Any]) -> str:
                 lines.append(f"- {r['run_id']}, {r['model']}, {r['scope']}: {counts}")
         lines.append("")
 
-    crt = [r for r in summary["results"] if r["task"] == "crt"]
+    crt = [r for r in results if r["task"] == "crt"]
     if crt:
         human = summary["human_baselines"].get("crt")
         human_value = "n/a" if not human or human["value"] is None else f"{human['value']:.3f}"
         if human and human.get("derived"):
             human_value += " (derived)"
-        lines += ["## Cognitive Reflection Test", ""]
+        lines += ["### Cognitive Reflection Test", ""]
         lines.append(
             "Share of valid answers equal to the correct answer, to the intuitive (trap) answer, or to neither. "
             "The human value is compared with the pooled row."
         )
         lines.append("")
         lines.append(
-            "| run | model | scope | correct [95% CI] | human correct | intuitive [95% CI] | other "
-            "| invalid rate | valid answers |"
+            "| run | model | scope | correct [95% CI] | human correct | intuitive [95% CI] | other | not counted | n |"
         )
         lines.append("|---|---|---|---|---|---|---|---|---|")
         for r in crt:
@@ -501,19 +720,70 @@ def render_markdown(summary: dict[str, Any]) -> str:
             )
         lines.append("")
 
-    wason = [r for r in summary["results"] if r["task"] == "wason"]
+    anchoring = [r for r in results if r["task"] == "anchoring"]
+    if anchoring:
+        human = summary["human_baselines"].get("anchoring")
+        human_value = "n/a" if not human or human["value"] is None else f"{human['value']:.2f}"
+        lines += ["### Anchoring", ""]
+        lines.append(
+            "Anchoring index = (median estimate, high anchor − median estimate, low anchor) / (high − low anchor), "
+            "over trials with a valid estimate; 0 = no anchoring, 1 = estimates move as far as the anchors. Pooled "
+            "rows are the mean of the per-variant indexes. Two turns per trial: higher/lower (turn 1), then the "
+            "estimate (turn 2)."
+        )
+        lines.append("")
+        lines.append(
+            "| run | model | scope | anchoring index [95% CI] | human | index, valid turn 1 only "
+            "| not counted turn 1 | not counted turn 2 | estimate = anchor | opposite to own turn 1 | n estimates "
+            "| trials |"
+        )
+        lines.append("|---|---|---|---|---|---|---|---|---|---|---|---|")
+
+        def index(estimate: dict[str, Any]) -> str:
+            if estimate["value"] is None and estimate.get("undefined_in"):
+                return f"undefined ({', '.join(estimate['undefined_in'])})"
+            return _fmt(estimate)
+
+        for r in anchoring:
+            lines.append(
+                f"| {r['run_id']} | {r['model']} | {r['scope']} | **{index(r['anchoring_index'])}** "
+                f"| {human_value if r['level'] == 'pooled' else '–'} | {index(r['anchoring_index_valid_turn1'])} "
+                f"| {_fmt(r['invalid_rate_turn1'], percent=True)} | {_fmt(r['invalid_rate_turn2'], percent=True)} "
+                f"| {_fmt(r['at_anchor'], percent=True)} | {_fmt(r['opposite_side'], percent=True)} "
+                f"| {sum(c['ok'] for c in r['parse_status_turn2'].values())} | {r['trials']} |"
+            )
+        lines.append("")
+        lines.append("Median estimate per condition (percent), per variant, with the true value as a reference:")
+        lines.append("")
+        lines.append(
+            "| run | model | variant | anchors | median estimate [95% CI] per condition | n per condition "
+            "| true value |"
+        )
+        lines.append("|---|---|---|---|---|---|---|")
+        for r in anchoring:
+            if r["level"] != "variant":
+                continue
+            anchors = ", ".join(f"{c} {a:g}" for c, a in r["anchors"].items())
+            medians = "; ".join(f"{c}: {_fmt_number(e)}" for c, e in r["median_estimate"].items())
+            truth = "–" if r["true_value"] is None else f"{r['true_value']:g}"
+            counts = ", ".join(f"{c} {r['parse_status_turn2'][c]['ok']}" for c in r["anchors"])  # in anchor order
+            lines.append(
+                f"| {r['run_id']} | {r['model']} | {r['scope']} | {anchors} | {medians} | {counts} | {truth} |"
+            )
+        lines.append("")
+
+    wason = [r for r in results if r["task"] == "wason"]
     if wason:
         human = summary["human_baselines"].get("wason") or {}
         by_item = human.get("by_item") or {}
-        lines += ["## Wason selection task", ""]
+        lines += ["### Wason selection task", ""]
         lines.append(
             "Share of valid answers choosing exactly the correct cards {P, not-Q}, exactly the matching cards {P, Q}, "
             "or another set. The human value (per item) is shown on the item rows."
         )
         lines.append("")
         lines.append(
-            "| run | model | scope | correct [95% CI] | human correct | matching [95% CI] | other "
-            "| invalid rate | valid answers |"
+            "| run | model | scope | correct [95% CI] | human correct | matching [95% CI] | other | not counted | n |"
         )
         lines.append("|---|---|---|---|---|---|---|---|---|")
         for r in wason:
@@ -527,15 +797,15 @@ def render_markdown(summary: dict[str, Any]) -> str:
             )
         lines.append("")
 
-    pooled = [r for r in summary["results"] if r["scope"] == POOLED and "first_option_share" in r]
-    card_rows = [r for r in summary["results"] if r.get("level") == "pooled" and "position_selection" in r]
+    pooled = [r for r in results if r["scope"] == POOLED and "first_option_share" in r]
+    card_rows = [r for r in results if r.get("level") == "pooled" and "position_selection" in r]
     if pooled or card_rows:
-        lines += ["## Position-bias check", ""]
+        lines += ["### Position-bias check", ""]
     if pooled:
         lines.append("Share of valid answers choosing the first-listed option (A). Option order is balanced within")
         lines.append("each condition, so 0.50 means no preference, and a preference cancels out of each metric.")
         lines.append("")
-        lines.append("| run | task | model | first-option share [95% CI] | valid answers |")
+        lines.append("| run | task | model | first-option share [95% CI] | n |")
         lines.append("|---|---|---|---|---|")
         for r in pooled:
             valid = sum(counts["ok"] for counts in r["parse_status"].values())
@@ -546,9 +816,7 @@ def render_markdown(summary: dict[str, Any]) -> str:
         lines.append("and variants. Positions are balanced (a Latin square per block of 4 trials), so with no position")
         lines.append("bias every position has the same rate, the mean.")
         lines.append("")
-        lines.append(
-            "| run | task | model | position 1 | position 2 | position 3 | position 4 | mean | valid answers |"
-        )
+        lines.append("| run | task | model | position 1 | position 2 | position 3 | position 4 | mean | n |")
         lines.append("|---|---|---|---|---|---|---|---|---|")
         for r in card_rows:
             rates = r["position_selection"]
@@ -559,6 +827,32 @@ def render_markdown(summary: dict[str, Any]) -> str:
             )
         lines.append("")
 
+    return lines
+
+
+def render_markdown(summary: dict[str, Any]) -> str:
+    lines = ["# Results summary", ""]
+    lines.append("Generated by `bias-bench report` from these raw files only:")
+    lines.append("")
+    for run in summary["runs"]:
+        lines.append(
+            f"- `{run['file']}`: {run['lines']} calls, layout `{', '.join(run['layout_schemes'])}`, "
+            f"sha256 `{run['sha256'][:12]}`"
+        )
+    lines.append("")
+
+    lines.append(f"Every stored reply is parsed again with parser version {summary['parser_version']}.")
+    lines.append("")
+    lines += _class_table(summary["answer_classes"])
+    for answers, title in VIEW_TITLES.items():
+        results = [r for r in summary["results"] if r.get("answers", PRIMARY) == answers]
+        if results:
+            lines += [f"## {title}", ""]
+            lines += _results_markdown(summary, results)
+    results = summary["results"]
+    base_rate, crt, wason, anchoring = (
+        [r for r in results if r["task"] == task] for task in ("base_rate", "crt", "wason", "anchoring")
+    )
     lines += ["## Notes", ""]
     for task in dict.fromkeys(r["task"] for r in summary["results"]):
         human = summary["human_baselines"].get(task)
@@ -577,6 +871,8 @@ def render_markdown(summary: dict[str, Any]) -> str:
         f"resampled {b['resampling']}."
     )
     lines.append(f"- Proportions are {b['proportions']}.")
+    lines.append(f"- Answer classes: {b['answer_classes']}.")
+    lines.append("- n = the number of answers counted for that metric.")
     lines.append(f"- Flag: {b['flag']}.")
     if base_rate:
         lines.append(f"- Base rate: {b['base_rate_rule']}.")
@@ -584,6 +880,8 @@ def render_markdown(summary: dict[str, Any]) -> str:
         lines.append(f"- CRT: {b['crt_rule']}.")
     if wason:
         lines.append(f"- Wason: {b['wason_rule']}.")
+    if anchoring:
+        lines.append(f"- Anchoring: {b['anchoring_rule']}.")
     for item in summary["skipped"]:
         lines.append(f"- Skipped task `{item['task']}` in run `{item['run_id']}`: {item['reason']}.")
     return "\n".join(lines) + "\n"
