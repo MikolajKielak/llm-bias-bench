@@ -1,0 +1,19 @@
+# Pilot run (milestone 3): framing only, two models, n = 30 per model x variant x condition.
+# Made with the earlier layout scheme (random letters from A-D per trial), kept as evidence in
+# results/raw/pilot.jsonl. It can't be resumed with the current code: see configs/pilot-v2.yaml.
+# Sampling is the same for every model: temperature 1.0 from the full distribution (top_k and top_p off).
+# Thinking is off for the pilot and the main study; thinking on vs off is RQ4, tested later.
+
+run_id: pilot
+tasks: [framing]
+n: 30
+seed: 1
+temperature: 1.0
+top_k: 0           # 0 = off
+top_p: 1.0         # 1.0 = off
+max_tokens: 256    # replies stopped by this cap are flagged "truncated" in the raw data
+
+models:
+  - tag: qwen3:8b
+    think: false
+  - tag: llama3.1:8b   # no thinking mode, so `think` is not sent (recorded as null)

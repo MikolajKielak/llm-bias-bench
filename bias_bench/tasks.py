@@ -14,8 +14,13 @@ from typing import Any, Literal, Self
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
-# Option letters are drawn from this pool for each trial, then listed in alphabetical order.
+# Options are always labelled with the first letters of this string, in order: A), B), ...
 LETTER_POOL = "ABCD"
+
+# Names the way option order and letters are chosen. It is written to every raw line, and a run refuses to resume
+# under a different scheme. "random-letters-v1" (letters drawn from A-D per trial) was used only by run "pilot":
+# llama3.1 often answered with a letter that wasn't shown, so it was replaced by fixed letters.
+LAYOUT_SCHEME = "fixed-letters-v2"
 
 # The fixed answer instruction that ends every prompt of a given answer type (the same for all tasks).
 INSTRUCTIONS = {"choice": "Reply with only the letter of your choice."}
@@ -24,13 +29,19 @@ INSTRUCTIONS = {"choice": "Reply with only the letter of your choice."}
 TODO_MARKER = "TODO"
 
 
-class TaskFileError(Exception):
-    """A task file cannot be read or does not match the schema. Lists every problem found."""
+class InvalidFileError(Exception):
+    """A YAML file cannot be read or does not match its schema. Lists every problem found."""
+
+    what = "file"
 
     def __init__(self, path: Path, problems: list[str]) -> None:
         self.path = path
         self.problems = problems
-        super().__init__(f"{path} is not a valid task file:\n" + "\n".join(f"  - {p}" for p in problems))
+        super().__init__(f"{path} is not a valid {self.what}:\n" + "\n".join(f"  - {p}" for p in problems))
+
+
+class TaskFileError(InvalidFileError):
+    what = "task file"
 
 
 class TodoVariantWarning(UserWarning):
@@ -149,7 +160,12 @@ class _UniqueKeyLoader(yaml.SafeLoader):
         return super().construct_mapping(node, deep=deep)
 
 
-def _yaml_problem(error: yaml.YAMLError) -> str:
+def read_yaml(path: Path) -> Any:
+    """Parse a YAML file as UTF-8, rejecting duplicate keys. Raises yaml.YAMLError."""
+    return yaml.load(Path(path).read_text(encoding="utf-8"), Loader=_UniqueKeyLoader)
+
+
+def yaml_problem(error: yaml.YAMLError) -> str:
     mark = getattr(error, "problem_mark", None)
     problem = getattr(error, "problem", None) or str(error)
     if mark is None:
@@ -172,7 +188,7 @@ def _location(loc: tuple[int | str, ...], data: Any) -> str:
     return text
 
 
-def _validation_problems(error: ValidationError, data: Any) -> list[str]:
+def validation_problems(error: ValidationError, data: Any) -> list[str]:
     problems = []
     for item in error.errors():
         message = item["msg"].removeprefix("Value error, ")
@@ -185,15 +201,15 @@ def load_task(path: Path) -> Task:
     """Read and validate one task file. Raises TaskFileError; warns (TodoVariantWarning) about TODO variants."""
     path = Path(path)
     try:
-        data = yaml.load(path.read_text(encoding="utf-8"), Loader=_UniqueKeyLoader)
+        data = read_yaml(path)
     except yaml.YAMLError as error:
-        raise TaskFileError(path, [_yaml_problem(error)]) from error
+        raise TaskFileError(path, [yaml_problem(error)]) from error
     if not isinstance(data, dict):
         raise TaskFileError(path, ["the file must be a mapping of fields (id, name, variants, ...)"])
     try:
         task = Task.model_validate(data)
     except ValidationError as error:
-        raise TaskFileError(path, _validation_problems(error, data)) from error
+        raise TaskFileError(path, validation_problems(error, data)) from error
     if task.id != path.stem:
         raise TaskFileError(path, [f"id {task.id!r} must match the file name {path.stem!r}"])
     for variant in task.variants:
@@ -228,7 +244,7 @@ class Trial(_Strict):
     condition: str
     index: int  # position of this trial within its cell (variant x condition)
     run_seed: int
-    seed: int  # derived from run_seed and the trial's identity; fixes its letters
+    seed: int  # derived from run_seed and the trial's identity; the model's sampling seed comes from it
     options: tuple[RenderedOption, ...]  # in the order shown
     prompt: str
 
@@ -246,13 +262,13 @@ def _derive_seed(*parts: object) -> int:
 def layout_options(
     task: Task, variant: Variant, condition: str, *, run_seed: int, index: int
 ) -> tuple[RenderedOption, ...]:
-    """Choose the option order and letters for one trial.
+    """Choose the option order for one trial. The letters are always A, B, ... in the order shown.
 
     Order is balanced exactly within blocks: with k options, each run of k consecutive trials of a cell uses every
-    rotation of the options once, in a seeded random order. So each option is listed first equally often (15/15 at
-    n = 30 with two options), and the first trials of a longer run are the same as those of a shorter one.
-
-    Letters: k different letters are drawn at random from LETTER_POOL for each trial and listed alphabetically.
+    rotation of the options once, in a seeded random order. So each option is listed first, as A, equally often
+    (15/15 at n = 30 with two options), and the first trials of a longer run are the same as those of a shorter one.
+    Because the order is balanced within each condition, a preference for A (or for the first position) adds the
+    same amount to both options and cancels out of the framing effect.
     """
     options = variant.conditions[condition].options
     roles = list(options)
@@ -263,9 +279,9 @@ def layout_options(
         rotations = [roles[i:] + roles[:i] for i in range(k)]
         random.Random(_derive_seed(*cell, "block", block)).shuffle(rotations)
         order = rotations[position]
-        letters = sorted(random.Random(_derive_seed(*cell, "trial", index)).sample(LETTER_POOL, k))
     else:
-        order, letters = roles, list(LETTER_POOL[:k])
+        order = roles
+    letters = LETTER_POOL[:k]
     return tuple(
         RenderedOption(letter=letter, role=role, text=options[role].strip())
         for letter, role in zip(letters, order, strict=True)
