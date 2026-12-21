@@ -1,6 +1,7 @@
 """Task schema, loading, rendering and counterbalancing."""
 
 import copy
+import warnings
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -86,11 +87,11 @@ def test_valid_file_loads(task: Any) -> None:
 
 
 def test_repository_task_files_are_valid() -> None:
-    with pytest.warns(TodoVariantWarning, match="canonical"):
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")  # no variant of a repository task may be skipped
         tasks = load_tasks(REPO_TASKS)
-    framing = next(t for t in tasks if t.id == "framing")
-    assert "canonical" not in [v.id for v in framing.runnable_variants]
-    assert framing.runnable_variants, "framing should have at least one runnable isomorph"
+    for task in tasks:
+        assert task.runnable_variants == task.variants, task.id
 
 
 def errors_for(tmp_path: Path, data: dict[str, Any]) -> str:

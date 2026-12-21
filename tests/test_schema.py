@@ -3,15 +3,17 @@ never read by the tests."""
 
 import copy
 import json
+import warnings
 from pathlib import Path
-from typing import Any
+from typing import Any, NoReturn
 
 import pytest
 import yaml
 
+from bias_bench.cache import DiskCache
 from bias_bench.cli import main
-from bias_bench.config import RunConfig
-from bias_bench.runner import task_hash
+from bias_bench.config import RunConfig, load_config
+from bias_bench.runner import RunError, run, task_hash
 from bias_bench.tasks import NotRenderableYet, TaskFileError, TodoVariantWarning, load_task, load_tasks, make_trial
 
 REPO = Path(__file__).parents[1]
@@ -288,7 +290,8 @@ def test_subfolders_are_never_loaded(tmp_path: Path) -> None:
 
 
 def test_repository_loader_skips_the_drafts_folder() -> None:
-    with pytest.warns(TodoVariantWarning):
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")  # the drafts are full of TODO: reading one would warn
         ids = [t.id for t in load_tasks(REPO / "tasks")]
     assert "drafts" not in ids and all("/" not in i for i in ids)
 
@@ -300,11 +303,40 @@ def test_configs_and_render_cannot_point_into_drafts(capsys: pytest.CaptureFixtu
     assert "no task file" in capsys.readouterr().err
 
 
-# --- the schema change keeps old task hashes -----------------------------------------------------------------------
+# --- pilot-v2 stays valid evidence after the canonical framing text was added --------------------------------------
+
+PILOT_V2 = REPO / "results" / "raw" / "pilot-v2.jsonl"
+PILOT_V2_FRAMING_HASH = "a806461f682a0da2"  # framing.yaml when pilot-v2 ran (canonical variant still TODO)
 
 
-def test_framing_task_hash_still_matches_the_pilot_v2_raw_data() -> None:
-    with pytest.warns(TodoVariantWarning):
-        framing = load_task(REPO / "tasks" / "framing.yaml")
-    first_line = (REPO / "results" / "raw" / "pilot-v2.jsonl").read_text(encoding="utf-8").splitlines()[0]
-    assert task_hash(framing) == json.loads(first_line)["task_hash"]
+def test_pilot_v2_prompts_are_rebuilt_byte_for_byte_from_the_current_framing_file() -> None:
+    """Adding the canonical variant changed the task hash, but not one character of what pilot-v2 showed the models:
+    every prompt in the raw file is rebuilt exactly from the current file, with the same seeds and layout."""
+    framing = load_task(REPO / "tasks" / "framing.yaml")
+    variants = {v.id: v for v in framing.variants}
+    records = [json.loads(line) for line in PILOT_V2.read_text(encoding="utf-8").splitlines()]
+    assert {r["task_hash"] for r in records} == {PILOT_V2_FRAMING_HASH}
+    assert {r["variant"] for r in records} == {"isomorph-factory", "isomorph-library"}  # no canonical trials
+    for r in records:
+        trial = make_trial(
+            framing, variants[r["variant"]], r["condition"], run_seed=r["run_seed"], index=r["trial_index"]
+        )
+        assert (trial.prompt, trial.seed) == (r["prompt"], r["trial_seed"])
+        assert [o.model_dump() for o in trial.options] == r["options"]
+    assert task_hash(framing) != PILOT_V2_FRAMING_HASH
+
+
+def test_pilot_v2_cannot_be_resumed_with_the_changed_file(tmp_path: Path) -> None:
+    """The finished pilot-v2 run is never extended: the runner refuses before building any model."""
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    copy = raw / "pilot-v2.jsonl"
+    copy.write_bytes(PILOT_V2.read_bytes())
+    config = load_config(REPO / "configs" / "pilot-v2.yaml")
+
+    def no_model(spec: object) -> NoReturn:
+        raise AssertionError("no model may be built")
+
+    with pytest.raises(RunError, match="changed since run 'pilot-v2' started"):
+        run(config, tasks_dir=REPO / "tasks", raw_dir=raw, cache=DiskCache(tmp_path / "cache"), make_model=no_model)
+    assert copy.read_bytes() == PILOT_V2.read_bytes()
