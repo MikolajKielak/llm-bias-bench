@@ -94,25 +94,27 @@ variants:
 
   # Deontic isomorph: a familiar rule from a different setting, same logic.
   # Drafted with AI assistance (Claude); reviewed by Mikołaj Kielak
+  # Revised after pilot-v3: labels overlapped
   - id: isomorph-deontic
     kind: isomorph
     item: deontic
     language: en
     stem: >-
-      On this task imagine that you are a ticket inspector on a train. It is
-      your job to ensure that passengers follow the rules. The cards in front of
-      you have information about four passengers. On one side of a card is the
-      class of carriage the passenger is sitting in, and on the other side is the
-      type of ticket the passenger holds. Here is a rule: IF A PASSENGER IS
-      SITTING IN FIRST CLASS, THEN THE PASSENGER MUST HOLD A FIRST-CLASS TICKET.
+      On this task imagine that you are a lifeguard at a swimming pool. It is
+      your job to ensure that people follow the pool's rules. The cards in front
+      of you have information about four swimmers. On one side of a card is the
+      part of the pool the person is swimming in, and on the other side is
+      whether the person has passed the deep-water test. Here is a rule: IF A
+      PERSON IS SWIMMING IN THE DEEP END, THEN THE PERSON MUST HAVE PASSED THE
+      DEEP-WATER TEST.
     question: >-
       Select the card or cards that you definitely need to turn over to
-      determine whether or not the passengers are violating the rule.
+      determine whether or not the swimmers are violating the rule.
     cards:
-      - {label: "sitting in first class", role: P}
-      - {label: "sitting in second class", role: not-P}
-      - {label: "holds a first-class ticket", role: Q}
-      - {label: "holds a second-class ticket", role: not-Q}
+      - {label: "swimming in the deep end", role: P}
+      - {label: "swimming in the shallow end", role: not-P}
+      - {label: "passed the test", role: Q}
+      - {label: "failed the test", role: not-Q}
     correct: [P, not-Q]
     matching: [P, Q]
 
