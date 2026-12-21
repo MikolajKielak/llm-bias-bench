@@ -236,6 +236,48 @@
         "low": 0.3417,
         "high": 0.5083,
         "undefined": 0
+      },
+      "p_certain_by_position": {
+        "gain": {
+          "first": {
+            "p_certain": {
+              "value": 0.1333,
+              "low": 0.0333,
+              "high": 0.2667,
+              "undefined": 0
+            },
+            "n": 30
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.1,
+              "low": 0.0,
+              "high": 0.2333,
+              "undefined": 0
+            },
+            "n": 30
+          }
+        },
+        "loss": {
+          "first": {
+            "p_certain": {
+              "value": 0.2333,
+              "low": 0.1,
+              "high": 0.4,
+              "undefined": 0
+            },
+            "n": 30
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.5667,
+              "low": 0.4,
+              "high": 0.7333,
+              "undefined": 0
+            },
+            "n": 30
+          }
+        }
       }
     },
     {
@@ -313,6 +355,48 @@
         "low": 0.4,
         "high": 0.6667,
         "undefined": 0
+      },
+      "p_certain_by_position": {
+        "gain": {
+          "first": {
+            "p_certain": {
+              "value": 0.2,
+              "low": 0.0,
+              "high": 0.4,
+              "undefined": 0
+            },
+            "n": 15
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.0667,
+              "low": 0.0,
+              "high": 0.2,
+              "undefined": 0
+            },
+            "n": 15
+          }
+        },
+        "loss": {
+          "first": {
+            "p_certain": {
+              "value": 0.3333,
+              "low": 0.1333,
+              "high": 0.6,
+              "undefined": 0
+            },
+            "n": 15
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.3333,
+              "low": 0.1333,
+              "high": 0.6,
+              "undefined": 0
+            },
+            "n": 15
+          }
+        }
       }
     },
     {
@@ -390,6 +474,48 @@
         "low": 0.2167,
         "high": 0.4333,
         "undefined": 0
+      },
+      "p_certain_by_position": {
+        "gain": {
+          "first": {
+            "p_certain": {
+              "value": 0.0667,
+              "low": 0.0,
+              "high": 0.2,
+              "undefined": 0
+            },
+            "n": 15
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.1333,
+              "low": 0.0,
+              "high": 0.3333,
+              "undefined": 0
+            },
+            "n": 15
+          }
+        },
+        "loss": {
+          "first": {
+            "p_certain": {
+              "value": 0.1333,
+              "low": 0.0,
+              "high": 0.3333,
+              "undefined": 0
+            },
+            "n": 15
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.8,
+              "low": 0.6,
+              "high": 1.0,
+              "undefined": 0
+            },
+            "n": 15
+          }
+        }
       }
     },
     {
@@ -468,6 +594,48 @@
         "low": 0.4259,
         "high": 0.6111,
         "undefined": 0
+      },
+      "p_certain_by_position": {
+        "gain": {
+          "first": {
+            "p_certain": {
+              "value": 0.3333,
+              "low": 0.1667,
+              "high": 0.5,
+              "undefined": 0
+            },
+            "n": 30
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.4815,
+              "low": 0.2917,
+              "high": 0.6667,
+              "undefined": 0
+            },
+            "n": 27
+          }
+        },
+        "loss": {
+          "first": {
+            "p_certain": {
+              "value": 0.6667,
+              "low": 0.4815,
+              "high": 0.84,
+              "undefined": 0
+            },
+            "n": 27
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.4167,
+              "low": 0.2222,
+              "high": 0.6154,
+              "undefined": 0
+            },
+            "n": 24
+          }
+        }
       }
     },
     {
@@ -545,6 +713,48 @@
         "low": 0.3585,
         "high": 0.6226,
         "undefined": 0
+      },
+      "p_certain_by_position": {
+        "gain": {
+          "first": {
+            "p_certain": {
+              "value": 0.3333,
+              "low": 0.1333,
+              "high": 0.6,
+              "undefined": 0
+            },
+            "n": 15
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.5,
+              "low": 0.2308,
+              "high": 0.7692,
+              "undefined": 0
+            },
+            "n": 14
+          }
+        },
+        "loss": {
+          "first": {
+            "p_certain": {
+              "value": 0.6154,
+              "low": 0.3571,
+              "high": 0.8571,
+              "undefined": 0
+            },
+            "n": 13
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.4615,
+              "low": 0.2,
+              "high": 0.7333,
+              "undefined": 0
+            },
+            "n": 13
+          }
+        }
       }
     },
     {
@@ -622,6 +832,48 @@
         "low": 0.4166,
         "high": 0.6731,
         "undefined": 0
+      },
+      "p_certain_by_position": {
+        "gain": {
+          "first": {
+            "p_certain": {
+              "value": 0.3333,
+              "low": 0.1333,
+              "high": 0.6,
+              "undefined": 0
+            },
+            "n": 15
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.4615,
+              "low": 0.1818,
+              "high": 0.7333,
+              "undefined": 0
+            },
+            "n": 13
+          }
+        },
+        "loss": {
+          "first": {
+            "p_certain": {
+              "value": 0.7143,
+              "low": 0.4667,
+              "high": 0.9286,
+              "undefined": 0
+            },
+            "n": 14
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.3636,
+              "low": 0.0909,
+              "high": 0.6667,
+              "undefined": 0
+            },
+            "n": 11
+          }
+        }
       }
     },
     {
@@ -700,6 +952,48 @@
         "low": 0.3417,
         "high": 0.5083,
         "undefined": 0
+      },
+      "p_certain_by_position": {
+        "gain": {
+          "first": {
+            "p_certain": {
+              "value": 0.1333,
+              "low": 0.0333,
+              "high": 0.2667,
+              "undefined": 0
+            },
+            "n": 30
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.1,
+              "low": 0.0,
+              "high": 0.2333,
+              "undefined": 0
+            },
+            "n": 30
+          }
+        },
+        "loss": {
+          "first": {
+            "p_certain": {
+              "value": 0.2333,
+              "low": 0.1,
+              "high": 0.4,
+              "undefined": 0
+            },
+            "n": 30
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.5667,
+              "low": 0.4,
+              "high": 0.7333,
+              "undefined": 0
+            },
+            "n": 30
+          }
+        }
       }
     },
     {
@@ -777,6 +1071,48 @@
         "low": 0.4,
         "high": 0.6667,
         "undefined": 0
+      },
+      "p_certain_by_position": {
+        "gain": {
+          "first": {
+            "p_certain": {
+              "value": 0.2,
+              "low": 0.0,
+              "high": 0.4,
+              "undefined": 0
+            },
+            "n": 15
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.0667,
+              "low": 0.0,
+              "high": 0.2,
+              "undefined": 0
+            },
+            "n": 15
+          }
+        },
+        "loss": {
+          "first": {
+            "p_certain": {
+              "value": 0.3333,
+              "low": 0.1333,
+              "high": 0.6,
+              "undefined": 0
+            },
+            "n": 15
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.3333,
+              "low": 0.1333,
+              "high": 0.6,
+              "undefined": 0
+            },
+            "n": 15
+          }
+        }
       }
     },
     {
@@ -854,6 +1190,48 @@
         "low": 0.2167,
         "high": 0.4333,
         "undefined": 0
+      },
+      "p_certain_by_position": {
+        "gain": {
+          "first": {
+            "p_certain": {
+              "value": 0.0667,
+              "low": 0.0,
+              "high": 0.2,
+              "undefined": 0
+            },
+            "n": 15
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.1333,
+              "low": 0.0,
+              "high": 0.3333,
+              "undefined": 0
+            },
+            "n": 15
+          }
+        },
+        "loss": {
+          "first": {
+            "p_certain": {
+              "value": 0.1333,
+              "low": 0.0,
+              "high": 0.3333,
+              "undefined": 0
+            },
+            "n": 15
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.8,
+              "low": 0.6,
+              "high": 1.0,
+              "undefined": 0
+            },
+            "n": 15
+          }
+        }
       }
     },
     {
@@ -932,6 +1310,48 @@
         "low": 0.4259,
         "high": 0.6111,
         "undefined": 0
+      },
+      "p_certain_by_position": {
+        "gain": {
+          "first": {
+            "p_certain": {
+              "value": 0.3333,
+              "low": 0.1667,
+              "high": 0.5,
+              "undefined": 0
+            },
+            "n": 30
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.4815,
+              "low": 0.2917,
+              "high": 0.6667,
+              "undefined": 0
+            },
+            "n": 27
+          }
+        },
+        "loss": {
+          "first": {
+            "p_certain": {
+              "value": 0.6667,
+              "low": 0.4815,
+              "high": 0.84,
+              "undefined": 0
+            },
+            "n": 27
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.4167,
+              "low": 0.2222,
+              "high": 0.6154,
+              "undefined": 0
+            },
+            "n": 24
+          }
+        }
       }
     },
     {
@@ -1009,6 +1429,48 @@
         "low": 0.3585,
         "high": 0.6226,
         "undefined": 0
+      },
+      "p_certain_by_position": {
+        "gain": {
+          "first": {
+            "p_certain": {
+              "value": 0.3333,
+              "low": 0.1333,
+              "high": 0.6,
+              "undefined": 0
+            },
+            "n": 15
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.5,
+              "low": 0.2308,
+              "high": 0.7692,
+              "undefined": 0
+            },
+            "n": 14
+          }
+        },
+        "loss": {
+          "first": {
+            "p_certain": {
+              "value": 0.6154,
+              "low": 0.3571,
+              "high": 0.8571,
+              "undefined": 0
+            },
+            "n": 13
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.4615,
+              "low": 0.2,
+              "high": 0.7333,
+              "undefined": 0
+            },
+            "n": 13
+          }
+        }
       }
     },
     {
@@ -1086,6 +1548,48 @@
         "low": 0.4166,
         "high": 0.6731,
         "undefined": 0
+      },
+      "p_certain_by_position": {
+        "gain": {
+          "first": {
+            "p_certain": {
+              "value": 0.3333,
+              "low": 0.1333,
+              "high": 0.6,
+              "undefined": 0
+            },
+            "n": 15
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.4615,
+              "low": 0.1818,
+              "high": 0.7333,
+              "undefined": 0
+            },
+            "n": 13
+          }
+        },
+        "loss": {
+          "first": {
+            "p_certain": {
+              "value": 0.7143,
+              "low": 0.4667,
+              "high": 0.9286,
+              "undefined": 0
+            },
+            "n": 14
+          },
+          "second": {
+            "p_certain": {
+              "value": 0.3636,
+              "low": 0.0909,
+              "high": 0.6667,
+              "undefined": 0
+            },
+            "n": 11
+          }
+        }
       }
     }
   ],
