@@ -42,7 +42,7 @@ class RunConfig(_Strict):
     temperature: float = Field(ge=0)
     top_k: int | None = Field(default=None, ge=0)
     top_p: float | None = Field(default=None, gt=0, le=1)
-    max_tokens: int | None = Field(default=None, ge=1)
+    max_tokens: int | None = Field(default=1024, ge=1)  # decided after pilot-v3, where 256 cut off long replies
     models: list[ModelConfig] = Field(min_length=1)
 
     @model_validator(mode="after")
