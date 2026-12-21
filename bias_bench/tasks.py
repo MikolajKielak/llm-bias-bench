@@ -185,7 +185,8 @@ class Task(_Strict):
     human_baseline: str | None = None
     unit: str | None = None  # default unit for every variant (number tasks)
     comparison_question: str | None = None  # anchoring: asked before the question; {anchor} is the anchor value
-    # null only when every variant's stem ends with its own question (as in the CRT); the key must still be written
+    # null when every variant either sets its own question (Wason) or has a stem that ends with its question (CRT);
+    # the key must still be written
     question: str | None = Field(min_length=1)
     variants: list[Variant] = Field(min_length=1)
 
@@ -317,11 +318,11 @@ class Task(_Strict):
     def content_problems(self, variant: Variant) -> list[str]:
         """Checks that only make sense once a variant is complete (they would fire on template placeholders)."""
         problems = []
-        if self.question is None:
-            if variant.question is not None:
-                problems.append("the task has question: null, so the stem holds the question; remove the variant's")
-            if not variant.stem.strip().endswith("?"):
-                problems.append("the task has question: null, so the stem must end with its own question (a '?')")
+        if self.question is None and variant.question is None and not variant.stem.strip().endswith("?"):
+            problems.append(
+                "the task has question: null and this variant sets no question, so the stem must end with its own "
+                "question (a '?')"
+            )
         if self.metric == "crt_scores" and variant.correct == variant.intuitive:
             problems.append("correct and intuitive answers are the same, so the item has no trap")
         if self.metric == "base_rate_scores" and self.effective_unit(variant) == "percent":
