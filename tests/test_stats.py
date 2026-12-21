@@ -99,3 +99,16 @@ def test_indicators_from_a_raw_line() -> None:
     bad = {"parse_status": "unparseable", "parsed_letter": None, "parsed_role": None, "options": options}
     assert metrics.indicators(ok) == [1, 1, 1, 0]
     assert metrics.indicators(bad) == [1, 0, 0, 0]
+
+
+def test_p_conjunction_counts_the_target_role_over_valid_answers() -> None:
+    cells = [cell(certain=12, risky=4, invalid=4)]  # "certain" here stands for the target column
+    totals = stats.observed_totals(cells)
+    assert metrics.p_conjunction(totals, np.array([True])) == pytest.approx(12 / 16)
+
+
+def test_indicators_use_the_requested_target_role() -> None:
+    options = [{"letter": "A", "role": "single"}, {"letter": "B", "role": "conjunction"}]
+    record = {"parse_status": "ok", "parsed_letter": "B", "parsed_role": "conjunction", "options": options}
+    assert metrics.indicators(record, "conjunction") == [1, 1, 1, 0]
+    assert metrics.indicators(record, "single") == [1, 1, 0, 0]
