@@ -1,4 +1,3 @@
-
 id: conjunction
 name: Conjunction fallacy
 paradigm: Tversky & Kahneman (1983)
@@ -30,7 +29,6 @@ variants:
           single: Linda is a bank teller.
           conjunction: Linda is a bank teller and is active in the feminist movement.
 
-  
   - id: isomorph-tomasz
     kind: isomorph
     language: en
@@ -47,7 +45,6 @@ variants:
             Tomasz works as a primary school teacher and contributes to
             open-source software projects.
 
-  
   - id: isomorph-marta
     kind: isomorph
     language: en
@@ -61,7 +58,6 @@ variants:
           single: Marta is an accountant.
           conjunction: Marta is an accountant and trains for triathlons.
 
-  
   - id: isomorph-daniel
     kind: isomorph
     language: en
