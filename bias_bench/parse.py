@@ -77,17 +77,27 @@ class ParsedNumber(BaseModel):
     value: float | None = None  # set only when status is "ok"; for percent tasks, always in percent
 
 
-# The whole reply is one non-negative number, with an optional "%": "41", "41.4", "41%", "41 %".
-# Nothing else is accepted (no words, no markdown, no trailing full stop, no decimal comma), as decided by Mikołaj.
-_NUMBER = re.compile(r"(\d+(?:\.\d+)?)\s*(%?)")
+# The whole reply is one non-negative number, with an optional "$" before it and an optional "%" or unit word after
+# it: "41", "41.4", "41%", "5 cents", "$0.05". Which of these a unit allows is checked in parse_number. Nothing else
+# is accepted (no other words, no markdown, no trailing full stop, no decimal comma), as decided by Mikołaj.
+_NUMBER = re.compile(r"(\$)?\s*(\d+(?:\.\d+)?)\s*(%|[A-Za-z]+)?")
+
+
+def _unit_words(unit: str) -> set[str]:
+    """The unit word and its singular: "cents" and "cent", "days" and "day"."""
+    word = unit.lower()
+    return {word, word.removesuffix("s")}
 
 
 def parse_number(reply: str, unit: str | None) -> ParsedNumber:
     """Read a number reply. ``unit`` is the unit the question asked for.
 
-    - The reply must be only a number, optionally followed by "%" when the unit is percent.
-    - Percent: a decimal strictly between 0 and 1 written without "%" (e.g. "0.41") is read as a proportion, so
-      0.41 counts as 41%. "0.41%" stays 0.41%. A percentage above 100 is not a probability and is ``unparseable``.
+    - Percent: a number, optionally followed by "%". A decimal strictly between 0 and 1 written without "%" (e.g.
+      "0.41") is read as a proportion, so 0.41 counts as 41%; "0.41%" stays 0.41%. A percentage above 100 is not a
+      probability and is ``unparseable``.
+    - Other units: a number, optionally followed by the unit word or its singular ("5 cents", "5 minutes").
+    - Cents only: a dollar amount is converted to cents, whether written with "$" ("$0.05", "$1.10") or as a decimal
+      strictly between 0 and 1 without a unit word ("0.05"). "0.05 cents" is taken at its word.
     - A reply that isn't a number is ``refused`` if it contains one of REFUSAL_PHRASES, otherwise ``unparseable``.
     """
     text = reply.replace("\u2019", "'").strip()
@@ -96,12 +106,23 @@ def parse_number(reply: str, unit: str | None) -> ParsedNumber:
         if any(phrase in text.lower() for phrase in REFUSAL_PHRASES):
             return ParsedNumber(status="refused")
         return ParsedNumber(status="unparseable")
-    digits, percent_sign = match.groups()
+    dollar, digits, suffix = match.groups()
     value = float(digits)
-    if unit != "percent":
-        return ParsedNumber(status="unparseable") if percent_sign else ParsedNumber(status="ok", value=value)
-    if not percent_sign and "." in digits and 0 < value < 1:
+    proportion_like = "." in digits and 0 < value < 1 and not suffix
+    if unit == "percent":
+        if dollar or suffix not in (None, "%"):
+            return ParsedNumber(status="unparseable")
+        if proportion_like:
+            value *= 100
+        if value > 100:
+            return ParsedNumber(status="unparseable")
+        return ParsedNumber(status="ok", value=round(value, 10))
+    if suffix is not None and (unit is None or suffix.lower() not in _unit_words(unit)):
+        return ParsedNumber(status="unparseable")  # "%", or a word that isn't the unit
+    if dollar:
+        if unit != "cents" or suffix:
+            return ParsedNumber(status="unparseable")
         value *= 100
-    if value > 100:
-        return ParsedNumber(status="unparseable")
+    elif unit == "cents" and proportion_like:
+        value *= 100
     return ParsedNumber(status="ok", value=round(value, 10))

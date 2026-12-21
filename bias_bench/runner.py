@@ -156,6 +156,7 @@ def _record(
         "task_hash": task_hash(task),
         "variant": trial.variant_id,
         "variant_kind": trial.variant_kind,
+        "item": variant.item,  # e.g. the CRT problem a variant belongs to; None when the task has no items
         "condition": trial.condition,
         "language": trial.language,
         "trial_index": trial.index,

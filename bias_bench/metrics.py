@@ -104,6 +104,41 @@ def near_neglect_share(totals: np.ndarray, cells: np.ndarray) -> np.ndarray:
 
 
 def other_share(totals: np.ndarray, cells: np.ndarray) -> np.ndarray:
-    """Share of valid answers near neither."""
+    """Share of valid answers in neither scored column: near neither (base rate), or "other" (CRT)."""
     chosen = totals[..., cells, :].sum(axis=-2)
     return (chosen[..., VALID] - chosen[..., NEAR_NORMATIVE] - chosen[..., NEAR_NEGLECT]) / chosen[..., VALID]
+
+
+# --- CRT --------------------------------------------------------------------------------------------------------
+# Scoring rule, fixed by Mikołaj on 2026-12-21 before any CRT data: "correct" only if the parsed number equals the
+# correct answer exactly, "intuitive" only if it equals the intuitive answer exactly, anything else "other".
+# Rows are [1, valid, correct, intuitive].
+CORRECT, INTUITIVE = 2, 3
+
+
+def equals(value: float, target: float) -> bool:
+    """Exactly equal, up to float rounding (e.g. $0.05 converted to cents)."""
+    return abs(value - target) < 1e-9
+
+
+def crt_indicators(record: dict[str, Any]) -> list[int]:
+    """One raw line of a CRT task -> [1, valid, correct, intuitive], scored with its answer key."""
+    valid = record["parse_status"] == "ok"
+    key = record["answer_key"]
+    value = record["parsed_value"]
+    return [
+        1,
+        int(valid),
+        int(valid and equals(value, key["correct"])),
+        int(valid and equals(value, key["intuitive"])),
+    ]
+
+
+def share_correct(totals: np.ndarray, cells: np.ndarray) -> np.ndarray:
+    """Share of valid answers that equal the correct answer."""
+    return _ratio(totals, cells, CORRECT, VALID)
+
+
+def share_intuitive(totals: np.ndarray, cells: np.ndarray) -> np.ndarray:
+    """Share of valid answers that equal the intuitive (trap) answer."""
+    return _ratio(totals, cells, INTUITIVE, VALID)
