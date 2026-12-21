@@ -20,7 +20,7 @@ conjunction:
   checked_by: "MK, 2026-12-21"
 
 crt:
-  metric: p_intuitive
+  metric: crt_scores
   mean_score: 1.24   # of 3
   max_score: 3
   detail: {n: 3428, score_distribution: {0: 0.33, 1: 0.28, 2: 0.23, 3: 0.17}}
@@ -47,6 +47,6 @@ wason:
   by_item:
     deontic: {value: 0.725, correct: 29, n: 40}   # reported as 73%
     abstract: {value: 0.0, correct: 0, n: 40}
-  note: "within-subjects, order counterbalanced; Trial 1 only (closest to our between-subjects design): deontic 14/20, abstract 0/20; replication 14/18 (74%), p. 417"
+  note: "within-subjects, order counterbalanced; Trial 1 only (closest to our between-subjects design): deontic 14/20, abstract 0/20; replication 14/18 (77.8%; the paper prints 74 per cent, p. 417)"
   citation: "Griggs & Cox (1982), British Journal of Psychology 73, Expt 3, p. 415 and Table 5, p. 416"
   checked_by: "MK, 2026-12-21"
