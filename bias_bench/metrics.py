@@ -142,3 +142,27 @@ def share_correct(totals: np.ndarray, cells: np.ndarray) -> np.ndarray:
 def share_intuitive(totals: np.ndarray, cells: np.ndarray) -> np.ndarray:
     """Share of valid answers that equal the intuitive (trap) answer."""
     return _ratio(totals, cells, INTUITIVE, VALID)
+
+
+# --- Wason ------------------------------------------------------------------------------------------------------
+# Scoring rule, fixed by Mikołaj on 2026-12-21 before any Wason data: "correct" is exactly the set {P, not-Q};
+# "matching" is exactly {P, Q}; any other set is "other". Rows are [1, valid, correct, matching].
+MATCHING = 3
+
+
+def wason_indicators(record: dict[str, Any]) -> list[int]:
+    """One raw line of a card task -> [1, valid, correct set, matching set], scored with its answer key."""
+    valid = record["parse_status"] == "ok"
+    chosen = set(record["parsed_roles"] or [])
+    key = record["answer_key"]
+    return [
+        1,
+        int(valid),
+        int(valid and chosen == set(key["correct"])),
+        int(valid and chosen == set(key["matching"])),
+    ]
+
+
+def share_matching(totals: np.ndarray, cells: np.ndarray) -> np.ndarray:
+    """Share of valid answers that chose exactly the matching set {P, Q}."""
+    return _ratio(totals, cells, MATCHING, VALID)

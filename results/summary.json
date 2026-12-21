@@ -9,6 +9,7 @@
     "proportions": "over valid answers only; invalid rates are reported separately",
     "flag": "invalid_rate.flag is true when the 95% CI of (gain - loss) invalid rate excludes 0",
     "base_rate_rule": "near = within ±5 percentage points of the normative or the neglect answer, boundaries included; fixed before any base-rate data",
+    "wason_rule": "correct = exactly the cards {P, not-Q}; matching = exactly {P, Q}; anything else is other; fixed before any Wason data",
     "crt_rule": "correct / intuitive = the parsed number equals that answer exactly; anything else is other; fixed before any CRT data"
   },
   "runs": [
@@ -27,6 +28,7 @@
     "framing": {
       "value": 0.5,
       "derived": null,
+      "by_item": null,
       "detail": {
         "gain_frame": {
           "n": 152,
@@ -46,6 +48,7 @@
     "conjunction": {
       "value": 0.85,
       "derived": null,
+      "by_item": null,
       "detail": {
         "n": 142,
         "version": "two-option (bank teller vs feminist bank teller)"
@@ -59,6 +62,7 @@
     "base_rate": {
       "value": 80,
       "derived": null,
+      "by_item": null,
       "detail": null,
       "note": "N not reported; aggregated over slightly different versions; causal version median .60",
       "normative": 41.4,
@@ -69,6 +73,7 @@
     "crt": {
       "value": 0.4133,
       "derived": "mean score 1.24 / 3, not printed in the paper",
+      "by_item": null,
       "detail": {
         "n": 3428,
         "score_distribution": {
@@ -81,6 +86,28 @@
       "note": "per-item rates not reported; pooled proportion correct 0.413 derived as 1.24/3; mostly undergraduates",
       "normative": null,
       "citation": "Frederick (2005), J. Econ. Perspectives 19(4), Table 1, p. 29",
+      "checked_by": "MK, 2026-12-21",
+      "verified": true
+    },
+    "wason": {
+      "value": null,
+      "derived": null,
+      "by_item": {
+        "deontic": {
+          "value": 0.725,
+          "correct": 29,
+          "n": 40
+        },
+        "abstract": {
+          "value": 0.0,
+          "correct": 0,
+          "n": 40
+        }
+      },
+      "detail": null,
+      "note": "within-subjects, order counterbalanced; Trial 1 only (closest to our between-subjects design): deontic 14/20, abstract 0/20; replication 14/18 (74%), p. 417",
+      "normative": null,
+      "citation": "Griggs & Cox (1982), British Journal of Psychology 73, Expt 3, p. 415 and Table 5, p. 416",
       "checked_by": "MK, 2026-12-21",
       "verified": true
     }
