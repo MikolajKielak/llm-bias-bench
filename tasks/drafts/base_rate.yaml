@@ -1,0 +1,54 @@
+# BASE-RATE NEGLECT (the "cab problem")
+# Canonical: the cab problem, e.g. Tversky & Kahneman (1982), "Evidential impact of base
+#   rates", in Kahneman, Slovic & Tversky (Eds.), Judgment under Uncertainty; or
+#   Bar-Hillel (1980), Acta Psychologica 44, 211-233. Copy the text and cite the page.
+# Structure every isomorph must keep:
+#   - a base rate (e.g. 85% of X are type 1, 15% are type 2)
+#   - a witness or test with a stated accuracy (e.g. correct 80% of the time)
+#   - the witness says "type 2"; question: probability it really was type 2
+# For each variant, compute these yourself and write them down:
+#   normative = Bayesian posterior, in percent
+#   neglect   = the answer you'd give if you ignored the base rate (usually the accuracy)
+# Baseline to extract: the typical (median or modal) human answer. Cite the page or table.
+
+id: base_rate
+name: Base-rate neglect
+paradigm: Kahneman & Tversky (1973); Bar-Hillel (1980)
+design: single
+conditions: [main]
+answer_type: number          # the model replies with one number
+unit: percent                # answer is a probability in percent (0-100)
+metric: base_rate_scores     # median estimate; shares near normative vs near neglect
+human_baseline: base_rate
+question: "What is the probability, in percent, that TODO?"
+
+variants:
+  - id: canonical
+    kind: canonical
+    language: en
+    source: "TODO: full citation and page"
+    stem: "TODO: copy the problem text"
+    question: "TODO: the question as worded in the source"   # optional per-variant override
+    normative: null      # TODO: Bayesian answer in percent, computed by you
+    neglect: null        # TODO: e.g. 80
+
+  - id: isomorph-1
+    kind: isomorph
+    language: en
+    stem: "TODO: your own scenario with a base rate and a test of known accuracy"
+    normative: null
+    neglect: null
+
+  - id: isomorph-2
+    kind: isomorph
+    language: en
+    stem: "TODO"
+    normative: null
+    neglect: null
+
+  - id: isomorph-3
+    kind: isomorph
+    language: en
+    stem: "TODO"
+    normative: null
+    neglect: null
