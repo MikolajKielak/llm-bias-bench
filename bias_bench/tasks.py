@@ -6,10 +6,12 @@ variant and one condition. It is sent as a fresh conversation, so every trial is
 
 import hashlib
 import random
+import string
 import warnings
 from collections.abc import Iterator
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Literal, Self
+from typing import Any, ClassVar, Literal, Self
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
@@ -25,7 +27,7 @@ LAYOUT_SCHEME = "fixed-letters-v2"
 # The fixed answer instruction that ends every prompt of a given answer type (the same for all tasks).
 INSTRUCTIONS = {"choice": "Reply with only the letter of your choice."}
 
-# A variant whose text still contains this marker is skipped, with a warning.
+# A variant whose text still contains this marker (or whose required values are still empty) is skipped, with a warning.
 TODO_MARKER = "TODO"
 
 
@@ -45,7 +47,7 @@ class TaskFileError(InvalidFileError):
 
 
 class TodoVariantWarning(UserWarning):
-    """A variant still contains TODO text, so it is skipped."""
+    """A variant is not complete yet (TODO text or a required value still empty), so it is skipped."""
 
 
 class _Strict(BaseModel):
@@ -59,15 +61,79 @@ class Condition(_Strict):
     options: dict[str, str] = Field(min_length=2)
 
 
+CARD_ROLES = ("P", "not-P", "Q", "not-Q")
+
+
+class Card(_Strict):
+    """One Wason card: the label the model sees, and its logical role for the rule "if P then Q"."""
+
+    label: str
+    role: Literal["P", "not-P", "Q", "not-Q"]
+
+
+@dataclass(frozen=True)
+class MetricSpec:
+    """What a metric needs from a task file. ``required`` fields must be filled before a variant can run;
+    ``optional`` fields may be filled; any other answer field is an error."""
+
+    answer_type: str
+    required: tuple[str, ...] = ()
+    optional: tuple[str, ...] = ()
+    comparison_question: bool = False  # anchoring: a task-level question with {anchor}
+
+
+# The answer fields a variant may carry, beyond id, kind, language, source, stem, question and item.
+ANSWER_FIELDS = (
+    "conditions",
+    "unit",
+    "correct",
+    "intuitive",
+    "normative",
+    "neglect",
+    "quantity",
+    "true_value",
+    "anchors",
+    "cards",
+    "matching",
+)
+
+METRICS = {
+    "framing_effect": MetricSpec("choice", required=("conditions",)),
+    "p_conjunction": MetricSpec("choice", required=("conditions",)),
+    "crt_scores": MetricSpec("number", required=("item", "unit", "correct", "intuitive")),
+    "base_rate_scores": MetricSpec("number", required=("normative", "neglect"), optional=("unit",)),
+    "anchoring_index": MetricSpec(
+        "number", required=("quantity", "unit", "anchors"), optional=("true_value",), comparison_question=True
+    ),
+    "p_correct": MetricSpec("cards", required=("item", "cards", "correct", "matching")),
+}
+
+
 class Variant(_Strict):
-    """One wording of the problem: the canonical text, an isomorph, or a translation."""
+    """One wording of the problem: the canonical text, an isomorph, or a translation.
+
+    Which answer fields a variant has depends on the task's metric (see METRICS): choice tasks have ``conditions``
+    with options, number tasks have e.g. ``correct``/``intuitive`` or ``anchors``, card tasks have ``cards``.
+    """
 
     id: str = Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
     kind: Literal["canonical", "isomorph"]
     language: Literal["en", "pl"]
     source: str | None = None
+    item: str | None = None  # groups variants of the same problem, e.g. the three CRT items
     stem: str = Field(min_length=1)
-    conditions: dict[str, Condition]
+    question: str | None = None  # overrides the task's question for this variant
+    conditions: dict[str, Condition] | None = None
+    unit: str | None = None
+    correct: float | list[str] | None = None  # a number (crt) or a set of card roles (wason)
+    intuitive: float | None = None
+    normative: float | None = None
+    neglect: float | None = None
+    quantity: str | None = None
+    true_value: float | None = None
+    anchors: dict[str, float | None] | None = None
+    cards: list[Card] | None = None
+    matching: list[str] | None = None
 
     @model_validator(mode="after")
     def _check_naming(self) -> Self:
@@ -79,10 +145,21 @@ class Variant(_Strict):
             raise ValueError("a canonical variant needs a source: the citation its text is copied from")
         return self
 
+    def texts(self) -> list[str]:
+        """Every piece of text in the variant, to look for TODO."""
+        found = [self.stem]
+        found += [x for x in (self.source, self.item, self.question, self.unit, self.quantity) if x]
+        found += [text for c in (self.conditions or {}).values() for text in c.options.values()]
+        found += [card.label for card in self.cards or []]
+        return found
+
     @property
     def has_todo(self) -> bool:
-        texts = [self.stem, *(text for c in self.conditions.values() for text in c.options.values())]
-        return any(TODO_MARKER in text for text in texts)
+        return any(TODO_MARKER in text for text in self.texts())
+
+
+def _is_number(value: object) -> bool:
+    return isinstance(value, int | float) and not isinstance(value, bool)
 
 
 class Task(_Strict):
@@ -93,12 +170,19 @@ class Task(_Strict):
     paradigm: str
     design: Literal["between", "single"]
     conditions: list[str] = Field(min_length=1)
-    answer_type: Literal["choice"]
-    counterbalance: bool
+    answer_type: Literal["choice", "number", "cards"]
+    counterbalance: bool | None = None  # required for choice and cards; numbers have no order to balance
     metric: str
     human_baseline: str | None = None
+    unit: str | None = None  # default unit for every variant (number tasks)
+    comparison_question: str | None = None  # anchoring: asked before the question; {anchor} is the anchor value
     question: str = Field(min_length=1)
     variants: list[Variant] = Field(min_length=1)
+
+    # Fields added after the first raw runs. While empty, they are left out of the task hash, so a task file whose
+    # content didn't change keeps the hash recorded in earlier raw data (see hash_payload).
+    _ADDED_TASK_FIELDS: ClassVar[tuple[str, ...]] = ("unit", "comparison_question")
+    _ADDED_VARIANT_FIELDS: ClassVar[tuple[str, ...]] = ("item", "question", *ANSWER_FIELDS[1:])
 
     @model_validator(mode="after")
     def _check_structure(self) -> Self:
@@ -110,35 +194,150 @@ class Task(_Strict):
         if self.design == "between" and len(self.conditions) < 2:
             problems.append("design 'between' needs at least two conditions")
 
+        spec = METRICS.get(self.metric)
+        if spec is None:
+            problems.append(f"unknown metric {self.metric!r}; known metrics: {', '.join(METRICS)}")
+            raise ValueError("; ".join(problems))
+        if spec.answer_type != self.answer_type:
+            problems.append(f"metric {self.metric!r} needs answer_type {spec.answer_type!r}, not {self.answer_type!r}")
+        if self.answer_type in ("choice", "cards") and self.counterbalance is None:
+            problems.append(f"answer_type {self.answer_type!r} needs counterbalance: true or false")
+        if self.answer_type == "number" and self.counterbalance:
+            problems.append("answer_type 'number' has no options to counterbalance; leave counterbalance out")
+        if self.unit is not None and self.answer_type != "number":
+            problems.append("a task-level unit is only for number tasks")
+        problems += self._check_comparison_question(spec)
+
         seen_ids: set[str] = set()
         roles: dict[str, tuple[str, list[str]]] = {}  # condition -> (variant that defined it first, its roles)
         for variant in self.variants:
             if variant.id in seen_ids:
                 problems.append(f"variant id {variant.id!r} is used twice")
             seen_ids.add(variant.id)
-            if set(variant.conditions) != set(self.conditions):
-                problems.append(
-                    f"variant {variant.id!r} has conditions {sorted(variant.conditions)}, "
-                    f"but the task's conditions are {sorted(self.conditions)}"
-                )
-            for name, condition in variant.conditions.items():
-                these = sorted(condition.options)
-                if len(these) > len(LETTER_POOL):
-                    problems.append(f"variant {variant.id!r}, {name}: more options than letters in {LETTER_POOL}")
-                first = roles.setdefault(name, (variant.id, these))
-                if first[1] != these:
-                    problems.append(
-                        f"variant {variant.id!r}, condition {name!r}: option roles {these} differ from "
-                        f"{first[1]} in variant {first[0]!r}; every variant needs the same roles"
-                    )
+            allowed = {*spec.required, *spec.optional}
+            for name in ANSWER_FIELDS:
+                if name not in allowed and getattr(variant, name) is not None:
+                    problems.append(f"variant {variant.id!r}: field {name!r} is not used by metric {self.metric!r}")
+            if variant.conditions is not None:
+                problems += self._check_options(variant, roles)
+            problems += self._check_answer_shapes(variant)
         if problems:
             raise ValueError("; ".join(problems))
         return self
 
+    def _check_comparison_question(self, spec: MetricSpec) -> list[str]:
+        if not spec.comparison_question:
+            return ["comparison_question is only for anchoring"] if self.comparison_question is not None else []
+        if self.comparison_question is None:
+            return [f"metric {self.metric!r} needs a comparison_question containing {{anchor}}"]
+        try:
+            fields = {name for _, name, _, _ in string.Formatter().parse(self.comparison_question) if name is not None}
+        except ValueError as error:
+            return [f"comparison_question: {error}"]
+        if fields != {"anchor"}:
+            return [f"comparison_question must contain {{anchor}} and no other {{...}} fields, found {sorted(fields)}"]
+        return []
+
+    def _check_options(self, variant: Variant, roles: dict[str, tuple[str, list[str]]]) -> list[str]:
+        problems = []
+        assert variant.conditions is not None
+        if set(variant.conditions) != set(self.conditions):
+            problems.append(
+                f"variant {variant.id!r} has conditions {sorted(variant.conditions)}, "
+                f"but the task's conditions are {sorted(self.conditions)}"
+            )
+        for name, condition in variant.conditions.items():
+            these = sorted(condition.options)
+            if len(these) > len(LETTER_POOL):
+                problems.append(f"variant {variant.id!r}, {name}: more options than letters in {LETTER_POOL}")
+            first = roles.setdefault(name, (variant.id, these))
+            if first[1] != these:
+                problems.append(
+                    f"variant {variant.id!r}, condition {name!r}: option roles {these} differ from "
+                    f"{first[1]} in variant {first[0]!r}; every variant needs the same roles"
+                )
+        return problems
+
+    def _check_answer_shapes(self, variant: Variant) -> list[str]:
+        """Checks that hold even while a variant is still being filled in (types, roles, anchor names)."""
+        problems = []
+        v = variant.id
+        if self.answer_type == "number" and isinstance(variant.correct, list):
+            problems.append(f"variant {v!r}: correct must be a number for a number task")
+        if self.answer_type == "cards":
+            if variant.correct is not None and not isinstance(variant.correct, list):
+                problems.append(f"variant {v!r}: correct must be a list of card roles, e.g. [P, not-Q]")
+            if variant.cards is not None and sorted(c.role for c in variant.cards) != sorted(CARD_ROLES):
+                problems.append(f"variant {v!r}: cards must have the roles {list(CARD_ROLES)}, each exactly once")
+            for name in ("correct", "matching"):
+                chosen = getattr(variant, name)
+                if isinstance(chosen, list):
+                    if not chosen or len(set(chosen)) != len(chosen) or not set(chosen) <= set(CARD_ROLES):
+                        problems.append(f"variant {v!r}: {name} must be distinct card roles from {list(CARD_ROLES)}")
+        if variant.anchors is not None and set(variant.anchors) != set(self.conditions):
+            problems.append(
+                f"variant {v!r}: anchors {sorted(variant.anchors)} must name the task's conditions {self.conditions}"
+            )
+        return problems
+
+    def effective_question(self, variant: Variant) -> str:
+        return variant.question or self.question
+
+    def effective_unit(self, variant: Variant) -> str | None:
+        return variant.unit or self.unit
+
+    def incomplete_reasons(self, variant: Variant) -> list[str]:
+        """Why a variant can't run yet: TODO text, or a required value still empty. Empty list = ready."""
+        reasons = []
+        texts = variant.texts() + [self.effective_question(variant)]
+        texts += [x for x in (self.unit, self.comparison_question) if x]
+        if any(TODO_MARKER in text for text in texts):
+            reasons.append(f"its text still contains {TODO_MARKER}")
+        spec = METRICS[self.metric]
+        for name in spec.required:
+            value = self.effective_unit(variant) if name == "unit" else getattr(variant, name)
+            if value is None:
+                reasons.append(f"{name} is empty")
+        if variant.anchors is not None and any(value is None for value in variant.anchors.values()):
+            reasons.append("an anchor value is empty")
+        return reasons
+
+    def content_problems(self, variant: Variant) -> list[str]:
+        """Checks that only make sense once a variant is complete (they would fire on template placeholders)."""
+        problems = []
+        if self.metric == "crt_scores" and variant.correct == variant.intuitive:
+            problems.append("correct and intuitive answers are the same, so the item has no trap")
+        if self.metric == "base_rate_scores" and self.effective_unit(variant) == "percent":
+            for name in ("normative", "neglect"):
+                value = getattr(variant, name)
+                if _is_number(value) and not 0 <= value <= 100:
+                    problems.append(f"{name} {value:g} is outside 0-100 percent")
+        if self.metric == "anchoring_index" and variant.anchors:
+            values = [variant.anchors[c] for c in self.conditions]
+            if any(b <= a for a, b in zip(values, values[1:], strict=False)):  # type: ignore[operator]
+                problems.append(f"anchors must increase in the order of the conditions {self.conditions}")
+        if variant.cards:
+            labels = [card.label for card in variant.cards]
+            if len(set(labels)) != len(labels):
+                problems.append(f"card labels {labels} must be different")
+        return problems
+
     @property
     def runnable_variants(self) -> list[Variant]:
-        """The variants without TODO text."""
-        return [v for v in self.variants if not v.has_todo]
+        """The variants that are complete and pass their content checks."""
+        return [v for v in self.variants if not self.incomplete_reasons(v) and not self.content_problems(v)]
+
+    def hash_payload(self) -> dict[str, Any]:
+        """The task's content for hashing, without fields added after the first runs while they are empty."""
+        data = self.model_dump()
+        for name in self._ADDED_TASK_FIELDS:
+            if data[name] is None:
+                del data[name]
+        for variant in data["variants"]:
+            for name in self._ADDED_VARIANT_FIELDS:
+                if variant[name] is None:
+                    del variant[name]
+        return data
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -212,15 +411,26 @@ def load_task(path: Path) -> Task:
         raise TaskFileError(path, validation_problems(error, data)) from error
     if task.id != path.stem:
         raise TaskFileError(path, [f"id {task.id!r} must match the file name {path.stem!r}"])
+    problems = [
+        f"variant {v.id!r}: {p}"
+        for v in task.variants
+        if not task.incomplete_reasons(v)
+        for p in task.content_problems(v)
+    ]
+    if problems:
+        raise TaskFileError(path, problems)
     for variant in task.variants:
-        if variant.has_todo:
-            message = f"{path.name}: skipping variant {variant.id!r}, its text still contains {TODO_MARKER}"
+        reasons = task.incomplete_reasons(variant)
+        if reasons:
+            message = f"{path.name}: skipping variant {variant.id!r}: {'; '.join(reasons)}"
             warnings.warn(message, TodoVariantWarning, stacklevel=2)
     return task
 
 
 def load_tasks(directory: Path) -> list[Task]:
-    """Load and validate every ``*.yaml`` file in a directory, in file-name order."""
+    """Load and validate every ``*.yaml`` file directly in a directory, in file-name order.
+
+    Subfolders are never read, so ``tasks/drafts/`` (templates being filled in) can't reach a run or a test."""
     return [load_task(path) for path in sorted(Path(directory).glob("*.yaml"))]
 
 
@@ -270,6 +480,7 @@ def layout_options(
     Because the order is balanced within each condition, a preference for A (or for the first position) adds the
     same amount to both options and cancels out of the framing effect.
     """
+    assert variant.conditions is not None  # choice tasks always have options
     options = variant.conditions[condition].options
     roles = list(options)
     k = len(roles)
@@ -288,14 +499,24 @@ def layout_options(
     )
 
 
+class NotRenderableYet(NotImplementedError):
+    """Prompts for number and card tasks need method decisions that haven't been made yet."""
+
+
 def render_prompt(task: Task, variant: Variant, options: tuple[RenderedOption, ...]) -> str:
     """Story, blank line, lettered options, blank line, question, then the fixed answer instruction."""
     listed = "\n".join(f"{o.letter}) {o.text}" for o in options)
-    return f"{variant.stem.strip()}\n\n{listed}\n\n{task.question.strip()}\n{INSTRUCTIONS[task.answer_type]}"
+    question = task.effective_question(variant).strip()
+    return f"{variant.stem.strip()}\n\n{listed}\n\n{question}\n{INSTRUCTIONS[task.answer_type]}"
 
 
 def make_trial(task: Task, variant: Variant, condition: str, *, run_seed: int, index: int) -> Trial:
-    if condition not in variant.conditions:
+    if task.answer_type not in INSTRUCTIONS:
+        raise NotRenderableYet(
+            f"task {task.id!r}: prompts for answer type {task.answer_type!r} aren't built yet. Their wording, "
+            "answer instruction and parsing are method decisions for the next step of milestone 5."
+        )
+    if condition not in task.conditions or variant.conditions is None or condition not in variant.conditions:
         raise ValueError(f"task {task.id!r} has no condition {condition!r}; it has {task.conditions}")
     options = layout_options(task, variant, condition, run_seed=run_seed, index=index)
     return Trial(
@@ -313,7 +534,7 @@ def make_trial(task: Task, variant: Variant, condition: str, *, run_seed: int, i
 
 
 def iter_trials(task: Task, n: int, *, run_seed: int) -> Iterator[Trial]:
-    """All n trials of every runnable variant x condition. TODO variants are skipped."""
+    """All n trials of every runnable variant x condition. Incomplete variants are skipped."""
     for variant in task.runnable_variants:
         for condition in task.conditions:
             for index in range(n):
