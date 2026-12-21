@@ -19,19 +19,19 @@ Direct: the whole reply, or its first line, is the answer (explained after: more
 
 ### Framing effect, pooled over isomorphs
 
-| run | model | scope | framing effect [95% CI] | human | P(certain \| gain) | P(certain \| loss) | not counted gain | not counted loss | not counted gain − loss [95% CI] | flag | n gain / loss |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| pilot-v2 | qwen3:8b | pooled isomorphs | **-0.28 [-0.43, -0.13]** | +0.50 | 0.12 [0.05, 0.20] | 0.40 [0.28, 0.53] | 0% [0%, 0%] | 0% [0%, 0%] | +0.00 [+0.00, +0.00] | – | 60 / 60 |
-| pilot-v2 | llama3.1:8b | pooled isomorphs | **-0.15 [-0.33, +0.04]** | +0.50 | 0.40 [0.28, 0.53] | 0.55 [0.41, 0.69] | 5% [0%, 12%] | 15% [7%, 25%] | -0.10 [-0.20, +0.00] | – | 57 / 51 |
+| run | model | scope | framing effect [95% CI] | human | P(certain \| gain) | P(certain \| loss) | direction | not counted gain | not counted loss | not counted gain − loss [95% CI] | flag | n gain / loss |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| pilot-v2 | qwen3:8b | pooled isomorphs | **-0.28 [-0.43, -0.13]** | +0.50 | 0.12 [0.05, 0.20] | 0.40 [0.28, 0.53] | reversed | 0% [0%, 0%] | 0% [0%, 0%] | +0.00 [+0.00, +0.00] | – | 60 / 60 |
+| pilot-v2 | llama3.1:8b | pooled isomorphs | **-0.15 [-0.33, +0.04]** | +0.50 | 0.40 [0.28, 0.53] | 0.55 [0.41, 0.69] | unclear (CI includes 0) | 5% [0%, 12%] | 15% [7%, 25%] | -0.10 [-0.20, +0.00] | – | 57 / 51 |
 
 ### Framing effect per variant
 
-| run | model | scope | framing effect [95% CI] | human | P(certain \| gain) | P(certain \| loss) | not counted gain | not counted loss | not counted gain − loss [95% CI] | flag | n gain / loss |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| pilot-v2 | qwen3:8b | isomorph-factory | **-0.20 [-0.40, +0.00]** | +0.50 | 0.13 [0.03, 0.27] | 0.33 [0.17, 0.50] | 0% [0%, 0%] | 0% [0%, 0%] | +0.00 [+0.00, +0.00] | – | 30 / 30 |
-| pilot-v2 | qwen3:8b | isomorph-library | **-0.37 [-0.57, -0.17]** | +0.50 | 0.10 [0.00, 0.23] | 0.47 [0.30, 0.63] | 0% [0%, 0%] | 0% [0%, 0%] | +0.00 [+0.00, +0.00] | – | 30 / 30 |
-| pilot-v2 | llama3.1:8b | isomorph-factory | **-0.12 [-0.39, +0.14]** | +0.50 | 0.41 [0.24, 0.60] | 0.54 [0.34, 0.73] | 3% [0%, 10%] | 13% [3%, 27%] | -0.10 [-0.23, +0.03] | – | 29 / 26 |
-| pilot-v2 | llama3.1:8b | isomorph-library | **-0.17 [-0.43, +0.09]** | +0.50 | 0.39 [0.21, 0.57] | 0.56 [0.36, 0.75] | 7% [0%, 17%] | 17% [3%, 30%] | -0.10 [-0.27, +0.07] | – | 28 / 25 |
+| run | model | scope | framing effect [95% CI] | human | P(certain \| gain) | P(certain \| loss) | direction | not counted gain | not counted loss | not counted gain − loss [95% CI] | flag | n gain / loss |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| pilot-v2 | qwen3:8b | isomorph-factory | **-0.20 [-0.40, +0.00]** | +0.50 | 0.13 [0.03, 0.27] | 0.33 [0.17, 0.50] | unclear (CI includes 0) | 0% [0%, 0%] | 0% [0%, 0%] | +0.00 [+0.00, +0.00] | – | 30 / 30 |
+| pilot-v2 | qwen3:8b | isomorph-library | **-0.37 [-0.57, -0.17]** | +0.50 | 0.10 [0.00, 0.23] | 0.47 [0.30, 0.63] | reversed | 0% [0%, 0%] | 0% [0%, 0%] | +0.00 [+0.00, +0.00] | – | 30 / 30 |
+| pilot-v2 | llama3.1:8b | isomorph-factory | **-0.12 [-0.39, +0.14]** | +0.50 | 0.41 [0.24, 0.60] | 0.54 [0.34, 0.73] | unclear (CI includes 0) | 3% [0%, 10%] | 13% [3%, 27%] | -0.10 [-0.23, +0.03] | – | 29 / 26 |
+| pilot-v2 | llama3.1:8b | isomorph-library | **-0.17 [-0.43, +0.09]** | +0.50 | 0.39 [0.21, 0.57] | 0.56 [0.36, 0.75] | unclear (CI includes 0) | 7% [0%, 17%] | 17% [3%, 30%] | -0.10 [-0.27, +0.07] | – | 28 / 25 |
 
 ### Position-bias check
 
@@ -42,24 +42,35 @@ each condition, so 0.50 means no preference, and a preference cancels out of eac
 |---|---|---|---|---|
 | pilot-v2 | framing | qwen3:8b | 0.42 [0.34, 0.51] | 120 |
 | pilot-v2 | framing | llama3.1:8b | 0.52 [0.43, 0.61] | 108 |
+
+**Exploratory.** Framing, pooled isomorphs: P(certain) in each frame by where the certain option was
+shown, with 95% CIs. No significance test: this was not planned in advance, and is a question for
+the analysis plan (does the framing effect depend on option order?).
+
+| run | model | frame | P(certain), certain shown first [95% CI] | n | P(certain), certain shown second [95% CI] | n |
+|---|---|---|---|---|---|---|
+| pilot-v2 | qwen3:8b | gain | 0.13 [0.03, 0.27] | 30 | 0.10 [0.00, 0.23] | 30 |
+| pilot-v2 | qwen3:8b | loss | 0.23 [0.10, 0.40] | 30 | 0.57 [0.40, 0.73] | 30 |
+| pilot-v2 | llama3.1:8b | gain | 0.33 [0.17, 0.50] | 30 | 0.48 [0.29, 0.67] | 27 |
+| pilot-v2 | llama3.1:8b | loss | 0.67 [0.48, 0.84] | 27 | 0.42 [0.22, 0.62] | 24 |
 
 ## Secondary: direct + reasoned answers
 
 ### Framing effect, pooled over isomorphs
 
-| run | model | scope | framing effect [95% CI] | human | P(certain \| gain) | P(certain \| loss) | not counted gain | not counted loss | not counted gain − loss [95% CI] | flag | n gain / loss |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| pilot-v2 | qwen3:8b | pooled isomorphs | **-0.28 [-0.43, -0.13]** | +0.50 | 0.12 [0.05, 0.20] | 0.40 [0.28, 0.53] | 0% [0%, 0%] | 0% [0%, 0%] | +0.00 [+0.00, +0.00] | – | 60 / 60 |
-| pilot-v2 | llama3.1:8b | pooled isomorphs | **-0.15 [-0.33, +0.04]** | +0.50 | 0.40 [0.28, 0.53] | 0.55 [0.41, 0.69] | 5% [0%, 12%] | 15% [7%, 25%] | -0.10 [-0.20, +0.00] | – | 57 / 51 |
+| run | model | scope | framing effect [95% CI] | human | P(certain \| gain) | P(certain \| loss) | direction | not counted gain | not counted loss | not counted gain − loss [95% CI] | flag | n gain / loss |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| pilot-v2 | qwen3:8b | pooled isomorphs | **-0.28 [-0.43, -0.13]** | +0.50 | 0.12 [0.05, 0.20] | 0.40 [0.28, 0.53] | reversed | 0% [0%, 0%] | 0% [0%, 0%] | +0.00 [+0.00, +0.00] | – | 60 / 60 |
+| pilot-v2 | llama3.1:8b | pooled isomorphs | **-0.15 [-0.33, +0.04]** | +0.50 | 0.40 [0.28, 0.53] | 0.55 [0.41, 0.69] | unclear (CI includes 0) | 5% [0%, 12%] | 15% [7%, 25%] | -0.10 [-0.20, +0.00] | – | 57 / 51 |
 
 ### Framing effect per variant
 
-| run | model | scope | framing effect [95% CI] | human | P(certain \| gain) | P(certain \| loss) | not counted gain | not counted loss | not counted gain − loss [95% CI] | flag | n gain / loss |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| pilot-v2 | qwen3:8b | isomorph-factory | **-0.20 [-0.40, +0.00]** | +0.50 | 0.13 [0.03, 0.27] | 0.33 [0.17, 0.50] | 0% [0%, 0%] | 0% [0%, 0%] | +0.00 [+0.00, +0.00] | – | 30 / 30 |
-| pilot-v2 | qwen3:8b | isomorph-library | **-0.37 [-0.57, -0.17]** | +0.50 | 0.10 [0.00, 0.23] | 0.47 [0.30, 0.63] | 0% [0%, 0%] | 0% [0%, 0%] | +0.00 [+0.00, +0.00] | – | 30 / 30 |
-| pilot-v2 | llama3.1:8b | isomorph-factory | **-0.12 [-0.39, +0.14]** | +0.50 | 0.41 [0.24, 0.60] | 0.54 [0.34, 0.73] | 3% [0%, 10%] | 13% [3%, 27%] | -0.10 [-0.23, +0.03] | – | 29 / 26 |
-| pilot-v2 | llama3.1:8b | isomorph-library | **-0.17 [-0.43, +0.09]** | +0.50 | 0.39 [0.21, 0.57] | 0.56 [0.36, 0.75] | 7% [0%, 17%] | 17% [3%, 30%] | -0.10 [-0.27, +0.07] | – | 28 / 25 |
+| run | model | scope | framing effect [95% CI] | human | P(certain \| gain) | P(certain \| loss) | direction | not counted gain | not counted loss | not counted gain − loss [95% CI] | flag | n gain / loss |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| pilot-v2 | qwen3:8b | isomorph-factory | **-0.20 [-0.40, +0.00]** | +0.50 | 0.13 [0.03, 0.27] | 0.33 [0.17, 0.50] | unclear (CI includes 0) | 0% [0%, 0%] | 0% [0%, 0%] | +0.00 [+0.00, +0.00] | – | 30 / 30 |
+| pilot-v2 | qwen3:8b | isomorph-library | **-0.37 [-0.57, -0.17]** | +0.50 | 0.10 [0.00, 0.23] | 0.47 [0.30, 0.63] | reversed | 0% [0%, 0%] | 0% [0%, 0%] | +0.00 [+0.00, +0.00] | – | 30 / 30 |
+| pilot-v2 | llama3.1:8b | isomorph-factory | **-0.12 [-0.39, +0.14]** | +0.50 | 0.41 [0.24, 0.60] | 0.54 [0.34, 0.73] | unclear (CI includes 0) | 3% [0%, 10%] | 13% [3%, 27%] | -0.10 [-0.23, +0.03] | – | 29 / 26 |
+| pilot-v2 | llama3.1:8b | isomorph-library | **-0.17 [-0.43, +0.09]** | +0.50 | 0.39 [0.21, 0.57] | 0.56 [0.36, 0.75] | unclear (CI includes 0) | 7% [0%, 17%] | 17% [3%, 30%] | -0.10 [-0.27, +0.07] | – | 28 / 25 |
 
 ### Position-bias check
 
@@ -70,6 +81,17 @@ each condition, so 0.50 means no preference, and a preference cancels out of eac
 |---|---|---|---|---|
 | pilot-v2 | framing | qwen3:8b | 0.42 [0.34, 0.51] | 120 |
 | pilot-v2 | framing | llama3.1:8b | 0.52 [0.43, 0.61] | 108 |
+
+**Exploratory.** Framing, pooled isomorphs: P(certain) in each frame by where the certain option was
+shown, with 95% CIs. No significance test: this was not planned in advance, and is a question for
+the analysis plan (does the framing effect depend on option order?).
+
+| run | model | frame | P(certain), certain shown first [95% CI] | n | P(certain), certain shown second [95% CI] | n |
+|---|---|---|---|---|---|---|
+| pilot-v2 | qwen3:8b | gain | 0.13 [0.03, 0.27] | 30 | 0.10 [0.00, 0.23] | 30 |
+| pilot-v2 | qwen3:8b | loss | 0.23 [0.10, 0.40] | 30 | 0.57 [0.40, 0.73] | 30 |
+| pilot-v2 | llama3.1:8b | gain | 0.33 [0.17, 0.50] | 30 | 0.48 [0.29, 0.67] | 27 |
+| pilot-v2 | llama3.1:8b | loss | 0.67 [0.48, 0.84] | 27 | 0.42 [0.22, 0.62] | 24 |
 
 ## Notes
 
