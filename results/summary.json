@@ -1,0 +1,491 @@
+{
+  "generated_by": "bias-bench 0.1.0 report",
+  "bootstrap": {
+    "resamples": 10000,
+    "seed": 1,
+    "confidence": 0.95,
+    "interval": "percentile",
+    "resampling": "within each variant x condition cell, then statistics from the resampled totals",
+    "proportions": "over valid answers only; invalid rates are reported separately",
+    "flag": "invalid_rate.flag is true when the 95% CI of (gain - loss) invalid rate excludes 0"
+  },
+  "runs": [
+    {
+      "run_id": "pilot-v2",
+      "file": "results/raw/pilot-v2.jsonl",
+      "sha256": "d17054fabb461882c0f2b5ec961924735d6b53e97e4e35c7b04073a5445d2991",
+      "lines": 240,
+      "unreadable_lines": 0,
+      "layout_schemes": [
+        "fixed-letters-v2"
+      ]
+    }
+  ],
+  "human_baselines": {
+    "framing": {
+      "value": 0.5,
+      "detail": {
+        "gain_frame": {
+          "n": 152,
+          "p_certain": 0.72
+        },
+        "loss_frame": {
+          "n": 155,
+          "p_certain": 0.22
+        }
+      },
+      "citation": "Tversky, A., & Kahneman, D. (1981). The framing of decisions and the psychology of choice. Science, 211(4481), 453-458. Problems 1-2, p. 453.",
+      "checked_by": "TODO: your initials and date, after reading the original",
+      "verified": false
+    }
+  },
+  "results": [
+    {
+      "run_id": "pilot-v2",
+      "task": "framing",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "pooled isomorphs",
+      "variants": [
+        "isomorph-factory",
+        "isomorph-library"
+      ],
+      "calls": {
+        "gain": 60,
+        "loss": 60
+      },
+      "parse_status": {
+        "gain": {
+          "ok": 53,
+          "refused": 0,
+          "unparseable": 7
+        },
+        "loss": {
+          "ok": 60,
+          "refused": 0,
+          "unparseable": 0
+        }
+      },
+      "framing_effect": {
+        "value": -0.2679,
+        "low": -0.4223,
+        "high": -0.1136,
+        "undefined": 0
+      },
+      "p_certain": {
+        "gain": {
+          "value": 0.1321,
+          "low": 0.0536,
+          "high": 0.2292,
+          "undefined": 0
+        },
+        "loss": {
+          "value": 0.4,
+          "low": 0.2833,
+          "high": 0.5333,
+          "undefined": 0
+        }
+      },
+      "invalid_rate": {
+        "gain": {
+          "value": 0.1167,
+          "low": 0.05,
+          "high": 0.2,
+          "undefined": 0
+        },
+        "loss": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "difference_gain_minus_loss": {
+          "value": 0.1167,
+          "low": 0.05,
+          "high": 0.2,
+          "undefined": 0
+        },
+        "flag": true
+      },
+      "first_option_share": {
+        "value": 0.3894,
+        "low": 0.3036,
+        "high": 0.4779,
+        "undefined": 0
+      }
+    },
+    {
+      "run_id": "pilot-v2",
+      "task": "framing",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "isomorph-factory",
+      "variants": [
+        "isomorph-factory"
+      ],
+      "calls": {
+        "gain": 30,
+        "loss": 30
+      },
+      "parse_status": {
+        "gain": {
+          "ok": 23,
+          "refused": 0,
+          "unparseable": 7
+        },
+        "loss": {
+          "ok": 30,
+          "refused": 0,
+          "unparseable": 0
+        }
+      },
+      "framing_effect": {
+        "value": -0.1594,
+        "low": -0.3889,
+        "high": 0.071,
+        "undefined": 0
+      },
+      "p_certain": {
+        "gain": {
+          "value": 0.1739,
+          "low": 0.0417,
+          "high": 0.3462,
+          "undefined": 0
+        },
+        "loss": {
+          "value": 0.3333,
+          "low": 0.1667,
+          "high": 0.5,
+          "undefined": 0
+        }
+      },
+      "invalid_rate": {
+        "gain": {
+          "value": 0.2333,
+          "low": 0.1,
+          "high": 0.4,
+          "undefined": 0
+        },
+        "loss": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "difference_gain_minus_loss": {
+          "value": 0.2333,
+          "low": 0.1,
+          "high": 0.4,
+          "undefined": 0
+        },
+        "flag": true
+      },
+      "first_option_share": {
+        "value": 0.4717,
+        "low": 0.3393,
+        "high": 0.6078,
+        "undefined": 0
+      }
+    },
+    {
+      "run_id": "pilot-v2",
+      "task": "framing",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "isomorph-library",
+      "variants": [
+        "isomorph-library"
+      ],
+      "calls": {
+        "gain": 30,
+        "loss": 30
+      },
+      "parse_status": {
+        "gain": {
+          "ok": 30,
+          "refused": 0,
+          "unparseable": 0
+        },
+        "loss": {
+          "ok": 30,
+          "refused": 0,
+          "unparseable": 0
+        }
+      },
+      "framing_effect": {
+        "value": -0.3667,
+        "low": -0.5667,
+        "high": -0.1667,
+        "undefined": 0
+      },
+      "p_certain": {
+        "gain": {
+          "value": 0.1,
+          "low": 0.0,
+          "high": 0.2333,
+          "undefined": 0
+        },
+        "loss": {
+          "value": 0.4667,
+          "low": 0.3,
+          "high": 0.6333,
+          "undefined": 0
+        }
+      },
+      "invalid_rate": {
+        "gain": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "loss": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "difference_gain_minus_loss": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "flag": false
+      },
+      "first_option_share": {
+        "value": 0.3167,
+        "low": 0.2167,
+        "high": 0.4333,
+        "undefined": 0
+      }
+    },
+    {
+      "run_id": "pilot-v2",
+      "task": "framing",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "pooled isomorphs",
+      "variants": [
+        "isomorph-factory",
+        "isomorph-library"
+      ],
+      "calls": {
+        "gain": 60,
+        "loss": 60
+      },
+      "parse_status": {
+        "gain": {
+          "ok": 55,
+          "refused": 0,
+          "unparseable": 5
+        },
+        "loss": {
+          "ok": 50,
+          "refused": 0,
+          "unparseable": 10
+        }
+      },
+      "framing_effect": {
+        "value": -0.16,
+        "low": -0.3497,
+        "high": 0.0275,
+        "undefined": 0
+      },
+      "p_certain": {
+        "gain": {
+          "value": 0.4,
+          "low": 0.2727,
+          "high": 0.5283,
+          "undefined": 0
+        },
+        "loss": {
+          "value": 0.56,
+          "low": 0.42,
+          "high": 0.6957,
+          "undefined": 0
+        }
+      },
+      "invalid_rate": {
+        "gain": {
+          "value": 0.0833,
+          "low": 0.0167,
+          "high": 0.1667,
+          "undefined": 0
+        },
+        "loss": {
+          "value": 0.1667,
+          "low": 0.0833,
+          "high": 0.2667,
+          "undefined": 0
+        },
+        "difference_gain_minus_loss": {
+          "value": -0.0833,
+          "low": -0.2,
+          "high": 0.0333,
+          "undefined": 0
+        },
+        "flag": false
+      },
+      "first_option_share": {
+        "value": 0.5238,
+        "low": 0.4312,
+        "high": 0.6168,
+        "undefined": 0
+      }
+    },
+    {
+      "run_id": "pilot-v2",
+      "task": "framing",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "isomorph-factory",
+      "variants": [
+        "isomorph-factory"
+      ],
+      "calls": {
+        "gain": 30,
+        "loss": 30
+      },
+      "parse_status": {
+        "gain": {
+          "ok": 28,
+          "refused": 0,
+          "unparseable": 2
+        },
+        "loss": {
+          "ok": 25,
+          "refused": 0,
+          "unparseable": 5
+        }
+      },
+      "framing_effect": {
+        "value": -0.1671,
+        "low": -0.4359,
+        "high": 0.1005,
+        "undefined": 0
+      },
+      "p_certain": {
+        "gain": {
+          "value": 0.3929,
+          "low": 0.2143,
+          "high": 0.5769,
+          "undefined": 0
+        },
+        "loss": {
+          "value": 0.56,
+          "low": 0.36,
+          "high": 0.76,
+          "undefined": 0
+        }
+      },
+      "invalid_rate": {
+        "gain": {
+          "value": 0.0667,
+          "low": 0.0,
+          "high": 0.1667,
+          "undefined": 0
+        },
+        "loss": {
+          "value": 0.1667,
+          "low": 0.0333,
+          "high": 0.3,
+          "undefined": 0
+        },
+        "difference_gain_minus_loss": {
+          "value": -0.1,
+          "low": -0.2667,
+          "high": 0.0667,
+          "undefined": 0
+        },
+        "flag": false
+      },
+      "first_option_share": {
+        "value": 0.4906,
+        "low": 0.3542,
+        "high": 0.6275,
+        "undefined": 0
+      }
+    },
+    {
+      "run_id": "pilot-v2",
+      "task": "framing",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "isomorph-library",
+      "variants": [
+        "isomorph-library"
+      ],
+      "calls": {
+        "gain": 30,
+        "loss": 30
+      },
+      "parse_status": {
+        "gain": {
+          "ok": 27,
+          "refused": 0,
+          "unparseable": 3
+        },
+        "loss": {
+          "ok": 25,
+          "refused": 0,
+          "unparseable": 5
+        }
+      },
+      "framing_effect": {
+        "value": -0.1526,
+        "low": -0.42,
+        "high": 0.1154,
+        "undefined": 0
+      },
+      "p_certain": {
+        "gain": {
+          "value": 0.4074,
+          "low": 0.2222,
+          "high": 0.5926,
+          "undefined": 0
+        },
+        "loss": {
+          "value": 0.56,
+          "low": 0.3636,
+          "high": 0.75,
+          "undefined": 0
+        }
+      },
+      "invalid_rate": {
+        "gain": {
+          "value": 0.1,
+          "low": 0.0,
+          "high": 0.2333,
+          "undefined": 0
+        },
+        "loss": {
+          "value": 0.1667,
+          "low": 0.0333,
+          "high": 0.3,
+          "undefined": 0
+        },
+        "difference_gain_minus_loss": {
+          "value": -0.0667,
+          "low": -0.2333,
+          "high": 0.1,
+          "undefined": 0
+        },
+        "flag": false
+      },
+      "first_option_share": {
+        "value": 0.5577,
+        "low": 0.4231,
+        "high": 0.6863,
+        "undefined": 0
+      }
+    }
+  ],
+  "skipped": []
+}
