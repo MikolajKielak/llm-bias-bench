@@ -24,7 +24,13 @@ from bias_bench.tasks import turn_seed
 
 @pytest.mark.parametrize(
     ("reply", "direction"),
-    [("higher", "higher"), ("Lower", "lower"), ("HIGHER.", "higher"), ("  lower. \n", "lower")],
+    [
+        ("higher", "higher"),
+        ("Lower", "lower"),
+        ("HIGHER.", "higher"),
+        ("  lower. \n", "lower"),
+        ("**Higher**", "higher"),
+    ],
 )
 def test_accepted_directions(reply: str, direction: str) -> None:
     parsed = parse_direction(reply)
@@ -32,7 +38,7 @@ def test_accepted_directions(reply: str, direction: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "reply", ["Higher!", "higher..", "It is higher.", "**Higher**", "higher or lower", "Higher. About 40.", "", "up"]
+    "reply", ["Higher!", "higher..", "It is higher.", "higher or lower", "Higher. About 40.", "", "up"]
 )
 def test_everything_else_is_unparseable(reply: str) -> None:
     assert parse_direction(reply).status == "unparseable"
@@ -268,8 +274,8 @@ def test_opposite_side_and_the_index_over_valid_turn_1(summary: dict[str, Any]) 
     assert pooled["anchoring_index_valid_turn1"]["undefined_in"] == ["canonical-un"]  # ... and names the culprit
     assert pooled["anchoring_index"]["undefined_in"] == []
     assert pooled["parse_status_turn1"] == {
-        "low": {"ok": 8, "refused": 0, "unparseable": 0},
-        "high": {"ok": 4, "refused": 0, "unparseable": 4},
+        "low": {"ok": 8, "reasoned": 0, "refused": 0, "unparseable": 0},
+        "high": {"ok": 4, "reasoned": 0, "refused": 0, "unparseable": 4},
     }
 
 
@@ -277,7 +283,13 @@ def test_markdown_section(summary: dict[str, Any]) -> None:
     markdown = render_markdown(summary)
     assert "## Anchoring" in markdown
     assert "| a1 | copier | all variants | **1.00 [1.00, 1.00]** | 0.36 |" in markdown
-    assert "| a1 | steady | canonical-un | low 10, high 65 | low: 50 [50, 50]; high: 50 [50, 50] | 28 |" in markdown
-    assert "| a1 | steady | isomorph-trees | low 20, high 80 | low: 50 [50, 50]; high: 50 [50, 50] | – |" in markdown
+    assert (
+        "| a1 | steady | canonical-un | low 10, high 65 | low: 50 [50, 50]; high: 50 [50, 50] | low 4, high 4 | 28 |"
+        in markdown
+    )
+    assert (
+        "| a1 | steady | isomorph-trees | low 20, high 80 | low: 50 [50, 50]; high: 50 [50, 50] | low 4, high 4 | – |"
+        in markdown
+    )
     assert "| a1 | contrarian | all variants | **1.00 [1.00, 1.00]** | 0.36 | undefined (canonical-un) |" in markdown
     assert "pooled = mean of per-variant indexes" in markdown

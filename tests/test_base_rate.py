@@ -25,7 +25,18 @@ REPO = Path(__file__).parents[1]
 
 @pytest.mark.parametrize(
     ("reply", "value"),
-    [("41", 41), ("41.4", 41.4), ("41%", 41), (" 41 % \n", 41), ("0.41", 41), ("0.414", 41.4), ("0", 0), ("100", 100)],
+    [
+        ("41", 41),
+        ("41.4", 41.4),
+        ("41%", 41),
+        (" 41 % \n", 41),
+        ("0.41", 41),
+        ("0.414", 41.4),
+        ("0", 0),
+        ("100", 100),
+        ("**41%**", 41),  # parser version 2: Markdown emphasis is removed first
+        ("41\\%", 41),  # and a LaTeX \% is a %
+    ],
 )
 def test_accepted_percent_replies(reply: str, value: float) -> None:
     parsed = parse_number(reply, "percent")
@@ -39,7 +50,7 @@ def test_proportions_only_strictly_between_0_and_1_without_a_percent_sign() -> N
 
 
 @pytest.mark.parametrize(
-    "reply", ["141", "100.5", "**41%**", "41.", "about 41", "41 percent", "41,4", "-5", ".41", "41 or 42", "", "B"]
+    "reply", ["141", "100.5", "41.", "about 41", "41 percent", "41,4", "-5", ".41", "41 or 42", "", "B"]
 )
 def test_everything_else_is_unparseable(reply: str) -> None:
     assert parse_number(reply, "percent").status == "unparseable"
@@ -124,7 +135,7 @@ def answers(cab: str, bag: str) -> Any:
 SCRIPTS = {
     "bayes": answers("41.4", "25%"),
     "neglect": answers("80", "0.75"),  # 0.75 is read as 75%
-    "edge": answers("46.4", "**25**"),  # on the boundary (near); markdown is unparseable
+    "edge": answers("46.4", "25."),  # on the boundary (near); a final full stop is unparseable
 }
 
 
@@ -185,7 +196,7 @@ def test_per_variant_median_distribution_and_invalid_answers(summary: dict[str, 
     assert cab["median"]["value"] == 46.4 and cab["distribution"] == [[46.4, 6]]
     assert cab["near_normative"]["value"] == 1.0  # 46.4 is exactly 5 points from 41.4
     bag = result(summary, "edge", "isomorph-bag")
-    assert bag["parse_status"]["main"] == {"ok": 0, "refused": 0, "unparseable": 6}
+    assert bag["parse_status"]["main"] == {"ok": 0, "reasoned": 0, "refused": 0, "unparseable": 6}
     assert bag["median"]["value"] is None and bag["near_normative"]["value"] is None  # undefined, not 0
     assert bag["invalid_rate"]["main"]["value"] == 1.0
     assert result(summary, "edge")["invalid_rate"]["main"]["value"] == 0.5
@@ -199,7 +210,7 @@ def test_markdown_section(summary: dict[str, Any]) -> None:
     assert "- b1, neglect, isomorph-bag: 75 ×6" in markdown
     assert "- b1, edge, isomorph-bag: no valid answers" in markdown
     assert "within ±5 percentage points" in markdown
-    assert "| b1 | base_rate |" not in markdown  # no position-bias row: number tasks have no options
+    assert "Position-bias" not in markdown  # number tasks have no options
 
 
 # --- the repository task file ----------------------------------------------------------------------------------

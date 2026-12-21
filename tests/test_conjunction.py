@@ -111,7 +111,7 @@ def test_invalid_answers_are_counted_not_dropped(summary: dict[str, Any]) -> Non
     r = result(summary, "unsure")
     assert r["p_conjunction"]["value"] is None  # no valid answers: undefined, not 0
     assert r["invalid_rate"]["main"]["value"] == 1.0
-    assert r["parse_status"]["main"] == {"ok": 0, "refused": 0, "unparseable": 20}
+    assert r["parse_status"]["main"] == {"ok": 0, "reasoned": 0, "refused": 0, "unparseable": 20}
 
 
 def test_baseline_and_markdown(summary: dict[str, Any]) -> None:
