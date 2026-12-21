@@ -20,7 +20,7 @@ from bias_bench import __version__
 from bias_bench.cache import DiskCache, cache_key
 from bias_bench.config import ModelConfig, RunConfig
 from bias_bench.models import Completion, GenerationParams, Model, ModelError, OllamaModel, OpenAICompatibleModel
-from bias_bench.parse import ParsedChoice, ParsedNumber, parse_choice, parse_number
+from bias_bench.parse import ParsedCards, ParsedChoice, ParsedNumber, parse_cards, parse_choice, parse_number
 from bias_bench.tasks import LAYOUT_SCHEME, Task, Trial, iter_trials, load_task
 
 RAW_SCHEMA_VERSION = 1
@@ -138,10 +138,19 @@ def _record(
     latency_s: float,
     from_cache: bool,
 ) -> dict[str, Any]:
-    parsed: ParsedChoice | ParsedNumber
+    parsed: ParsedChoice | ParsedNumber | ParsedCards
+    chosen_cards: list[str] | None = None
+    chosen_roles: list[str] | None = None
     if trial.answer_type == "number":
         parsed = parse_number(completion.text, trial.unit)
         letter, value = None, parsed.value
+    elif trial.answer_type == "cards":
+        parsed = parse_cards(completion.text, [card.label for card in trial.cards])
+        letter, value = None, None
+        if parsed.labels is not None:
+            role_of = {card.label: card.role for card in trial.cards}
+            chosen_cards = list(parsed.labels)
+            chosen_roles = sorted(role_of[label] for label in parsed.labels)
     else:
         parsed = parse_choice(completion.text, [o.letter for o in trial.options])
         letter, value = parsed.letter, None
@@ -169,7 +178,8 @@ def _record(
         "answer_type": trial.answer_type,
         "unit": trial.unit,
         "answer_key": task.answer_key(variant),  # what the reply is scored against, e.g. normative and neglect
-        "options": [o.model_dump() for o in trial.options],  # in the order shown; empty for number tasks
+        "options": [o.model_dump() for o in trial.options],  # in the order shown; empty for number and card tasks
+        "cards": [c.model_dump() for c in trial.cards],  # card tasks only, in the order shown
         "response": completion.text,
         "thinking": completion.thinking,
         "truncated": completion.truncated,
@@ -179,6 +189,8 @@ def _record(
         "parsed_letter": letter,
         "parsed_role": trial.role_of(letter) if letter else None,
         "parsed_value": value,  # number tasks only
+        "parsed_cards": chosen_cards,  # card tasks only: the labels named
+        "parsed_roles": chosen_roles,  # card tasks only: their roles, sorted
         "latency_s": round(latency_s, 3),
         "from_cache": from_cache,
     }

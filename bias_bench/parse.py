@@ -1,7 +1,7 @@
 """Answer parsing. Every reply gets a status, and none is dropped: ``ok``, ``refused`` or ``unparseable``."""
 
 import re
-from collections.abc import Collection
+from collections.abc import Collection, Sequence
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
@@ -126,3 +126,39 @@ def parse_number(reply: str, unit: str | None) -> ParsedNumber:
     elif unit == "cents" and proportion_like:
         value *= 100
     return ParsedNumber(status="ok", value=round(value, 10))
+
+
+class ParsedCards(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    status: ParseStatus
+    labels: tuple[str, ...] | None = None  # set only when status is "ok": the selected labels as shown, in card order
+
+
+# Separators between card labels: a comma (optionally followed by "and"), or the word "and" on its own.
+_CARD_SEPARATOR = re.compile(r"\s*,\s*(?:and\s+)?|\s+and\s+", re.IGNORECASE)
+
+
+def _normalise(text: str) -> str:
+    return " ".join(text.split()).casefold()
+
+
+def parse_cards(reply: str, labels: Sequence[str]) -> ParsedCards:
+    """Read the set of cards named in a reply. ``labels`` are the card labels shown, in the order shown.
+
+    As decided by Mikołaj: labels match case-insensitively; commas or the word "and" separate them; extra spaces and
+    one final full stop are ignored; order doesn't matter (naming a card twice counts once). An unknown label, or no
+    label at all, is ``unparseable``. A reply with no known label is ``refused`` if it contains one of
+    REFUSAL_PHRASES.
+    """
+    text = reply.replace("\u2019", "'").strip()
+    if text.endswith("."):
+        text = text[:-1]
+    known = {_normalise(label): label for label in labels}
+    pieces = [_normalise(piece) for piece in _CARD_SEPARATOR.split(text)]
+    if pieces and all(piece in known for piece in pieces):
+        chosen = {known[piece] for piece in pieces}
+        return ParsedCards(status="ok", labels=tuple(label for label in labels if label in chosen))
+    if not any(piece in known for piece in pieces) and any(p in reply.lower() for p in REFUSAL_PHRASES):
+        return ParsedCards(status="refused")
+    return ParsedCards(status="unparseable")

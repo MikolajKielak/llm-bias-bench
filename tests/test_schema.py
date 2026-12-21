@@ -250,14 +250,11 @@ def test_card_labels_must_differ(tmp_path: Path) -> None:
 # --- prompts for the new answer types are not built yet -------------------------------------------------------------
 
 
-@pytest.mark.parametrize(("data", "condition"), [(WASON, "main"), (ANCHORING, "low")], ids=["cards", "anchoring"])
-def test_card_and_anchoring_prompts_are_not_built_yet(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str], data: dict[str, Any], condition: str
-) -> None:
-    task = load_task(write(tmp_path, data))
+def test_anchoring_prompts_are_not_built_yet(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    task = load_task(write(tmp_path, ANCHORING))
     with pytest.raises(NotRenderableYet, match="method decisions"):
-        make_trial(task, task.variants[0], condition, run_seed=1, index=0)
-    assert main(["render", data["id"], "--tasks-dir", str(tmp_path)]) == 1
+        make_trial(task, task.variants[0], "low", run_seed=1, index=0)
+    assert main(["render", "anchoring", "--tasks-dir", str(tmp_path)]) == 1
     assert "aren't built yet" in capsys.readouterr().err
 
 

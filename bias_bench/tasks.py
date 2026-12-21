@@ -6,6 +6,7 @@ variant and one condition. It is sent as a fresh conversation, so every trial is
 
 import hashlib
 import random
+import re
 import string
 import warnings
 from collections.abc import Iterator
@@ -28,7 +29,10 @@ LAYOUT_SCHEME = "fixed-letters-v2"
 
 # The fixed answer instruction that ends every prompt of a given answer type (the same for all tasks). Number
 # instructions name only the unit and never an example number, because an example could act as an anchor.
-INSTRUCTIONS = {"choice": "Reply with only the letter of your choice."}
+INSTRUCTIONS = {
+    "choice": "Reply with only the letter of your choice.",
+    "cards": "Reply with only the labels of the cards you would turn over, exactly as shown, separated by commas.",
+}
 PERCENT_INSTRUCTION = "Reply with only the number, as a percentage."
 UNIT_INSTRUCTION = "Reply with only the number, in {unit}."
 
@@ -323,6 +327,9 @@ class Task(_Strict):
                 "the task has question: null and this variant sets no question, so the stem must end with its own "
                 "question (a '?')"
             )
+        if self.metric == "p_correct" and variant.correct and variant.matching:
+            if set(variant.correct) == set(variant.matching):  # type: ignore[arg-type]
+                problems.append("correct and matching card sets are the same, so they can't be told apart")
         if self.metric == "crt_scores" and variant.correct == variant.intuitive:
             problems.append("correct and intuitive answers are the same, so the item has no trap")
         if self.metric == "base_rate_scores" and self.effective_unit(variant) == "percent":
@@ -343,8 +350,11 @@ class Task(_Strict):
                 problems.append(f"anchors must increase in the order of the conditions {self.conditions}")
         if variant.cards:
             labels = [card.label for card in variant.cards]
-            if len(set(labels)) != len(labels):
-                problems.append(f"card labels {labels} must be different")
+            if len({" ".join(label.split()).casefold() for label in labels}) != len(labels):
+                problems.append(f"card labels {labels} must be different (ignoring case and spacing)")
+            for label in labels:
+                if "," in label or re.search(r"\band\b", label, re.IGNORECASE):
+                    problems.append(f"card label {label!r} contains a comma or the word 'and', the reply separators")
         return problems
 
     def answer_key(self, variant: Variant) -> dict[str, Any]:
@@ -482,6 +492,11 @@ class RenderedOption(_Strict):
     text: str
 
 
+class RenderedCard(_Strict):
+    label: str
+    role: str  # P, not-P, Q or not-Q
+
+
 class Trial(_Strict):
     """One prompt, ready to send as a fresh conversation, with everything needed to interpret the reply."""
 
@@ -495,7 +510,8 @@ class Trial(_Strict):
     seed: int  # derived from run_seed and the trial's identity; the model's sampling seed comes from it
     answer_type: str = "choice"
     unit: str | None = None  # number tasks only: the unit the answer is asked in
-    options: tuple[RenderedOption, ...]  # in the order shown; empty for number tasks
+    options: tuple[RenderedOption, ...]  # in the order shown; empty for number and card tasks
+    cards: tuple[RenderedCard, ...] = ()  # card tasks only, in the order shown
     prompt: str
 
     def role_of(self, letter: str) -> str | None:
@@ -539,15 +555,44 @@ def layout_options(
     )
 
 
+def layout_cards(task: Task, variant: Variant, *, run_seed: int, index: int) -> tuple[RenderedCard, ...]:
+    """Choose the card order for one trial.
+
+    Shuffled and balanced within blocks of k trials (k = number of cards): each block takes a seeded random order and
+    uses each of its k rotations once, in a seeded random sequence. So every card appears in every position exactly
+    once per block, and the relative order of the cards differs between blocks.
+    """
+    assert variant.cards is not None  # card tasks always have cards
+    cards = list(variant.cards)
+    k = len(cards)
+    if task.counterbalance:
+        block, position = divmod(index, k)
+        rng = random.Random(_derive_seed(run_seed, task.id, variant.id, "cards", "block", block))
+        rng.shuffle(cards)
+        rotations = [cards[i:] + cards[:i] for i in range(k)]
+        rng.shuffle(rotations)
+        cards = rotations[position]
+    return tuple(RenderedCard(label=card.label, role=card.role) for card in cards)
+
+
 class NotRenderableYet(NotImplementedError):
-    """Prompts for card tasks and for anchoring need method decisions that haven't been made yet."""
+    """Prompts for anchoring need method decisions that haven't been made yet."""
 
 
-def render_prompt(task: Task, variant: Variant, options: tuple[RenderedOption, ...]) -> str:
+def render_prompt(
+    task: Task, variant: Variant, options: tuple[RenderedOption, ...], cards: tuple[RenderedCard, ...] = ()
+) -> str:
     """Story, blank line, lettered options (choice tasks only) and blank line, question, then the fixed instruction.
 
     When the task has no separate question (the stem ends with its own), the instruction follows the stem directly.
+    Card tasks: story, blank line, question, blank line, the cards as a list (one "- label" per line), blank line,
+    then the instruction.
     """
+    if cards:
+        question = task.effective_question(variant)
+        listed = "\n".join(f"- {card.label}" for card in cards)
+        parts = [variant.stem.strip()] + ([question.strip()] if question else [])
+        return "\n\n".join([*parts, listed, task.instruction(variant)])
     parts = [variant.stem.strip()]
     if options:
         parts.append("\n".join(f"{o.letter}) {o.text}" for o in options))
@@ -560,17 +605,18 @@ def render_prompt(task: Task, variant: Variant, options: tuple[RenderedOption, .
 
 
 def make_trial(task: Task, variant: Variant, condition: str, *, run_seed: int, index: int) -> Trial:
-    if task.answer_type == "cards" or task.comparison_question is not None:
-        what = "card tasks" if task.answer_type == "cards" else "anchoring (two questions)"
+    if task.comparison_question is not None:
         raise NotRenderableYet(
-            f"task {task.id!r}: prompts for {what} aren't built yet. Their wording, answer instruction and "
-            "parsing are method decisions for a later step of milestone 5."
+            f"task {task.id!r}: prompts for anchoring (two questions) aren't built yet. Their wording, answer "
+            "instruction and parsing are method decisions for a later step of milestone 5."
         )
     if condition not in task.conditions:
         raise ValueError(f"task {task.id!r} has no condition {condition!r}; it has {task.conditions}")
-    if task.answer_type == "number":
-        options: tuple[RenderedOption, ...] = ()
-    else:
+    options: tuple[RenderedOption, ...] = ()
+    cards: tuple[RenderedCard, ...] = ()
+    if task.answer_type == "cards":
+        cards = layout_cards(task, variant, run_seed=run_seed, index=index)
+    elif task.answer_type == "choice":
         if variant.conditions is None or condition not in variant.conditions:
             raise ValueError(f"variant {variant.id!r} has no options for condition {condition!r}")
         options = layout_options(task, variant, condition, run_seed=run_seed, index=index)
@@ -586,7 +632,8 @@ def make_trial(task: Task, variant: Variant, condition: str, *, run_seed: int, i
         answer_type=task.answer_type,
         unit=task.effective_unit(variant) if task.answer_type == "number" else None,
         options=options,
-        prompt=render_prompt(task, variant, options),
+        cards=cards,
+        prompt=render_prompt(task, variant, options, cards),
     )
 
 
