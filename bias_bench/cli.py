@@ -83,7 +83,7 @@ def _cmd_render(args: argparse.Namespace) -> int:
             except NotRenderableYet as error:
                 print(f"error: {error}", file=sys.stderr)
                 return 1
-            letters = ", ".join(f"{o.letter} = {o.role}" for o in trial.options)
+            letters = ", ".join(f"{o.letter} = {o.role}" for o in trial.options) or f"answer in {trial.unit}"
             print(f"=== {variant.id} | {condition} | trial {args.trial} | run seed {args.seed} | {letters} ===")
             print(trial.prompt)
             print()
@@ -96,7 +96,7 @@ def _print_summary(path: Path) -> None:
     header = f"{'model':<24}{'calls':>7}{'ok':>7}{'refused':>9}{'unparseable':>13}{'truncated':>11}{'invalid rate':>14}"
     print(header + f"{'chose first (A)':>18}")
     for s in summaries:
-        first = f"{s.chose_first}/{s.ok} ({s.chose_first / s.ok:.0%})" if s.ok else "-"
+        first = f"{s.chose_first}/{s.choice_ok} ({s.chose_first / s.choice_ok:.0%})" if s.choice_ok else "-"
         counts = f"{s.tag:<24}{s.calls:>7}{s.ok:>7}{s.refused:>9}{s.unparseable:>13}{s.truncated:>11}"
         print(f"{counts}{s.invalid_rate:>13.1%}{first:>18}")
     if unreadable:

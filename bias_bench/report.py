@@ -4,8 +4,10 @@ The output is deterministic: the same raw files and settings give byte-identical
 summary records the SHA-256 of every raw file it was made from.
 """
 
+import functools
 import hashlib
 import json
+from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -42,6 +44,7 @@ def _human(baseline: dict[str, Any] | None) -> dict[str, Any] | None:
         "value": baseline.get("value"),
         "detail": baseline.get("detail"),
         "note": baseline.get("note"),
+        "normative": baseline.get("normative"),
         "citation": baseline.get("citation"),
         "checked_by": checked,
         "verified": bool(checked) and "TODO" not in str(checked),
@@ -52,15 +55,16 @@ Estimator = Callable[[stats.Statistic], stats.Estimate]
 
 
 def _bootstrap_cells(
-    records: list[dict[str, Any]], *, target: str, resamples: int, seed: int
+    records: list[dict[str, Any]], *, row: Callable[[dict[str, Any]], list[int]], resamples: int, seed: int
 ) -> tuple[np.ndarray, Estimator, np.ndarray]:
     """Group records into variant x condition cells and set up one shared set of bootstrap resamples.
 
-    Returns the condition of each cell, a function that estimates any statistic with a CI, and the observed totals.
+    ``row`` turns one raw line into its 0/1 indicators. Returns the condition of each cell, a function that estimates
+    any statistic with a CI, and the observed totals.
     """
     cells: dict[tuple[str, str], list[list[int]]] = {}
     for record in records:
-        cells.setdefault((record["variant"], record["condition"]), []).append(metrics.indicators(record, target))
+        cells.setdefault((record["variant"], record["condition"]), []).append(row(record))
     keys = sorted(cells)
     tables = [np.array(cells[key], dtype=float) for key in keys]
     observed = stats.observed_totals(tables)
@@ -84,7 +88,8 @@ def _status_counts(records: list[dict[str, Any]], conditions: list[str]) -> dict
 
 def _framing_scope(records: list[dict[str, Any]], *, resamples: int, seed: int) -> dict[str, Any] | None:
     """Every framing metric for one set of records (one model, pooled or one variant)."""
-    frames, est, observed = _bootstrap_cells(records, target="certain", resamples=resamples, seed=seed)
+    row = functools.partial(metrics.indicators, target="certain")
+    frames, est, observed = _bootstrap_cells(records, row=row, resamples=resamples, seed=seed)
     gain, loss = frames == "gain", frames == "loss"
     if not gain.any() or not loss.any():
         return None
@@ -110,7 +115,8 @@ def _framing_scope(records: list[dict[str, Any]], *, resamples: int, seed: int) 
 
 def _conjunction_scope(records: list[dict[str, Any]], *, resamples: int, seed: int) -> dict[str, Any] | None:
     """Conjunction-fallacy metrics for one set of records (one model, pooled or one variant)."""
-    conditions, est, observed = _bootstrap_cells(records, target="conjunction", resamples=resamples, seed=seed)
+    row = functools.partial(metrics.indicators, target="conjunction")
+    conditions, est, observed = _bootstrap_cells(records, row=row, resamples=resamples, seed=seed)
     everything = np.ones(len(conditions), dtype=bool)
     return {
         "calls": {"main": int(observed[:, metrics.TRIAL].sum())},
@@ -118,6 +124,34 @@ def _conjunction_scope(records: list[dict[str, Any]], *, resamples: int, seed: i
         "p_conjunction": est(lambda t: metrics.p_conjunction(t, everything)).as_dict(),
         "invalid_rate": {"main": est(lambda t: metrics.invalid_rate(t, everything)).as_dict()},
         "first_option_share": est(lambda t: metrics.first_option_share(t, everything)).as_dict(),
+    }
+
+
+def _base_rate_scope(records: list[dict[str, Any]], *, resamples: int, seed: int) -> dict[str, Any] | None:
+    """Base-rate metrics for one set of records (one model, pooled or one variant).
+
+    The shares near the normative and near the neglect answer are scored per item, so they pool across isomorphs. The
+    median and the distribution are shown for one variant at a time only: isomorphs can have different answers
+    (41.4 vs 25), so a pooled median would mix different scales.
+    """
+    conditions, est, observed = _bootstrap_cells(
+        records, row=metrics.base_rate_indicators, resamples=resamples, seed=seed
+    )
+    everything = np.ones(len(conditions), dtype=bool)
+    variants = {r["variant"] for r in records}
+    values = [r["parsed_value"] for r in records if r["parse_status"] == "ok"]
+    single = len(variants) == 1
+    return {
+        "calls": {"main": int(observed[:, metrics.TRIAL].sum())},
+        "parse_status": _status_counts(records, ["main"]),
+        "variant_kinds": sorted({r["variant_kind"] for r in records}),  # the human median is for the canonical item
+        "answer_key": records[0]["answer_key"] if single else None,
+        "median": stats.bootstrap_median(values, resamples=resamples, seed=seed).as_dict() if single else None,
+        "distribution": [[v, c] for v, c in sorted(Counter(values).items())] if single else None,
+        "near_normative": est(lambda t: metrics.near_normative_share(t, everything)).as_dict(),
+        "near_neglect": est(lambda t: metrics.near_neglect_share(t, everything)).as_dict(),
+        "near_neither": est(lambda t: metrics.other_share(t, everything)).as_dict(),
+        "invalid_rate": {"main": est(lambda t: metrics.invalid_rate(t, everything)).as_dict()},
     }
 
 
@@ -161,7 +195,12 @@ def _conjunction(records: list[dict[str, Any]], *, resamples: int, seed: int) ->
     return _per_model(records, _conjunction_scope, resamples=resamples, seed=seed)
 
 
-ANALYSES = {"framing": _framing, "conjunction": _conjunction}  # task id -> analysis; more come in milestone 5
+def _base_rate(records: list[dict[str, Any]], *, resamples: int, seed: int) -> list[dict[str, Any]]:
+    return _per_model(records, _base_rate_scope, resamples=resamples, seed=seed)
+
+
+# task id -> analysis; more come in milestone 5
+ANALYSES = {"framing": _framing, "conjunction": _conjunction, "base_rate": _base_rate}
 
 
 def build_summary(
@@ -206,6 +245,10 @@ def build_summary(
             "resampling": "within each variant x condition cell, then statistics from the resampled totals",
             "proportions": "over valid answers only; invalid rates are reported separately",
             "flag": "invalid_rate.flag is true when the 95% CI of (gain - loss) invalid rate excludes 0",
+            "base_rate_rule": (
+                f"near = within ±{metrics.BASE_RATE_TOLERANCE:g} percentage points of the normative or the neglect "
+                "answer, boundaries included; fixed before any base-rate data"
+            ),
         },
         "runs": runs,
         "human_baselines": {task: _human(baselines.get(task)) for task in ANALYSES},
@@ -230,6 +273,15 @@ def _fmt(estimate: dict[str, Any], *, signed: bool = False, percent: bool = Fals
     if estimate["low"] is None:
         return number(estimate["value"])
     return f"{number(estimate['value'])} [{number(estimate['low'])}, {number(estimate['high'])}]"
+
+
+def _fmt_number(estimate: dict[str, Any]) -> str:
+    """A value with its CI, in the units of the data (e.g. percent), with no forced decimals: 41.4 [38, 45]."""
+    if estimate["value"] is None:
+        return "n/a"
+    if estimate["low"] is None:
+        return f"{estimate['value']:g}"
+    return f"{estimate['value']:g} [{estimate['low']:g}, {estimate['high']:g}]"
 
 
 def _human_value(summary: dict[str, Any], task: str, *, signed: bool) -> str:
@@ -290,7 +342,41 @@ def render_markdown(summary: dict[str, Any]) -> str:
             )
         lines.append("")
 
-    pooled = [r for r in summary["results"] if r["scope"] == POOLED]
+    base_rate = [r for r in summary["results"] if r["task"] == "base_rate"]
+    if base_rate:
+        human_median = _human_value(summary, "base_rate", signed=False).removesuffix(".00")
+        lines += ["## Base-rate neglect", ""]
+        lines.append(
+            f"Answers in percent. Near = within ±{metrics.BASE_RATE_TOLERANCE:g} points of the normative (Bayesian) "
+            "answer or of the neglect answer (the witness's accuracy). The median is shown per variant only."
+        )
+        lines.append("")
+        lines.append(
+            "| run | model | scope | normative / neglect | median [95% CI] | human median | near normative [95% CI] "
+            "| near neglect [95% CI] | near neither | invalid rate | valid answers |"
+        )
+        lines.append("|---|---|---|---|---|---|---|---|---|---|---|")
+        for r in base_rate:
+            key = r["answer_key"]
+            answers = f"{key['normative']:g} / {key['neglect']:g}" if key else "per item"
+            median = f"**{_fmt_number(r['median'])}**" if r["median"] else "–"
+            human = human_median if r["variant_kinds"] == ["canonical"] else "–"
+            lines.append(
+                f"| {r['run_id']} | {r['model']} | {r['scope']} | {answers} | {median} | {human} "
+                f"| {_fmt(r['near_normative'], percent=True)} | {_fmt(r['near_neglect'], percent=True)} "
+                f"| {_fmt(r['near_neither'], percent=True)} | {_fmt(r['invalid_rate']['main'], percent=True)} "
+                f"| {r['parse_status']['main']['ok']} |"
+            )
+        lines.append("")
+        lines.append("Distribution of valid answers (value × count):")
+        lines.append("")
+        for r in base_rate:
+            if r["distribution"] is not None:
+                counts = ", ".join(f"{v:g} ×{c}" for v, c in r["distribution"]) or "no valid answers"
+                lines.append(f"- {r['run_id']}, {r['model']}, {r['scope']}: {counts}")
+        lines.append("")
+
+    pooled = [r for r in summary["results"] if r["scope"] == POOLED and "first_option_share" in r]
     if pooled:
         lines += ["## Position-bias check", ""]
         lines.append("Share of valid answers choosing the first-listed option (A). Option order is balanced within")
@@ -320,6 +406,8 @@ def render_markdown(summary: dict[str, Any]) -> str:
     )
     lines.append(f"- Proportions are {b['proportions']}.")
     lines.append(f"- Flag: {b['flag']}.")
+    if base_rate:
+        lines.append(f"- Base rate: {b['base_rate_rule']}.")
     for item in summary["skipped"]:
         lines.append(f"- Skipped task `{item['task']}` in run `{item['run_id']}`: {item['reason']}.")
     return "\n".join(lines) + "\n"
