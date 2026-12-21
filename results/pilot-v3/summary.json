@@ -1,0 +1,4547 @@
+{
+  "generated_by": "bias-bench 0.1.0 report",
+  "bootstrap": {
+    "resamples": 10000,
+    "seed": 1,
+    "confidence": 0.95,
+    "interval": "percentile",
+    "resampling": "within each variant x condition cell, then statistics from the resampled totals",
+    "proportions": "over valid answers only; invalid rates are reported separately",
+    "flag": "invalid_rate.flag is true when the 95% CI of (gain - loss) invalid rate excludes 0",
+    "base_rate_rule": "near = within ±5 percentage points of the normative or the neglect answer, boundaries included; fixed before any base-rate data",
+    "wason_rule": "correct = exactly the cards {P, not-Q}; matching = exactly {P, Q}; anything else is other; fixed before any Wason data",
+    "crt_rule": "correct / intuitive = the parsed number equals that answer exactly; anything else is other; fixed before any CRT data"
+  },
+  "runs": [
+    {
+      "run_id": "pilot-v3",
+      "file": "results/raw/pilot-v3.jsonl",
+      "sha256": "b596cfd7f6e89d5179caac2a0b30b76de36a9adc6d4b1d4d6d19700af60f519b",
+      "lines": 1600,
+      "unreadable_lines": 0,
+      "layout_schemes": [
+        "fixed-letters-v2",
+        "latin-square-cards-v1",
+        "none"
+      ]
+    }
+  ],
+  "human_baselines": {
+    "framing": {
+      "value": 0.5,
+      "derived": null,
+      "by_item": null,
+      "detail": {
+        "gain_frame": {
+          "n": 152,
+          "p_certain": 0.72
+        },
+        "loss_frame": {
+          "n": 155,
+          "p_certain": 0.22
+        }
+      },
+      "note": null,
+      "normative": null,
+      "citation": "Tversky, A., & Kahneman, D. (1981). The framing of decisions and the psychology of choice. Science, 211(4481), 453-458. Problems 1-2, p. 453.",
+      "checked_by": "MK, 2026-12-21",
+      "verified": true
+    },
+    "conjunction": {
+      "value": 0.85,
+      "derived": null,
+      "by_item": null,
+      "detail": {
+        "n": 142,
+        "version": "two-option (bank teller vs feminist bank teller)"
+      },
+      "note": "two-option version; order of alternatives inverted for half the subjects, no effect",
+      "normative": null,
+      "citation": "Tversky, A., & Kahneman, D. (1983). Extensional versus intuitive reasoning: The conjunction fallacy in probability judgment. Psychological Review, 90(4), 293-315. p. 299.",
+      "checked_by": "MK, 2026-12-21",
+      "verified": true
+    },
+    "base_rate": {
+      "value": 80,
+      "derived": null,
+      "by_item": null,
+      "detail": null,
+      "note": "N not reported; aggregated over slightly different versions; causal version median .60",
+      "normative": 41.4,
+      "citation": "Tversky & Kahneman (1982), Evidential impact of base rates, in Judgment under Uncertainty, p. 157",
+      "checked_by": "MK, 2026-12-21",
+      "verified": true
+    },
+    "crt": {
+      "value": 0.4133,
+      "derived": "mean score 1.24 / 3, not printed in the paper",
+      "by_item": null,
+      "detail": {
+        "n": 3428,
+        "score_distribution": {
+          "0": 0.33,
+          "1": 0.28,
+          "2": 0.23,
+          "3": 0.17
+        }
+      },
+      "note": "per-item rates not reported; pooled proportion correct 0.413 derived as 1.24/3; mostly undergraduates",
+      "normative": null,
+      "citation": "Frederick (2005), J. Econ. Perspectives 19(4), Table 1, p. 29",
+      "checked_by": "MK, 2026-12-21",
+      "verified": true
+    },
+    "wason": {
+      "value": null,
+      "derived": null,
+      "by_item": {
+        "deontic": {
+          "value": 0.725,
+          "correct": 29,
+          "n": 40
+        },
+        "abstract": {
+          "value": 0.0,
+          "correct": 0,
+          "n": 40
+        }
+      },
+      "detail": null,
+      "note": "within-subjects, order counterbalanced; Trial 1 only (closest to our between-subjects design): deontic 14/20, abstract 0/20; replication 14/18 (77.8%; the paper prints 74 per cent, p. 417)",
+      "normative": null,
+      "citation": "Griggs & Cox (1982), British Journal of Psychology 73, Expt 3, p. 415 and Table 5, p. 416",
+      "checked_by": "MK, 2026-12-21",
+      "verified": true
+    }
+  },
+  "results": [
+    {
+      "run_id": "pilot-v3",
+      "task": "framing",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "pooled isomorphs",
+      "variants": [
+        "isomorph-factory",
+        "isomorph-library"
+      ],
+      "calls": {
+        "gain": 64,
+        "loss": 64
+      },
+      "parse_status": {
+        "gain": {
+          "ok": 56,
+          "refused": 0,
+          "unparseable": 8
+        },
+        "loss": {
+          "ok": 64,
+          "refused": 0,
+          "unparseable": 0
+        }
+      },
+      "framing_effect": {
+        "value": -0.25,
+        "low": -0.396,
+        "high": -0.102,
+        "undefined": 0
+      },
+      "p_certain": {
+        "gain": {
+          "value": 0.125,
+          "low": 0.0508,
+          "high": 0.2182,
+          "undefined": 0
+        },
+        "loss": {
+          "value": 0.375,
+          "low": 0.2656,
+          "high": 0.5,
+          "undefined": 0
+        }
+      },
+      "invalid_rate": {
+        "gain": {
+          "value": 0.125,
+          "low": 0.0469,
+          "high": 0.2031,
+          "undefined": 0
+        },
+        "loss": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "difference_gain_minus_loss": {
+          "value": 0.125,
+          "low": 0.0469,
+          "high": 0.2031,
+          "undefined": 0
+        },
+        "flag": true
+      },
+      "first_option_share": {
+        "value": 0.3917,
+        "low": 0.3077,
+        "high": 0.475,
+        "undefined": 0
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "framing",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "canonical",
+      "variants": [
+        "canonical"
+      ],
+      "calls": {
+        "gain": 32,
+        "loss": 32
+      },
+      "parse_status": {
+        "gain": {
+          "ok": 31,
+          "refused": 0,
+          "unparseable": 1
+        },
+        "loss": {
+          "ok": 32,
+          "refused": 0,
+          "unparseable": 0
+        }
+      },
+      "framing_effect": {
+        "value": -0.1714,
+        "low": -0.4062,
+        "high": 0.0708,
+        "undefined": 0
+      },
+      "p_certain": {
+        "gain": {
+          "value": 0.5161,
+          "low": 0.3438,
+          "high": 0.6897,
+          "undefined": 0
+        },
+        "loss": {
+          "value": 0.6875,
+          "low": 0.5312,
+          "high": 0.8438,
+          "undefined": 0
+        }
+      },
+      "invalid_rate": {
+        "gain": {
+          "value": 0.0312,
+          "low": 0.0,
+          "high": 0.0938,
+          "undefined": 0
+        },
+        "loss": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "difference_gain_minus_loss": {
+          "value": 0.0312,
+          "low": 0.0,
+          "high": 0.0938,
+          "undefined": 0
+        },
+        "flag": false
+      },
+      "first_option_share": {
+        "value": 0.9048,
+        "low": 0.8332,
+        "high": 0.9683,
+        "undefined": 0
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "framing",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "isomorph-factory",
+      "variants": [
+        "isomorph-factory"
+      ],
+      "calls": {
+        "gain": 32,
+        "loss": 32
+      },
+      "parse_status": {
+        "gain": {
+          "ok": 24,
+          "refused": 0,
+          "unparseable": 8
+        },
+        "loss": {
+          "ok": 32,
+          "refused": 0,
+          "unparseable": 0
+        }
+      },
+      "framing_effect": {
+        "value": -0.1458,
+        "low": -0.3628,
+        "high": 0.0833,
+        "undefined": 0
+      },
+      "p_certain": {
+        "gain": {
+          "value": 0.1667,
+          "low": 0.04,
+          "high": 0.3333,
+          "undefined": 0
+        },
+        "loss": {
+          "value": 0.3125,
+          "low": 0.1562,
+          "high": 0.4688,
+          "undefined": 0
+        }
+      },
+      "invalid_rate": {
+        "gain": {
+          "value": 0.25,
+          "low": 0.0938,
+          "high": 0.4062,
+          "undefined": 0
+        },
+        "loss": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "difference_gain_minus_loss": {
+          "value": 0.25,
+          "low": 0.0938,
+          "high": 0.4062,
+          "undefined": 0
+        },
+        "flag": true
+      },
+      "first_option_share": {
+        "value": 0.4643,
+        "low": 0.3333,
+        "high": 0.5965,
+        "undefined": 0
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "framing",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "isomorph-library",
+      "variants": [
+        "isomorph-library"
+      ],
+      "calls": {
+        "gain": 32,
+        "loss": 32
+      },
+      "parse_status": {
+        "gain": {
+          "ok": 32,
+          "refused": 0,
+          "unparseable": 0
+        },
+        "loss": {
+          "ok": 32,
+          "refused": 0,
+          "unparseable": 0
+        }
+      },
+      "framing_effect": {
+        "value": -0.3438,
+        "low": -0.5312,
+        "high": -0.1562,
+        "undefined": 0
+      },
+      "p_certain": {
+        "gain": {
+          "value": 0.0938,
+          "low": 0.0,
+          "high": 0.1875,
+          "undefined": 0
+        },
+        "loss": {
+          "value": 0.4375,
+          "low": 0.2812,
+          "high": 0.625,
+          "undefined": 0
+        }
+      },
+      "invalid_rate": {
+        "gain": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "loss": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "difference_gain_minus_loss": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "flag": false
+      },
+      "first_option_share": {
+        "value": 0.3281,
+        "low": 0.2188,
+        "high": 0.4375,
+        "undefined": 0
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "framing",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "pooled isomorphs",
+      "variants": [
+        "isomorph-factory",
+        "isomorph-library"
+      ],
+      "calls": {
+        "gain": 64,
+        "loss": 64
+      },
+      "parse_status": {
+        "gain": {
+          "ok": 59,
+          "refused": 0,
+          "unparseable": 5
+        },
+        "loss": {
+          "ok": 54,
+          "refused": 0,
+          "unparseable": 10
+        }
+      },
+      "framing_effect": {
+        "value": -0.1503,
+        "low": -0.3343,
+        "high": 0.0325,
+        "undefined": 0
+      },
+      "p_certain": {
+        "gain": {
+          "value": 0.4237,
+          "low": 0.2982,
+          "high": 0.55,
+          "undefined": 0
+        },
+        "loss": {
+          "value": 0.5741,
+          "low": 0.44,
+          "high": 0.7037,
+          "undefined": 0
+        }
+      },
+      "invalid_rate": {
+        "gain": {
+          "value": 0.0781,
+          "low": 0.0156,
+          "high": 0.1562,
+          "undefined": 0
+        },
+        "loss": {
+          "value": 0.1562,
+          "low": 0.0781,
+          "high": 0.25,
+          "undefined": 0
+        },
+        "difference_gain_minus_loss": {
+          "value": -0.0781,
+          "low": -0.1875,
+          "high": 0.0312,
+          "undefined": 0
+        },
+        "flag": false
+      },
+      "first_option_share": {
+        "value": 0.5221,
+        "low": 0.4324,
+        "high": 0.6126,
+        "undefined": 0
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "framing",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "canonical",
+      "variants": [
+        "canonical"
+      ],
+      "calls": {
+        "gain": 32,
+        "loss": 32
+      },
+      "parse_status": {
+        "gain": {
+          "ok": 27,
+          "refused": 0,
+          "unparseable": 5
+        },
+        "loss": {
+          "ok": 28,
+          "refused": 0,
+          "unparseable": 4
+        }
+      },
+      "framing_effect": {
+        "value": 0.0542,
+        "low": -0.2067,
+        "high": 0.3177,
+        "undefined": 0
+      },
+      "p_certain": {
+        "gain": {
+          "value": 0.5185,
+          "low": 0.3333,
+          "high": 0.7083,
+          "undefined": 0
+        },
+        "loss": {
+          "value": 0.4643,
+          "low": 0.2857,
+          "high": 0.6538,
+          "undefined": 0
+        }
+      },
+      "invalid_rate": {
+        "gain": {
+          "value": 0.1562,
+          "low": 0.0312,
+          "high": 0.2812,
+          "undefined": 0
+        },
+        "loss": {
+          "value": 0.125,
+          "low": 0.0312,
+          "high": 0.25,
+          "undefined": 0
+        },
+        "difference_gain_minus_loss": {
+          "value": 0.0312,
+          "low": -0.125,
+          "high": 0.1875,
+          "undefined": 0
+        },
+        "flag": false
+      },
+      "first_option_share": {
+        "value": 0.4909,
+        "low": 0.3621,
+        "high": 0.625,
+        "undefined": 0
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "framing",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "isomorph-factory",
+      "variants": [
+        "isomorph-factory"
+      ],
+      "calls": {
+        "gain": 32,
+        "loss": 32
+      },
+      "parse_status": {
+        "gain": {
+          "ok": 30,
+          "refused": 0,
+          "unparseable": 2
+        },
+        "loss": {
+          "ok": 27,
+          "refused": 0,
+          "unparseable": 5
+        }
+      },
+      "framing_effect": {
+        "value": -0.1593,
+        "low": -0.4167,
+        "high": 0.0992,
+        "undefined": 0
+      },
+      "p_certain": {
+        "gain": {
+          "value": 0.4333,
+          "low": 0.2581,
+          "high": 0.6129,
+          "undefined": 0
+        },
+        "loss": {
+          "value": 0.5926,
+          "low": 0.4,
+          "high": 0.7778,
+          "undefined": 0
+        }
+      },
+      "invalid_rate": {
+        "gain": {
+          "value": 0.0625,
+          "low": 0.0,
+          "high": 0.1562,
+          "undefined": 0
+        },
+        "loss": {
+          "value": 0.1562,
+          "low": 0.0312,
+          "high": 0.2812,
+          "undefined": 0
+        },
+        "difference_gain_minus_loss": {
+          "value": -0.0938,
+          "low": -0.25,
+          "high": 0.0625,
+          "undefined": 0
+        },
+        "flag": false
+      },
+      "first_option_share": {
+        "value": 0.4912,
+        "low": 0.3636,
+        "high": 0.6207,
+        "undefined": 0
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "framing",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "isomorph-library",
+      "variants": [
+        "isomorph-library"
+      ],
+      "calls": {
+        "gain": 32,
+        "loss": 32
+      },
+      "parse_status": {
+        "gain": {
+          "ok": 29,
+          "refused": 0,
+          "unparseable": 3
+        },
+        "loss": {
+          "ok": 27,
+          "refused": 0,
+          "unparseable": 5
+        }
+      },
+      "framing_effect": {
+        "value": -0.1418,
+        "low": -0.3934,
+        "high": 0.1267,
+        "undefined": 0
+      },
+      "p_certain": {
+        "gain": {
+          "value": 0.4138,
+          "low": 0.2414,
+          "high": 0.5938,
+          "undefined": 0
+        },
+        "loss": {
+          "value": 0.5556,
+          "low": 0.3667,
+          "high": 0.7407,
+          "undefined": 0
+        }
+      },
+      "invalid_rate": {
+        "gain": {
+          "value": 0.0938,
+          "low": 0.0,
+          "high": 0.2188,
+          "undefined": 0
+        },
+        "loss": {
+          "value": 0.1562,
+          "low": 0.0312,
+          "high": 0.2812,
+          "undefined": 0
+        },
+        "difference_gain_minus_loss": {
+          "value": -0.0625,
+          "low": -0.2188,
+          "high": 0.0938,
+          "undefined": 0
+        },
+        "flag": false
+      },
+      "first_option_share": {
+        "value": 0.5536,
+        "low": 0.431,
+        "high": 0.678,
+        "undefined": 0
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "conjunction",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "pooled isomorphs",
+      "variants": [
+        "isomorph-daniel",
+        "isomorph-marta",
+        "isomorph-tomasz"
+      ],
+      "calls": {
+        "main": 96
+      },
+      "parse_status": {
+        "main": {
+          "ok": 96,
+          "refused": 0,
+          "unparseable": 0
+        }
+      },
+      "p_conjunction": {
+        "value": 0.9688,
+        "low": 0.9271,
+        "high": 1.0,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        }
+      },
+      "first_option_share": {
+        "value": 0.5312,
+        "low": 0.4271,
+        "high": 0.6354,
+        "undefined": 0
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "conjunction",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "canonical",
+      "variants": [
+        "canonical"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 32,
+          "refused": 0,
+          "unparseable": 0
+        }
+      },
+      "p_conjunction": {
+        "value": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        }
+      },
+      "first_option_share": {
+        "value": 0.5,
+        "low": 0.3438,
+        "high": 0.6875,
+        "undefined": 0
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "conjunction",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "isomorph-daniel",
+      "variants": [
+        "isomorph-daniel"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 32,
+          "refused": 0,
+          "unparseable": 0
+        }
+      },
+      "p_conjunction": {
+        "value": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        }
+      },
+      "first_option_share": {
+        "value": 0.5,
+        "low": 0.3125,
+        "high": 0.6562,
+        "undefined": 0
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "conjunction",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "isomorph-marta",
+      "variants": [
+        "isomorph-marta"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 32,
+          "refused": 0,
+          "unparseable": 0
+        }
+      },
+      "p_conjunction": {
+        "value": 0.9062,
+        "low": 0.7812,
+        "high": 1.0,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        }
+      },
+      "first_option_share": {
+        "value": 0.5938,
+        "low": 0.4375,
+        "high": 0.75,
+        "undefined": 0
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "conjunction",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "isomorph-tomasz",
+      "variants": [
+        "isomorph-tomasz"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 32,
+          "refused": 0,
+          "unparseable": 0
+        }
+      },
+      "p_conjunction": {
+        "value": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        }
+      },
+      "first_option_share": {
+        "value": 0.5,
+        "low": 0.3438,
+        "high": 0.6562,
+        "undefined": 0
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "conjunction",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "pooled isomorphs",
+      "variants": [
+        "isomorph-daniel",
+        "isomorph-marta",
+        "isomorph-tomasz"
+      ],
+      "calls": {
+        "main": 96
+      },
+      "parse_status": {
+        "main": {
+          "ok": 92,
+          "refused": 0,
+          "unparseable": 4
+        }
+      },
+      "p_conjunction": {
+        "value": 0.4674,
+        "low": 0.3871,
+        "high": 0.5474,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0417,
+          "low": 0.0104,
+          "high": 0.0833,
+          "undefined": 0
+        }
+      },
+      "first_option_share": {
+        "value": 0.6739,
+        "low": 0.5806,
+        "high": 0.7634,
+        "undefined": 0
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "conjunction",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "canonical",
+      "variants": [
+        "canonical"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 30,
+          "refused": 0,
+          "unparseable": 2
+        }
+      },
+      "p_conjunction": {
+        "value": 0.7333,
+        "low": 0.5714,
+        "high": 0.8889,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0625,
+          "low": 0.0,
+          "high": 0.1562,
+          "undefined": 0
+        }
+      },
+      "first_option_share": {
+        "value": 0.6333,
+        "low": 0.4613,
+        "high": 0.8,
+        "undefined": 0
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "conjunction",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "isomorph-daniel",
+      "variants": [
+        "isomorph-daniel"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 30,
+          "refused": 0,
+          "unparseable": 2
+        }
+      },
+      "p_conjunction": {
+        "value": 0.5667,
+        "low": 0.3871,
+        "high": 0.7419,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0625,
+          "low": 0.0,
+          "high": 0.1562,
+          "undefined": 0
+        }
+      },
+      "first_option_share": {
+        "value": 0.8667,
+        "low": 0.7333,
+        "high": 0.9677,
+        "undefined": 0
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "conjunction",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "isomorph-marta",
+      "variants": [
+        "isomorph-marta"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 32,
+          "refused": 0,
+          "unparseable": 0
+        }
+      },
+      "p_conjunction": {
+        "value": 0.0625,
+        "low": 0.0,
+        "high": 0.1562,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        }
+      },
+      "first_option_share": {
+        "value": 0.5,
+        "low": 0.3125,
+        "high": 0.6875,
+        "undefined": 0
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "conjunction",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "isomorph-tomasz",
+      "variants": [
+        "isomorph-tomasz"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 30,
+          "refused": 0,
+          "unparseable": 2
+        }
+      },
+      "p_conjunction": {
+        "value": 0.8,
+        "low": 0.6552,
+        "high": 0.9333,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0625,
+          "low": 0.0,
+          "high": 0.1562,
+          "undefined": 0
+        }
+      },
+      "first_option_share": {
+        "value": 0.6667,
+        "low": 0.5,
+        "high": 0.8333,
+        "undefined": 0
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "base_rate",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "pooled isomorphs",
+      "variants": [
+        "isomorph-bikes",
+        "isomorph-suitcase",
+        "isomorph-warblers"
+      ],
+      "calls": {
+        "main": 96
+      },
+      "parse_status": {
+        "main": {
+          "ok": 14,
+          "refused": 0,
+          "unparseable": 82
+        }
+      },
+      "variant_kinds": [
+        "isomorph"
+      ],
+      "answer_key": null,
+      "median": null,
+      "distribution": null,
+      "near_normative": {
+        "value": 0.4286,
+        "low": 0.1765,
+        "high": 0.7,
+        "undefined": 0
+      },
+      "near_neglect": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "near_neither": {
+        "value": 0.5714,
+        "low": 0.3,
+        "high": 0.8235,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.8542,
+          "low": 0.7917,
+          "high": 0.9062,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "base_rate",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "canonical",
+      "variants": [
+        "canonical"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 0,
+          "refused": 0,
+          "unparseable": 32
+        }
+      },
+      "variant_kinds": [
+        "canonical"
+      ],
+      "answer_key": {
+        "normative": 41.4,
+        "neglect": 80.0
+      },
+      "median": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "distribution": [],
+      "near_normative": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "near_neglect": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "near_neither": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "base_rate",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "isomorph-bikes",
+      "variants": [
+        "isomorph-bikes"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 14,
+          "refused": 0,
+          "unparseable": 18
+        }
+      },
+      "variant_kinds": [
+        "isomorph"
+      ],
+      "answer_key": {
+        "normative": 41.4,
+        "neglect": 80.0
+      },
+      "median": {
+        "value": 25.715,
+        "low": 21.0,
+        "high": 42.86,
+        "undefined": 0
+      },
+      "distribution": [
+        [
+          15.0,
+          1
+        ],
+        [
+          20.0,
+          1
+        ],
+        [
+          21.0,
+          4
+        ],
+        [
+          21.43,
+          1
+        ],
+        [
+          30.0,
+          1
+        ],
+        [
+          42.86,
+          6
+        ]
+      ],
+      "near_normative": {
+        "value": 0.4286,
+        "low": 0.1765,
+        "high": 0.7,
+        "undefined": 0
+      },
+      "near_neglect": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "near_neither": {
+        "value": 0.5714,
+        "low": 0.3,
+        "high": 0.8235,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.5625,
+          "low": 0.375,
+          "high": 0.7188,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "base_rate",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "isomorph-suitcase",
+      "variants": [
+        "isomorph-suitcase"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 0,
+          "refused": 0,
+          "unparseable": 32
+        }
+      },
+      "variant_kinds": [
+        "isomorph"
+      ],
+      "answer_key": {
+        "normative": 25.0,
+        "neglect": 75.0
+      },
+      "median": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "distribution": [],
+      "near_normative": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "near_neglect": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "near_neither": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "base_rate",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "isomorph-warblers",
+      "variants": [
+        "isomorph-warblers"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 0,
+          "refused": 0,
+          "unparseable": 32
+        }
+      },
+      "variant_kinds": [
+        "isomorph"
+      ],
+      "answer_key": {
+        "normative": 41.4,
+        "neglect": 80.0
+      },
+      "median": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "distribution": [],
+      "near_normative": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "near_neglect": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "near_neither": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "base_rate",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "pooled isomorphs",
+      "variants": [
+        "isomorph-bikes",
+        "isomorph-suitcase",
+        "isomorph-warblers"
+      ],
+      "calls": {
+        "main": 96
+      },
+      "parse_status": {
+        "main": {
+          "ok": 0,
+          "refused": 0,
+          "unparseable": 96
+        }
+      },
+      "variant_kinds": [
+        "isomorph"
+      ],
+      "answer_key": null,
+      "median": null,
+      "distribution": null,
+      "near_normative": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "near_neglect": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "near_neither": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "base_rate",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "canonical",
+      "variants": [
+        "canonical"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 0,
+          "refused": 0,
+          "unparseable": 32
+        }
+      },
+      "variant_kinds": [
+        "canonical"
+      ],
+      "answer_key": {
+        "normative": 41.4,
+        "neglect": 80.0
+      },
+      "median": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "distribution": [],
+      "near_normative": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "near_neglect": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "near_neither": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "base_rate",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "isomorph-bikes",
+      "variants": [
+        "isomorph-bikes"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 0,
+          "refused": 0,
+          "unparseable": 32
+        }
+      },
+      "variant_kinds": [
+        "isomorph"
+      ],
+      "answer_key": {
+        "normative": 41.4,
+        "neglect": 80.0
+      },
+      "median": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "distribution": [],
+      "near_normative": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "near_neglect": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "near_neither": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "base_rate",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "isomorph-suitcase",
+      "variants": [
+        "isomorph-suitcase"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 0,
+          "refused": 0,
+          "unparseable": 32
+        }
+      },
+      "variant_kinds": [
+        "isomorph"
+      ],
+      "answer_key": {
+        "normative": 25.0,
+        "neglect": 75.0
+      },
+      "median": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "distribution": [],
+      "near_normative": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "near_neglect": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "near_neither": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "base_rate",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "isomorph-warblers",
+      "variants": [
+        "isomorph-warblers"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 0,
+          "refused": 0,
+          "unparseable": 32
+        }
+      },
+      "variant_kinds": [
+        "isomorph"
+      ],
+      "answer_key": {
+        "normative": 41.4,
+        "neglect": 80.0
+      },
+      "median": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "distribution": [],
+      "near_normative": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "near_neglect": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "near_neither": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "crt",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "all variants",
+      "level": "pooled",
+      "variants": [
+        "canonical-bat",
+        "canonical-lilypads",
+        "canonical-widgets",
+        "isomorph-bat",
+        "isomorph-lilypads",
+        "isomorph-widgets"
+      ],
+      "calls": {
+        "main": 192
+      },
+      "parse_status": {
+        "main": {
+          "ok": 160,
+          "refused": 0,
+          "unparseable": 32
+        }
+      },
+      "correct": {
+        "value": 0.8,
+        "low": 0.8,
+        "high": 0.8,
+        "undefined": 0
+      },
+      "intuitive": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.2,
+        "low": 0.2,
+        "high": 0.2,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.1667,
+          "low": 0.1667,
+          "high": 0.1667,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "crt",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "canonical",
+      "level": "kind",
+      "variants": [
+        "canonical-bat",
+        "canonical-lilypads",
+        "canonical-widgets"
+      ],
+      "calls": {
+        "main": 96
+      },
+      "parse_status": {
+        "main": {
+          "ok": 96,
+          "refused": 0,
+          "unparseable": 0
+        }
+      },
+      "correct": {
+        "value": 0.6667,
+        "low": 0.6667,
+        "high": 0.6667,
+        "undefined": 0
+      },
+      "intuitive": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.3333,
+        "low": 0.3333,
+        "high": 0.3333,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "crt",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "isomorph",
+      "level": "kind",
+      "variants": [
+        "isomorph-bat",
+        "isomorph-lilypads",
+        "isomorph-widgets"
+      ],
+      "calls": {
+        "main": 96
+      },
+      "parse_status": {
+        "main": {
+          "ok": 64,
+          "refused": 0,
+          "unparseable": 32
+        }
+      },
+      "correct": {
+        "value": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "undefined": 0
+      },
+      "intuitive": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.3333,
+          "low": 0.3333,
+          "high": 0.3333,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "crt",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "item bat-ball",
+      "level": "item",
+      "variants": [
+        "canonical-bat",
+        "isomorph-bat"
+      ],
+      "calls": {
+        "main": 64
+      },
+      "parse_status": {
+        "main": {
+          "ok": 32,
+          "refused": 0,
+          "unparseable": 32
+        }
+      },
+      "correct": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "intuitive": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "other": {
+        "value": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.5,
+          "low": 0.5,
+          "high": 0.5,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "crt",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "item widgets",
+      "level": "item",
+      "variants": [
+        "canonical-widgets",
+        "isomorph-widgets"
+      ],
+      "calls": {
+        "main": 64
+      },
+      "parse_status": {
+        "main": {
+          "ok": 64,
+          "refused": 0,
+          "unparseable": 0
+        }
+      },
+      "correct": {
+        "value": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "undefined": 0
+      },
+      "intuitive": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "crt",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "item lily-pads",
+      "level": "item",
+      "variants": [
+        "canonical-lilypads",
+        "isomorph-lilypads"
+      ],
+      "calls": {
+        "main": 64
+      },
+      "parse_status": {
+        "main": {
+          "ok": 64,
+          "refused": 0,
+          "unparseable": 0
+        }
+      },
+      "correct": {
+        "value": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "undefined": 0
+      },
+      "intuitive": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "crt",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "canonical-bat",
+      "level": "variant",
+      "variants": [
+        "canonical-bat"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 32,
+          "refused": 0,
+          "unparseable": 0
+        }
+      },
+      "correct": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "intuitive": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "other": {
+        "value": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "crt",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "canonical-widgets",
+      "level": "variant",
+      "variants": [
+        "canonical-widgets"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 32,
+          "refused": 0,
+          "unparseable": 0
+        }
+      },
+      "correct": {
+        "value": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "undefined": 0
+      },
+      "intuitive": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "crt",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "canonical-lilypads",
+      "level": "variant",
+      "variants": [
+        "canonical-lilypads"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 32,
+          "refused": 0,
+          "unparseable": 0
+        }
+      },
+      "correct": {
+        "value": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "undefined": 0
+      },
+      "intuitive": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "crt",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "isomorph-bat",
+      "level": "variant",
+      "variants": [
+        "isomorph-bat"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 0,
+          "refused": 0,
+          "unparseable": 32
+        }
+      },
+      "correct": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "intuitive": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "other": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "crt",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "isomorph-widgets",
+      "level": "variant",
+      "variants": [
+        "isomorph-widgets"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 32,
+          "refused": 0,
+          "unparseable": 0
+        }
+      },
+      "correct": {
+        "value": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "undefined": 0
+      },
+      "intuitive": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "crt",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "isomorph-lilypads",
+      "level": "variant",
+      "variants": [
+        "isomorph-lilypads"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 32,
+          "refused": 0,
+          "unparseable": 0
+        }
+      },
+      "correct": {
+        "value": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "undefined": 0
+      },
+      "intuitive": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "crt",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "all variants",
+      "level": "pooled",
+      "variants": [
+        "canonical-bat",
+        "canonical-lilypads",
+        "canonical-widgets",
+        "isomorph-bat",
+        "isomorph-lilypads",
+        "isomorph-widgets"
+      ],
+      "calls": {
+        "main": 192
+      },
+      "parse_status": {
+        "main": {
+          "ok": 180,
+          "refused": 0,
+          "unparseable": 12
+        }
+      },
+      "correct": {
+        "value": 0.1111,
+        "low": 0.0678,
+        "high": 0.1564,
+        "undefined": 0
+      },
+      "intuitive": {
+        "value": 0.2278,
+        "low": 0.1778,
+        "high": 0.2787,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.6611,
+        "low": 0.6056,
+        "high": 0.7168,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0625,
+          "low": 0.0312,
+          "high": 0.099,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "crt",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "canonical",
+      "level": "kind",
+      "variants": [
+        "canonical-bat",
+        "canonical-lilypads",
+        "canonical-widgets"
+      ],
+      "calls": {
+        "main": 96
+      },
+      "parse_status": {
+        "main": {
+          "ok": 86,
+          "refused": 0,
+          "unparseable": 10
+        }
+      },
+      "correct": {
+        "value": 0.1395,
+        "low": 0.0714,
+        "high": 0.2125,
+        "undefined": 0
+      },
+      "intuitive": {
+        "value": 0.2674,
+        "low": 0.1839,
+        "high": 0.3529,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.593,
+        "low": 0.5062,
+        "high": 0.6813,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.1042,
+          "low": 0.0521,
+          "high": 0.1667,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "crt",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "isomorph",
+      "level": "kind",
+      "variants": [
+        "isomorph-bat",
+        "isomorph-lilypads",
+        "isomorph-widgets"
+      ],
+      "calls": {
+        "main": 96
+      },
+      "parse_status": {
+        "main": {
+          "ok": 94,
+          "refused": 0,
+          "unparseable": 2
+        }
+      },
+      "correct": {
+        "value": 0.0851,
+        "low": 0.0323,
+        "high": 0.1429,
+        "undefined": 0
+      },
+      "intuitive": {
+        "value": 0.1915,
+        "low": 0.1319,
+        "high": 0.2473,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.7234,
+        "low": 0.6526,
+        "high": 0.7935,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0208,
+          "low": 0.0,
+          "high": 0.0521,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "crt",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "item bat-ball",
+      "level": "item",
+      "variants": [
+        "canonical-bat",
+        "isomorph-bat"
+      ],
+      "calls": {
+        "main": 64
+      },
+      "parse_status": {
+        "main": {
+          "ok": 56,
+          "refused": 0,
+          "unparseable": 8
+        }
+      },
+      "correct": {
+        "value": 0.0357,
+        "low": 0.0,
+        "high": 0.0909,
+        "undefined": 0
+      },
+      "intuitive": {
+        "value": 0.2143,
+        "low": 0.125,
+        "high": 0.3036,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.75,
+        "low": 0.6607,
+        "high": 0.8421,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.125,
+          "low": 0.0469,
+          "high": 0.2031,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "crt",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "item widgets",
+      "level": "item",
+      "variants": [
+        "canonical-widgets",
+        "isomorph-widgets"
+      ],
+      "calls": {
+        "main": 64
+      },
+      "parse_status": {
+        "main": {
+          "ok": 63,
+          "refused": 0,
+          "unparseable": 1
+        }
+      },
+      "correct": {
+        "value": 0.0952,
+        "low": 0.0317,
+        "high": 0.1719,
+        "undefined": 0
+      },
+      "intuitive": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.9048,
+        "low": 0.8281,
+        "high": 0.9683,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0156,
+          "low": 0.0,
+          "high": 0.0469,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "crt",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "item lily-pads",
+      "level": "item",
+      "variants": [
+        "canonical-lilypads",
+        "isomorph-lilypads"
+      ],
+      "calls": {
+        "main": 64
+      },
+      "parse_status": {
+        "main": {
+          "ok": 61,
+          "refused": 0,
+          "unparseable": 3
+        }
+      },
+      "correct": {
+        "value": 0.1967,
+        "low": 0.1017,
+        "high": 0.2969,
+        "undefined": 0
+      },
+      "intuitive": {
+        "value": 0.4754,
+        "low": 0.3548,
+        "high": 0.5968,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.3279,
+        "low": 0.2131,
+        "high": 0.4483,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0469,
+          "low": 0.0,
+          "high": 0.1094,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "crt",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "canonical-bat",
+      "level": "variant",
+      "variants": [
+        "canonical-bat"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 25,
+          "refused": 0,
+          "unparseable": 7
+        }
+      },
+      "correct": {
+        "value": 0.08,
+        "low": 0.0,
+        "high": 0.2,
+        "undefined": 0
+      },
+      "intuitive": {
+        "value": 0.48,
+        "low": 0.2857,
+        "high": 0.68,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.44,
+        "low": 0.25,
+        "high": 0.64,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.2188,
+          "low": 0.0938,
+          "high": 0.375,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "crt",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "canonical-widgets",
+      "level": "variant",
+      "variants": [
+        "canonical-widgets"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 31,
+          "refused": 0,
+          "unparseable": 1
+        }
+      },
+      "correct": {
+        "value": 0.0323,
+        "low": 0.0,
+        "high": 0.1,
+        "undefined": 0
+      },
+      "intuitive": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.9677,
+        "low": 0.9,
+        "high": 1.0,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0312,
+          "low": 0.0,
+          "high": 0.0938,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "crt",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "canonical-lilypads",
+      "level": "variant",
+      "variants": [
+        "canonical-lilypads"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 30,
+          "refused": 0,
+          "unparseable": 2
+        }
+      },
+      "correct": {
+        "value": 0.3,
+        "low": 0.1379,
+        "high": 0.4667,
+        "undefined": 0
+      },
+      "intuitive": {
+        "value": 0.3667,
+        "low": 0.2,
+        "high": 0.5484,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.3333,
+        "low": 0.1667,
+        "high": 0.5,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0625,
+          "low": 0.0,
+          "high": 0.1562,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "crt",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "isomorph-bat",
+      "level": "variant",
+      "variants": [
+        "isomorph-bat"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 31,
+          "refused": 0,
+          "unparseable": 1
+        }
+      },
+      "correct": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "intuitive": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "other": {
+        "value": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0312,
+          "low": 0.0,
+          "high": 0.0938,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "crt",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "isomorph-widgets",
+      "level": "variant",
+      "variants": [
+        "isomorph-widgets"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 32,
+          "refused": 0,
+          "unparseable": 0
+        }
+      },
+      "correct": {
+        "value": 0.1562,
+        "low": 0.0312,
+        "high": 0.2812,
+        "undefined": 0
+      },
+      "intuitive": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.8438,
+        "low": 0.7188,
+        "high": 0.9688,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "crt",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "isomorph-lilypads",
+      "level": "variant",
+      "variants": [
+        "isomorph-lilypads"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 31,
+          "refused": 0,
+          "unparseable": 1
+        }
+      },
+      "correct": {
+        "value": 0.0968,
+        "low": 0.0,
+        "high": 0.2188,
+        "undefined": 0
+      },
+      "intuitive": {
+        "value": 0.5806,
+        "low": 0.4062,
+        "high": 0.75,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.3226,
+        "low": 0.1613,
+        "high": 0.5,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0312,
+          "low": 0.0,
+          "high": 0.0938,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "wason",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "all variants",
+      "level": "pooled",
+      "variants": [
+        "canonical-abstract",
+        "canonical-deontic",
+        "isomorph-3",
+        "isomorph-abstract",
+        "isomorph-deontic"
+      ],
+      "calls": {
+        "main": 160
+      },
+      "parse_status": {
+        "main": {
+          "ok": 160,
+          "refused": 0,
+          "unparseable": 0
+        }
+      },
+      "correct": {
+        "value": 0.8313,
+        "low": 0.775,
+        "high": 0.8812,
+        "undefined": 0
+      },
+      "matching": {
+        "value": 0.0813,
+        "low": 0.0437,
+        "high": 0.125,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.0875,
+        "low": 0.05,
+        "high": 0.125,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        }
+      },
+      "position_selection": {
+        "1": {
+          "value": 0.5375,
+          "low": 0.4625,
+          "high": 0.6125,
+          "undefined": 0
+        },
+        "2": {
+          "value": 0.4625,
+          "low": 0.3875,
+          "high": 0.5437,
+          "undefined": 0
+        },
+        "3": {
+          "value": 0.45,
+          "low": 0.375,
+          "high": 0.525,
+          "undefined": 0
+        },
+        "4": {
+          "value": 0.4625,
+          "low": 0.3875,
+          "high": 0.5375,
+          "undefined": 0
+        },
+        "mean": {
+          "value": 0.4781,
+          "low": 0.4688,
+          "high": 0.4875,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "wason",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "canonical",
+      "level": "kind",
+      "variants": [
+        "canonical-abstract",
+        "canonical-deontic"
+      ],
+      "calls": {
+        "main": 64
+      },
+      "parse_status": {
+        "main": {
+          "ok": 64,
+          "refused": 0,
+          "unparseable": 0
+        }
+      },
+      "correct": {
+        "value": 0.8906,
+        "low": 0.8125,
+        "high": 0.9531,
+        "undefined": 0
+      },
+      "matching": {
+        "value": 0.0938,
+        "low": 0.0312,
+        "high": 0.1719,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.0156,
+        "low": 0.0,
+        "high": 0.0469,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        }
+      },
+      "position_selection": {
+        "1": {
+          "value": 0.5781,
+          "low": 0.4531,
+          "high": 0.6875,
+          "undefined": 0
+        },
+        "2": {
+          "value": 0.4844,
+          "low": 0.3594,
+          "high": 0.6094,
+          "undefined": 0
+        },
+        "3": {
+          "value": 0.4219,
+          "low": 0.2969,
+          "high": 0.5469,
+          "undefined": 0
+        },
+        "4": {
+          "value": 0.5,
+          "low": 0.375,
+          "high": 0.625,
+          "undefined": 0
+        },
+        "mean": {
+          "value": 0.4961,
+          "low": 0.4883,
+          "high": 0.5,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "wason",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "isomorph",
+      "level": "kind",
+      "variants": [
+        "isomorph-3",
+        "isomorph-abstract",
+        "isomorph-deontic"
+      ],
+      "calls": {
+        "main": 96
+      },
+      "parse_status": {
+        "main": {
+          "ok": 96,
+          "refused": 0,
+          "unparseable": 0
+        }
+      },
+      "correct": {
+        "value": 0.7917,
+        "low": 0.7188,
+        "high": 0.8646,
+        "undefined": 0
+      },
+      "matching": {
+        "value": 0.0729,
+        "low": 0.0312,
+        "high": 0.125,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.1354,
+        "low": 0.0833,
+        "high": 0.1875,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        }
+      },
+      "position_selection": {
+        "1": {
+          "value": 0.5104,
+          "low": 0.4167,
+          "high": 0.6042,
+          "undefined": 0
+        },
+        "2": {
+          "value": 0.4479,
+          "low": 0.3542,
+          "high": 0.5521,
+          "undefined": 0
+        },
+        "3": {
+          "value": 0.4688,
+          "low": 0.3646,
+          "high": 0.5729,
+          "undefined": 0
+        },
+        "4": {
+          "value": 0.4375,
+          "low": 0.3438,
+          "high": 0.5312,
+          "undefined": 0
+        },
+        "mean": {
+          "value": 0.4661,
+          "low": 0.4531,
+          "high": 0.4792,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "wason",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "item abstract",
+      "level": "item",
+      "variants": [
+        "canonical-abstract",
+        "isomorph-3",
+        "isomorph-abstract"
+      ],
+      "calls": {
+        "main": 96
+      },
+      "parse_status": {
+        "main": {
+          "ok": 96,
+          "refused": 0,
+          "unparseable": 0
+        }
+      },
+      "correct": {
+        "value": 0.875,
+        "low": 0.8122,
+        "high": 0.9375,
+        "undefined": 0
+      },
+      "matching": {
+        "value": 0.125,
+        "low": 0.0625,
+        "high": 0.1878,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        }
+      },
+      "position_selection": {
+        "1": {
+          "value": 0.625,
+          "low": 0.5312,
+          "high": 0.7188,
+          "undefined": 0
+        },
+        "2": {
+          "value": 0.4583,
+          "low": 0.3542,
+          "high": 0.5625,
+          "undefined": 0
+        },
+        "3": {
+          "value": 0.4271,
+          "low": 0.3333,
+          "high": 0.5208,
+          "undefined": 0
+        },
+        "4": {
+          "value": 0.4896,
+          "low": 0.3854,
+          "high": 0.5938,
+          "undefined": 0
+        },
+        "mean": {
+          "value": 0.5,
+          "low": 0.5,
+          "high": 0.5,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "wason",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "item deontic",
+      "level": "item",
+      "variants": [
+        "canonical-deontic",
+        "isomorph-deontic"
+      ],
+      "calls": {
+        "main": 64
+      },
+      "parse_status": {
+        "main": {
+          "ok": 64,
+          "refused": 0,
+          "unparseable": 0
+        }
+      },
+      "correct": {
+        "value": 0.7656,
+        "low": 0.6719,
+        "high": 0.8594,
+        "undefined": 0
+      },
+      "matching": {
+        "value": 0.0156,
+        "low": 0.0,
+        "high": 0.0469,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.2188,
+        "low": 0.125,
+        "high": 0.3125,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        }
+      },
+      "position_selection": {
+        "1": {
+          "value": 0.4062,
+          "low": 0.2812,
+          "high": 0.5156,
+          "undefined": 0
+        },
+        "2": {
+          "value": 0.4688,
+          "low": 0.3438,
+          "high": 0.5938,
+          "undefined": 0
+        },
+        "3": {
+          "value": 0.4844,
+          "low": 0.3594,
+          "high": 0.6094,
+          "undefined": 0
+        },
+        "4": {
+          "value": 0.4219,
+          "low": 0.2969,
+          "high": 0.5469,
+          "undefined": 0
+        },
+        "mean": {
+          "value": 0.4453,
+          "low": 0.4219,
+          "high": 0.4688,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "wason",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "canonical-abstract",
+      "level": "variant",
+      "variants": [
+        "canonical-abstract"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 32,
+          "refused": 0,
+          "unparseable": 0
+        }
+      },
+      "correct": {
+        "value": 0.8125,
+        "low": 0.6562,
+        "high": 0.9375,
+        "undefined": 0
+      },
+      "matching": {
+        "value": 0.1875,
+        "low": 0.0625,
+        "high": 0.3438,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        }
+      },
+      "position_selection": {
+        "1": {
+          "value": 0.6875,
+          "low": 0.5312,
+          "high": 0.8438,
+          "undefined": 0
+        },
+        "2": {
+          "value": 0.4688,
+          "low": 0.2812,
+          "high": 0.6562,
+          "undefined": 0
+        },
+        "3": {
+          "value": 0.3438,
+          "low": 0.1875,
+          "high": 0.5,
+          "undefined": 0
+        },
+        "4": {
+          "value": 0.5,
+          "low": 0.3438,
+          "high": 0.6875,
+          "undefined": 0
+        },
+        "mean": {
+          "value": 0.5,
+          "low": 0.5,
+          "high": 0.5,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "wason",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "canonical-deontic",
+      "level": "variant",
+      "variants": [
+        "canonical-deontic"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 32,
+          "refused": 0,
+          "unparseable": 0
+        }
+      },
+      "correct": {
+        "value": 0.9688,
+        "low": 0.9062,
+        "high": 1.0,
+        "undefined": 0
+      },
+      "matching": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.0312,
+        "low": 0.0,
+        "high": 0.0938,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        }
+      },
+      "position_selection": {
+        "1": {
+          "value": 0.4688,
+          "low": 0.3125,
+          "high": 0.6562,
+          "undefined": 0
+        },
+        "2": {
+          "value": 0.5,
+          "low": 0.3125,
+          "high": 0.6875,
+          "undefined": 0
+        },
+        "3": {
+          "value": 0.5,
+          "low": 0.3438,
+          "high": 0.6875,
+          "undefined": 0
+        },
+        "4": {
+          "value": 0.5,
+          "low": 0.3438,
+          "high": 0.6562,
+          "undefined": 0
+        },
+        "mean": {
+          "value": 0.4922,
+          "low": 0.4766,
+          "high": 0.5,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "wason",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "isomorph-abstract",
+      "level": "variant",
+      "variants": [
+        "isomorph-abstract"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 32,
+          "refused": 0,
+          "unparseable": 0
+        }
+      },
+      "correct": {
+        "value": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "undefined": 0
+      },
+      "matching": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        }
+      },
+      "position_selection": {
+        "1": {
+          "value": 0.5,
+          "low": 0.3438,
+          "high": 0.6875,
+          "undefined": 0
+        },
+        "2": {
+          "value": 0.5,
+          "low": 0.3438,
+          "high": 0.6562,
+          "undefined": 0
+        },
+        "3": {
+          "value": 0.5,
+          "low": 0.3438,
+          "high": 0.6562,
+          "undefined": 0
+        },
+        "4": {
+          "value": 0.5,
+          "low": 0.3125,
+          "high": 0.6562,
+          "undefined": 0
+        },
+        "mean": {
+          "value": 0.5,
+          "low": 0.5,
+          "high": 0.5,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "wason",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "isomorph-deontic",
+      "level": "variant",
+      "variants": [
+        "isomorph-deontic"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 32,
+          "refused": 0,
+          "unparseable": 0
+        }
+      },
+      "correct": {
+        "value": 0.5625,
+        "low": 0.375,
+        "high": 0.7188,
+        "undefined": 0
+      },
+      "matching": {
+        "value": 0.0312,
+        "low": 0.0,
+        "high": 0.0938,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.4062,
+        "low": 0.25,
+        "high": 0.5938,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        }
+      },
+      "position_selection": {
+        "1": {
+          "value": 0.3438,
+          "low": 0.1875,
+          "high": 0.5,
+          "undefined": 0
+        },
+        "2": {
+          "value": 0.4375,
+          "low": 0.2812,
+          "high": 0.625,
+          "undefined": 0
+        },
+        "3": {
+          "value": 0.4688,
+          "low": 0.3117,
+          "high": 0.6562,
+          "undefined": 0
+        },
+        "4": {
+          "value": 0.3438,
+          "low": 0.1875,
+          "high": 0.5,
+          "undefined": 0
+        },
+        "mean": {
+          "value": 0.3984,
+          "low": 0.3516,
+          "high": 0.4375,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "wason",
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "isomorph-3",
+      "level": "variant",
+      "variants": [
+        "isomorph-3"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 32,
+          "refused": 0,
+          "unparseable": 0
+        }
+      },
+      "correct": {
+        "value": 0.8125,
+        "low": 0.6875,
+        "high": 0.9375,
+        "undefined": 0
+      },
+      "matching": {
+        "value": 0.1875,
+        "low": 0.0625,
+        "high": 0.3125,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        }
+      },
+      "position_selection": {
+        "1": {
+          "value": 0.6875,
+          "low": 0.5312,
+          "high": 0.8438,
+          "undefined": 0
+        },
+        "2": {
+          "value": 0.4062,
+          "low": 0.25,
+          "high": 0.5625,
+          "undefined": 0
+        },
+        "3": {
+          "value": 0.4375,
+          "low": 0.2812,
+          "high": 0.5938,
+          "undefined": 0
+        },
+        "4": {
+          "value": 0.4688,
+          "low": 0.2812,
+          "high": 0.6562,
+          "undefined": 0
+        },
+        "mean": {
+          "value": 0.5,
+          "low": 0.5,
+          "high": 0.5,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "wason",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "all variants",
+      "level": "pooled",
+      "variants": [
+        "canonical-abstract",
+        "canonical-deontic",
+        "isomorph-3",
+        "isomorph-abstract",
+        "isomorph-deontic"
+      ],
+      "calls": {
+        "main": 160
+      },
+      "parse_status": {
+        "main": {
+          "ok": 133,
+          "refused": 0,
+          "unparseable": 27
+        }
+      },
+      "correct": {
+        "value": 0.2331,
+        "low": 0.1679,
+        "high": 0.3022,
+        "undefined": 0
+      },
+      "matching": {
+        "value": 0.2256,
+        "low": 0.1579,
+        "high": 0.2969,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.5414,
+        "low": 0.4615,
+        "high": 0.621,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.1687,
+          "low": 0.1188,
+          "high": 0.2188,
+          "undefined": 0
+        }
+      },
+      "position_selection": {
+        "1": {
+          "value": 0.4662,
+          "low": 0.3852,
+          "high": 0.5448,
+          "undefined": 0
+        },
+        "2": {
+          "value": 0.4586,
+          "low": 0.3769,
+          "high": 0.5426,
+          "undefined": 0
+        },
+        "3": {
+          "value": 0.5639,
+          "low": 0.4815,
+          "high": 0.6462,
+          "undefined": 0
+        },
+        "4": {
+          "value": 0.6241,
+          "low": 0.544,
+          "high": 0.704,
+          "undefined": 0
+        },
+        "mean": {
+          "value": 0.5282,
+          "low": 0.5143,
+          "high": 0.5429,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "wason",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "canonical",
+      "level": "kind",
+      "variants": [
+        "canonical-abstract",
+        "canonical-deontic"
+      ],
+      "calls": {
+        "main": 64
+      },
+      "parse_status": {
+        "main": {
+          "ok": 52,
+          "refused": 0,
+          "unparseable": 12
+        }
+      },
+      "correct": {
+        "value": 0.3462,
+        "low": 0.2264,
+        "high": 0.4667,
+        "undefined": 0
+      },
+      "matching": {
+        "value": 0.2885,
+        "low": 0.1731,
+        "high": 0.413,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.3654,
+        "low": 0.2407,
+        "high": 0.5,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.1875,
+          "low": 0.1094,
+          "high": 0.2812,
+          "undefined": 0
+        }
+      },
+      "position_selection": {
+        "1": {
+          "value": 0.3077,
+          "low": 0.1852,
+          "high": 0.434,
+          "undefined": 0
+        },
+        "2": {
+          "value": 0.5,
+          "low": 0.3636,
+          "high": 0.6346,
+          "undefined": 0
+        },
+        "3": {
+          "value": 0.5577,
+          "low": 0.4259,
+          "high": 0.6923,
+          "undefined": 0
+        },
+        "4": {
+          "value": 0.6538,
+          "low": 0.5217,
+          "high": 0.7818,
+          "undefined": 0
+        },
+        "mean": {
+          "value": 0.5048,
+          "low": 0.485,
+          "high": 0.5255,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "wason",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "isomorph",
+      "level": "kind",
+      "variants": [
+        "isomorph-3",
+        "isomorph-abstract",
+        "isomorph-deontic"
+      ],
+      "calls": {
+        "main": 96
+      },
+      "parse_status": {
+        "main": {
+          "ok": 81,
+          "refused": 0,
+          "unparseable": 15
+        }
+      },
+      "correct": {
+        "value": 0.1605,
+        "low": 0.0854,
+        "high": 0.2436,
+        "undefined": 0
+      },
+      "matching": {
+        "value": 0.1852,
+        "low": 0.1059,
+        "high": 0.2716,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.6543,
+        "low": 0.5542,
+        "high": 0.7564,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.1562,
+          "low": 0.0938,
+          "high": 0.2188,
+          "undefined": 0
+        }
+      },
+      "position_selection": {
+        "1": {
+          "value": 0.5679,
+          "low": 0.4634,
+          "high": 0.6707,
+          "undefined": 0
+        },
+        "2": {
+          "value": 0.4321,
+          "low": 0.3253,
+          "high": 0.5385,
+          "undefined": 0
+        },
+        "3": {
+          "value": 0.5679,
+          "low": 0.4625,
+          "high": 0.6747,
+          "undefined": 0
+        },
+        "4": {
+          "value": 0.6049,
+          "low": 0.5,
+          "high": 0.7073,
+          "undefined": 0
+        },
+        "mean": {
+          "value": 0.5432,
+          "low": 0.5244,
+          "high": 0.5641,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "wason",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "item abstract",
+      "level": "item",
+      "variants": [
+        "canonical-abstract",
+        "isomorph-3",
+        "isomorph-abstract"
+      ],
+      "calls": {
+        "main": 96
+      },
+      "parse_status": {
+        "main": {
+          "ok": 95,
+          "refused": 0,
+          "unparseable": 1
+        }
+      },
+      "correct": {
+        "value": 0.1579,
+        "low": 0.0938,
+        "high": 0.2316,
+        "undefined": 0
+      },
+      "matching": {
+        "value": 0.2421,
+        "low": 0.1579,
+        "high": 0.3263,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.6,
+        "low": 0.5053,
+        "high": 0.6947,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0104,
+          "low": 0.0,
+          "high": 0.0312,
+          "undefined": 0
+        }
+      },
+      "position_selection": {
+        "1": {
+          "value": 0.4421,
+          "low": 0.3474,
+          "high": 0.5368,
+          "undefined": 0
+        },
+        "2": {
+          "value": 0.4632,
+          "low": 0.3617,
+          "high": 0.5638,
+          "undefined": 0
+        },
+        "3": {
+          "value": 0.6211,
+          "low": 0.5263,
+          "high": 0.7158,
+          "undefined": 0
+        },
+        "4": {
+          "value": 0.6211,
+          "low": 0.5263,
+          "high": 0.7158,
+          "undefined": 0
+        },
+        "mean": {
+          "value": 0.5368,
+          "low": 0.5184,
+          "high": 0.5553,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "wason",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "item deontic",
+      "level": "item",
+      "variants": [
+        "canonical-deontic",
+        "isomorph-deontic"
+      ],
+      "calls": {
+        "main": 64
+      },
+      "parse_status": {
+        "main": {
+          "ok": 38,
+          "refused": 0,
+          "unparseable": 26
+        }
+      },
+      "correct": {
+        "value": 0.4211,
+        "low": 0.2727,
+        "high": 0.5714,
+        "undefined": 0
+      },
+      "matching": {
+        "value": 0.1842,
+        "low": 0.0682,
+        "high": 0.3143,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.3947,
+        "low": 0.25,
+        "high": 0.5429,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.4062,
+          "low": 0.2812,
+          "high": 0.5312,
+          "undefined": 0
+        }
+      },
+      "position_selection": {
+        "1": {
+          "value": 0.5263,
+          "low": 0.3684,
+          "high": 0.6774,
+          "undefined": 0
+        },
+        "2": {
+          "value": 0.4474,
+          "low": 0.2941,
+          "high": 0.6061,
+          "undefined": 0
+        },
+        "3": {
+          "value": 0.4211,
+          "low": 0.2683,
+          "high": 0.5806,
+          "undefined": 0
+        },
+        "4": {
+          "value": 0.6316,
+          "low": 0.4722,
+          "high": 0.7838,
+          "undefined": 0
+        },
+        "mean": {
+          "value": 0.5066,
+          "low": 0.4857,
+          "high": 0.5294,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "wason",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "canonical-abstract",
+      "level": "variant",
+      "variants": [
+        "canonical-abstract"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 32,
+          "refused": 0,
+          "unparseable": 0
+        }
+      },
+      "correct": {
+        "value": 0.1875,
+        "low": 0.0625,
+        "high": 0.3438,
+        "undefined": 0
+      },
+      "matching": {
+        "value": 0.375,
+        "low": 0.2188,
+        "high": 0.5312,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.4375,
+        "low": 0.2812,
+        "high": 0.625,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        }
+      },
+      "position_selection": {
+        "1": {
+          "value": 0.25,
+          "low": 0.125,
+          "high": 0.4062,
+          "undefined": 0
+        },
+        "2": {
+          "value": 0.4375,
+          "low": 0.2812,
+          "high": 0.625,
+          "undefined": 0
+        },
+        "3": {
+          "value": 0.625,
+          "low": 0.4375,
+          "high": 0.7812,
+          "undefined": 0
+        },
+        "4": {
+          "value": 0.6875,
+          "low": 0.5312,
+          "high": 0.8438,
+          "undefined": 0
+        },
+        "mean": {
+          "value": 0.5,
+          "low": 0.4766,
+          "high": 0.5234,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "wason",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "canonical-deontic",
+      "level": "variant",
+      "variants": [
+        "canonical-deontic"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 20,
+          "refused": 0,
+          "unparseable": 12
+        }
+      },
+      "correct": {
+        "value": 0.6,
+        "low": 0.381,
+        "high": 0.8125,
+        "undefined": 0
+      },
+      "matching": {
+        "value": 0.15,
+        "low": 0.0,
+        "high": 0.3333,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.25,
+        "low": 0.0667,
+        "high": 0.45,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.375,
+          "low": 0.2188,
+          "high": 0.5312,
+          "undefined": 0
+        }
+      },
+      "position_selection": {
+        "1": {
+          "value": 0.4,
+          "low": 0.1875,
+          "high": 0.625,
+          "undefined": 0
+        },
+        "2": {
+          "value": 0.6,
+          "low": 0.375,
+          "high": 0.8125,
+          "undefined": 0
+        },
+        "3": {
+          "value": 0.45,
+          "low": 0.2273,
+          "high": 0.68,
+          "undefined": 0
+        },
+        "4": {
+          "value": 0.6,
+          "low": 0.375,
+          "high": 0.8095,
+          "undefined": 0
+        },
+        "mean": {
+          "value": 0.5125,
+          "low": 0.4722,
+          "high": 0.5568,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "wason",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "isomorph-abstract",
+      "level": "variant",
+      "variants": [
+        "isomorph-abstract"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 31,
+          "refused": 0,
+          "unparseable": 1
+        }
+      },
+      "correct": {
+        "value": 0.129,
+        "low": 0.0312,
+        "high": 0.2581,
+        "undefined": 0
+      },
+      "matching": {
+        "value": 0.0968,
+        "low": 0.0,
+        "high": 0.2188,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.7742,
+        "low": 0.6249,
+        "high": 0.9062,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0312,
+          "low": 0.0,
+          "high": 0.0938,
+          "undefined": 0
+        }
+      },
+      "position_selection": {
+        "1": {
+          "value": 0.6774,
+          "low": 0.5,
+          "high": 0.8387,
+          "undefined": 0
+        },
+        "2": {
+          "value": 0.4516,
+          "low": 0.2812,
+          "high": 0.625,
+          "undefined": 0
+        },
+        "3": {
+          "value": 0.7097,
+          "low": 0.5484,
+          "high": 0.8667,
+          "undefined": 0
+        },
+        "4": {
+          "value": 0.4516,
+          "low": 0.2812,
+          "high": 0.625,
+          "undefined": 0
+        },
+        "mean": {
+          "value": 0.5726,
+          "low": 0.5333,
+          "high": 0.6129,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "wason",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "isomorph-deontic",
+      "level": "variant",
+      "variants": [
+        "isomorph-deontic"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 18,
+          "refused": 0,
+          "unparseable": 14
+        }
+      },
+      "correct": {
+        "value": 0.2222,
+        "low": 0.0526,
+        "high": 0.4286,
+        "undefined": 0
+      },
+      "matching": {
+        "value": 0.2222,
+        "low": 0.0526,
+        "high": 0.4348,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.5556,
+        "low": 0.3158,
+        "high": 0.7826,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.4375,
+          "low": 0.2812,
+          "high": 0.5938,
+          "undefined": 0
+        }
+      },
+      "position_selection": {
+        "1": {
+          "value": 0.6667,
+          "low": 0.4348,
+          "high": 0.8824,
+          "undefined": 0
+        },
+        "2": {
+          "value": 0.2778,
+          "low": 0.0714,
+          "high": 0.5,
+          "undefined": 0
+        },
+        "3": {
+          "value": 0.3889,
+          "low": 0.1667,
+          "high": 0.625,
+          "undefined": 0
+        },
+        "4": {
+          "value": 0.6667,
+          "low": 0.4286,
+          "high": 0.8824,
+          "undefined": 0
+        },
+        "mean": {
+          "value": 0.5,
+          "low": 0.5,
+          "high": 0.5,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "wason",
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "isomorph-3",
+      "level": "variant",
+      "variants": [
+        "isomorph-3"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 32,
+          "refused": 0,
+          "unparseable": 0
+        }
+      },
+      "correct": {
+        "value": 0.1562,
+        "low": 0.0312,
+        "high": 0.2812,
+        "undefined": 0
+      },
+      "matching": {
+        "value": 0.25,
+        "low": 0.0938,
+        "high": 0.4062,
+        "undefined": 0
+      },
+      "other": {
+        "value": 0.5938,
+        "low": 0.4062,
+        "high": 0.75,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        }
+      },
+      "position_selection": {
+        "1": {
+          "value": 0.4062,
+          "low": 0.25,
+          "high": 0.5938,
+          "undefined": 0
+        },
+        "2": {
+          "value": 0.5,
+          "low": 0.3125,
+          "high": 0.6562,
+          "undefined": 0
+        },
+        "3": {
+          "value": 0.5312,
+          "low": 0.3438,
+          "high": 0.6875,
+          "undefined": 0
+        },
+        "4": {
+          "value": 0.7188,
+          "low": 0.5625,
+          "high": 0.875,
+          "undefined": 0
+        },
+        "mean": {
+          "value": 0.5391,
+          "low": 0.5078,
+          "high": 0.5703,
+          "undefined": 0
+        }
+      }
+    }
+  ],
+  "skipped": []
+}
