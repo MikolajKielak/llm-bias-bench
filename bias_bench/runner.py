@@ -39,7 +39,7 @@ from bias_bench.parse import (
     parse_direction,
     parse_number,
 )
-from bias_bench.tasks import LAYOUT_SCHEMES, Task, Trial, iter_trials, load_task
+from bias_bench.tasks import LAYOUT_SCHEMES, Task, Trial, iter_trials, load_task, turn_seed
 
 RAW_SCHEMA_VERSION = 1
 SEED_MODULUS = 2**31  # trial seeds are 64-bit; Ollama / llama.cpp sampler seeds are 32-bit, so they are reduced
@@ -336,10 +336,11 @@ def run(
                 if trial.followup is not None:
                     # Turn 2 is always asked, whatever turn 1 said, with turn 1 kept in the conversation
                     history = ((trial.prompt, reply),)
-                    completion, latency, from_cache = call(trial.followup, params, history)
+                    second = params.model_copy(update={"seed": turn_seed(trial.seed, 2) % SEED_MODULUS})
+                    completion, latency, from_cache = call(trial.followup, second, history)
                     write(
                         _record(
-                            **common,
+                            **(common | {"params": second}),
                             completion=completion,
                             latency_s=latency,
                             from_cache=from_cache,

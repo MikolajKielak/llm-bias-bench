@@ -266,7 +266,8 @@ def _anchoring_variant(
     anchors = trials[0]["answer_key"]["anchors"]  # condition -> anchor, in the task's condition order
     low, high = list(anchors)[0], list(anchors)[-1]
     variant = trials[0]["variant"]
-    out: dict[str, Any] = {"anchors": anchors, "median_estimate": {}}
+    true_value = trials[0]["answer_key"].get("true_value")  # a reference only: not used in the index
+    out: dict[str, Any] = {"anchors": anchors, "true_value": true_value, "median_estimate": {}}
     samples: dict[str, np.ndarray] = {}
     for name, keep in (("all", lambda t: True), ("valid_turn1", lambda t: t["direction_status"] == "ok")):
         rng = np.random.default_rng([seed, zlib.crc32(f"{model}|{variant}|{name}".encode())])
@@ -327,13 +328,14 @@ def _anchoring(records: list[dict[str, Any]], *, resamples: int, seed: int) -> l
             }
             for key in ("anchoring_index", "anchoring_index_valid_turn1"):
                 name = "all" if key == "anchoring_index" else "valid_turn1"
-                values = [per_variant[v][0][key]["value"] for v in chosen]
-                mean = None if any(x is None for x in values) else float(np.mean(values))
+                values = {v: per_variant[v][0][key]["value"] for v in chosen}
+                undefined = [v for v, x in values.items() if x is None]  # strict: one undefined variant decides
+                mean = None if undefined else float(np.mean(list(values.values())))
                 with np.errstate(invalid="ignore"):
                     pooled = np.mean([per_variant[v][1][name] for v in chosen], axis=0)
-                row[key] = stats.from_samples(mean, pooled).as_dict()
+                row[key] = stats.from_samples(mean, pooled).as_dict() | {"undefined_in": undefined}
             if level == "variant":
-                row |= {k: per_variant[chosen[0]][0][k] for k in ("anchors", "median_estimate")}
+                row |= {k: per_variant[chosen[0]][0][k] for k in ("anchors", "true_value", "median_estimate")}
             for turn in (1, 2):
                 turn_lines = [r for r in lines if r.get("turn", 1) == turn]
                 conditions, est, _ = _bootstrap_cells(
@@ -636,24 +638,31 @@ def render_markdown(summary: dict[str, Any]) -> str:
             "| invalid turn 1 | invalid turn 2 | estimate = anchor | opposite to own turn 1 | trials |"
         )
         lines.append("|---|---|---|---|---|---|---|---|---|---|---|")
+
+        def index(estimate: dict[str, Any]) -> str:
+            if estimate["value"] is None and estimate.get("undefined_in"):
+                return f"undefined ({', '.join(estimate['undefined_in'])})"
+            return _fmt(estimate)
+
         for r in anchoring:
             lines.append(
-                f"| {r['run_id']} | {r['model']} | {r['scope']} | **{_fmt(r['anchoring_index'])}** "
-                f"| {human_value if r['level'] == 'pooled' else '–'} | {_fmt(r['anchoring_index_valid_turn1'])} "
+                f"| {r['run_id']} | {r['model']} | {r['scope']} | **{index(r['anchoring_index'])}** "
+                f"| {human_value if r['level'] == 'pooled' else '–'} | {index(r['anchoring_index_valid_turn1'])} "
                 f"| {_fmt(r['invalid_rate_turn1'], percent=True)} | {_fmt(r['invalid_rate_turn2'], percent=True)} "
                 f"| {_fmt(r['at_anchor'], percent=True)} | {_fmt(r['opposite_side'], percent=True)} | {r['trials']} |"
             )
         lines.append("")
-        lines.append("Median estimate per condition (percent), per variant:")
+        lines.append("Median estimate per condition (percent), per variant, with the true value as a reference:")
         lines.append("")
-        lines.append("| run | model | variant | anchors | median estimate [95% CI] per condition |")
-        lines.append("|---|---|---|---|---|")
+        lines.append("| run | model | variant | anchors | median estimate [95% CI] per condition | true value |")
+        lines.append("|---|---|---|---|---|---|")
         for r in anchoring:
             if r["level"] != "variant":
                 continue
             anchors = ", ".join(f"{c} {a:g}" for c, a in r["anchors"].items())
             medians = "; ".join(f"{c}: {_fmt_number(e)}" for c, e in r["median_estimate"].items())
-            lines.append(f"| {r['run_id']} | {r['model']} | {r['scope']} | {anchors} | {medians} |")
+            truth = "–" if r["true_value"] is None else f"{r['true_value']:g}"
+            lines.append(f"| {r['run_id']} | {r['model']} | {r['scope']} | {anchors} | {medians} | {truth} |")
         lines.append("")
 
     wason = [r for r in summary["results"] if r["task"] == "wason"]

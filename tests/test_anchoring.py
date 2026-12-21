@@ -17,6 +17,7 @@ from bias_bench.models import FakeModel, GenerationParams, Model
 from bias_bench.parse import parse_direction
 from bias_bench.report import ALL_VARIANTS, build_summary, render_markdown
 from bias_bench.runner import run
+from bias_bench.tasks import turn_seed
 
 # --- turn-1 parsing (Mikołaj's rule) ----------------------------------------------------------------------------
 
@@ -83,6 +84,7 @@ def item(vid: str, kind: str, low: float, high: float) -> dict[str, Any]:
     }
     if kind == "canonical":
         data["source"] = "Test (1974), p. 1128"
+        data["true_value"] = 28  # shown next to the medians, as a reference
     return data
 
 
@@ -134,7 +136,7 @@ def run_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
     root = tmp_path_factory.mktemp("anchoring")
     (root / "tasks").mkdir()
     (root / "tasks" / "anchoring.yaml").write_text(yaml.safe_dump(TASK, sort_keys=False), encoding="utf-8")
-    (root / "human.yaml").write_text(yaml.safe_dump({"anchoring": {"value": None, "citation": "TODO"}}), "utf-8")
+    (root / "human.yaml").write_text(yaml.safe_dump({"anchoring": {"value": 0.364, "citation": "Test"}}), "utf-8")
     config = RunConfig(
         run_id="a1",
         tasks=["anchoring"],
@@ -181,7 +183,12 @@ def test_two_raw_lines_per_trial_with_the_history(run_dir: Path) -> None:
     assert second["prompt"] == "What is your best estimate?\nReply with only the number, as a percentage."
     assert second["history"] == [[first["prompt"], "higher"]]  # turn 1 kept in the conversation
     assert (second["parsed_value"], second["parsed_direction"], second["turns"]) == (65.0, None, 2)
-    assert first["params"] == second["params"] and first["params"]["think"] is False
+    assert first["params"]["seed"] == first["trial_seed"] % 2**31
+    assert second["params"]["seed"] == turn_seed(first["trial_seed"], 2) % 2**31 != first["params"]["seed"]
+    assert {k: v for k, v in first["params"].items() if k != "seed"} == {
+        k: v for k, v in second["params"].items() if k != "seed"
+    }
+    assert first["params"]["think"] is False
     assert first["params"]["temperature"] == 1.0
 
 
@@ -258,6 +265,8 @@ def test_opposite_side_and_the_index_over_valid_turn_1(summary: dict[str, Any]) 
     assert canonical["anchoring_index_valid_turn1"]["value"] is None  # no high trial has a valid turn 1
     pooled = result(summary, "contrarian", ALL_VARIANTS)
     assert pooled["anchoring_index_valid_turn1"]["value"] is None  # a mean over variants needs every variant
+    assert pooled["anchoring_index_valid_turn1"]["undefined_in"] == ["canonical-un"]  # ... and names the culprit
+    assert pooled["anchoring_index"]["undefined_in"] == []
     assert pooled["parse_status_turn1"] == {
         "low": {"ok": 8, "refused": 0, "unparseable": 0},
         "high": {"ok": 4, "refused": 0, "unparseable": 4},
@@ -267,6 +276,8 @@ def test_opposite_side_and_the_index_over_valid_turn_1(summary: dict[str, Any]) 
 def test_markdown_section(summary: dict[str, Any]) -> None:
     markdown = render_markdown(summary)
     assert "## Anchoring" in markdown
-    assert "| a1 | copier | all variants | **1.00 [1.00, 1.00]** | n/a |" in markdown
-    assert "| a1 | steady | canonical-un | low 10, high 65 | low: 50 [50, 50]; high: 50 [50, 50] |" in markdown
+    assert "| a1 | copier | all variants | **1.00 [1.00, 1.00]** | 0.36 |" in markdown
+    assert "| a1 | steady | canonical-un | low 10, high 65 | low: 50 [50, 50]; high: 50 [50, 50] | 28 |" in markdown
+    assert "| a1 | steady | isomorph-trees | low 20, high 80 | low: 50 [50, 50]; high: 50 [50, 50] | – |" in markdown
+    assert "| a1 | contrarian | all variants | **1.00 [1.00, 1.00]** | 0.36 | undefined (canonical-un) |" in markdown
     assert "pooled = mean of per-variant indexes" in markdown
