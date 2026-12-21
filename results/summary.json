@@ -34,9 +34,21 @@
           "p_certain": 0.22
         }
       },
+      "note": null,
       "citation": "Tversky, A., & Kahneman, D. (1981). The framing of decisions and the psychology of choice. Science, 211(4481), 453-458. Problems 1-2, p. 453.",
       "checked_by": "TODO: your initials and date, after reading the original",
       "verified": false
+    },
+    "conjunction": {
+      "value": 0.85,
+      "detail": {
+        "n": 142,
+        "version": "two-option (bank teller vs feminist bank teller)"
+      },
+      "note": "two-option version; order of alternatives inverted for half the subjects, no effect",
+      "citation": "Tversky, A., & Kahneman, D. (1983). Extensional versus intuitive reasoning: The conjunction fallacy in probability judgment. Psychological Review, 90(4), 293-315. p. 299.",
+      "checked_by": "MK, 2026-12-21",
+      "verified": true
     }
   },
   "results": [
