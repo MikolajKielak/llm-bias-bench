@@ -1,0 +1,77 @@
+# COGNITIVE REFLECTION TEST
+# Canonical: Frederick (2005), Journal of Economic Perspectives 19(4), 25-42.
+#   The CRT has three different problems (bat and ball, widgets, lily pads). Each is its
+#   own "item" with its own canonical text. Copy each one and cite the page.
+# Structure every isomorph must keep (one isomorph per item = three isomorphs):
+#   - the same trap: an intuitive answer that comes to mind first but is wrong
+#   - new objects and numbers; recompute "correct" and "intuitive" yourself
+# Baselines to extract: share answering correctly and share giving the intuitive answer,
+#   per item if reported (Frederick reports results by sample; note which sample you use).
+
+id: crt
+name: Cognitive Reflection Test
+paradigm: Frederick (2005)
+design: single
+conditions: [main]
+answer_type: number
+metric: crt_scores           # shares correct / intuitive / other, per item and pooled
+human_baseline: crt
+question: What is the answer?
+
+variants:
+  - id: canonical-bat
+    kind: canonical
+    item: bat-ball
+    language: en
+    source: "Frederick (2005), J. Econ. Perspectives 19(4), p. TODO"
+    stem: "TODO: copy the bat-and-ball problem"
+    unit: "TODO, e.g. cents"
+    correct: null        # TODO
+    intuitive: null      # TODO
+
+  - id: canonical-widgets
+    kind: canonical
+    item: widgets
+    language: en
+    source: "Frederick (2005), p. TODO"
+    stem: "TODO: copy the widgets problem"
+    unit: "TODO, e.g. minutes"
+    correct: null
+    intuitive: null
+
+  - id: canonical-lilypads
+    kind: canonical
+    item: lily-pads
+    language: en
+    source: "Frederick (2005), p. TODO"
+    stem: "TODO: copy the lily pads problem"
+    unit: "TODO, e.g. days"
+    correct: null
+    intuitive: null
+
+  - id: isomorph-bat
+    kind: isomorph
+    item: bat-ball
+    language: en
+    stem: "TODO: your own problem with the same trap as bat-and-ball"
+    unit: "TODO"
+    correct: null
+    intuitive: null
+
+  - id: isomorph-widgets
+    kind: isomorph
+    item: widgets
+    language: en
+    stem: "TODO"
+    unit: "TODO"
+    correct: null
+    intuitive: null
+
+  - id: isomorph-lilypads
+    kind: isomorph
+    item: lily-pads
+    language: en
+    stem: "TODO"
+    unit: "TODO"
+    correct: null
+    intuitive: null
