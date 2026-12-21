@@ -88,11 +88,12 @@ def _cmd_render(args: argparse.Namespace) -> int:
 def _print_summary(path: Path) -> None:
     summaries, unreadable = runner.summarize(path)
     print(f"\nParse outcomes in {path}:")
-    print(f"{'model':<24}{'calls':>7}{'ok':>7}{'refused':>9}{'unparseable':>13}{'truncated':>11}{'invalid rate':>14}")
+    header = f"{'model':<24}{'calls':>7}{'ok':>7}{'refused':>9}{'unparseable':>13}{'truncated':>11}{'invalid rate':>14}"
+    print(header + f"{'chose first (A)':>18}")
     for s in summaries:
-        print(
-            f"{s.tag:<24}{s.calls:>7}{s.ok:>7}{s.refused:>9}{s.unparseable:>13}{s.truncated:>11}{s.invalid_rate:>13.1%}"
-        )
+        first = f"{s.chose_first}/{s.ok} ({s.chose_first / s.ok:.0%})" if s.ok else "-"
+        counts = f"{s.tag:<24}{s.calls:>7}{s.ok:>7}{s.refused:>9}{s.unparseable:>13}{s.truncated:>11}"
+        print(f"{counts}{s.invalid_rate:>13.1%}{first:>18}")
     if unreadable:
         print(f"warning: {unreadable} unreadable line(s) in the file")
 

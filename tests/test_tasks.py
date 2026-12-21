@@ -240,20 +240,14 @@ def test_order_is_exactly_balanced_in_every_cell(task: Any, n: int) -> None:
         assert abs(counts["certain"] - counts["risky"]) == n % 2
 
 
-def test_letters_are_distinct_sorted_and_from_the_pool(task: Any) -> None:
-    for trial in iter_trials(task, 200, run_seed=3):
-        letters = [o.letter for o in trial.options]
-        assert letters == sorted(set(letters))
-        assert set(letters) <= set(LETTER_POOL)
+def test_letters_are_always_a_b_in_the_order_shown(task: Any) -> None:
+    for trial in iter_trials(task, 50, run_seed=3):
+        assert [o.letter for o in trial.options] == list(LETTER_POOL[: len(trial.options)])
 
 
-def test_letters_are_balanced_over_many_trials(task: Any) -> None:
-    trials = list(iter_trials(task, 1500, run_seed=7))  # 6000 trials
-    pairs = Counter("".join(o.letter for o in t.options) for t in trials)
-    assert len(pairs) == 6  # AB AC AD BC BD CD
-    for count in pairs.values():
-        assert abs(count / len(trials) - 1 / 6) < 0.02
-    # Each role gets each letter about equally often, so a letter preference can't pass as a role preference.
-    certain_letters = Counter(o.letter for t in trials for o in t.options if o.role == "certain")
-    for count in certain_letters.values():
-        assert abs(count / len(trials) - 1 / 4) < 0.02
+def test_each_role_is_a_equally_often_in_every_cell(task: Any) -> None:
+    """With fixed letters, 'listed first' and 'labelled A' are the same, and both are balanced per condition."""
+    a_roles: dict[tuple[str, str], Counter[str]] = {}
+    for trial in iter_trials(task, 30, run_seed=7):
+        a_roles.setdefault((trial.variant_id, trial.condition), Counter())[trial.role_of("A")] += 1
+    assert all(counts == Counter({"certain": 15, "risky": 15}) for counts in a_roles.values())
