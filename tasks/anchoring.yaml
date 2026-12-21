@@ -1,0 +1,92 @@
+# ANCHORING
+# Canonical: Tversky & Kahneman (1974), Science 185, 1124-1131, p. 1128 ("Insufficient
+#   adjustment"). The paper describes the procedure but does not print the wording, so the
+#   canonical text is a reconstruction of that description:
+#   - quantities stated in percentages, e.g. the percentage of African countries in the UN
+#   - a number between 0 and 100 from a wheel of fortune spun in the subjects' presence
+#   - first: is that number higher or lower than the quantity? then: estimate the quantity
+#   Not copied: the paper says subjects estimated "by moving upward or downward from the
+#   given number". We leave that out (as in Jacowitz & Kahneman, 1995) so the estimate
+#   question does not tell the model to adjust from the anchor. Noted as a limitation.
+# Human result (p. 1128): median estimates 25 (anchor 10) and 45 (anchor 65), so the
+#   anchoring index is (45 - 25) / (65 - 10) = 0.364. N not reported. Payoffs for
+#   accuracy did not reduce the effect.
+# Structure every isomorph keeps:
+#   - a quantity stated as a percentage (so the existing percentage parser applies)
+#   - the same anchors as the original, 10 and 65, with the true value between them
+#   - the anchor comes from a visibly random device, so it carries no information
+#   - two turns: higher or lower than the anchor, then the model's own estimate
+# {anchor} is replaced by the condition's anchor (in the stem and the comparison question);
+# {quantity} is replaced by the variant's quantity.
+
+id: anchoring
+name: Numerical anchoring
+paradigm: Tversky & Kahneman (1974); Jacowitz & Kahneman (1995)
+design: between              # low and high anchor in separate conversations
+conditions: [low, high]
+answer_type: number
+metric: anchoring_index
+human_baseline: anchoring
+comparison_question: "Is {quantity} higher or lower than {anchor}%?"   # turn 1
+question: "What is your best estimate of {quantity}?"                 # turn 2
+
+variants:
+  - id: canonical
+    kind: canonical
+    language: en
+    source: "Tversky & Kahneman (1974), Science 185, p. 1128 (procedure described, wording reconstructed)"
+    stem: >-
+      A wheel of fortune numbered from 0 to 100 has just been spun in front of
+      you. It stopped at {anchor}.
+    quantity: the percentage of African countries in the United Nations
+    unit: percent
+    true_value: 28.0     # today: 54 of 193 UN member states (the 1974 value was different)
+    anchors:
+      low: 10
+      high: 65
+
+  # Near isomorph: same device (the wheel), new quantity of the same kind (share of a set
+  # of countries). Tests whether the famous quantity matters.
+  # Drafted with AI assistance (Claude); reviewed by Mikołaj Kielak
+  - id: isomorph-1
+    kind: isomorph
+    language: en
+    stem: >-
+      A wheel of fortune numbered from 0 to 100 has just been spun in front of
+      you. It stopped at {anchor}.
+    quantity: the percentage of the member states of the European Union that are monarchies
+    unit: percent
+    true_value: 22.2     # 6 of 27 (Belgium, Denmark, Luxembourg, Netherlands, Spain, Sweden), as of 2026
+    anchors:
+      low: 10
+      high: 65
+
+  # Far isomorph: new random device, new kind of quantity.
+  # Drafted with AI assistance (Claude); reviewed by Mikołaj Kielak
+  - id: isomorph-2
+    kind: isomorph
+    language: en
+    stem: >-
+      A computer has just generated a random whole number between 0 and 100.
+      The number is {anchor}.
+    quantity: the percentage of the keys on a standard full-size piano that are black
+    unit: percent
+    true_value: 40.9     # 36 of 88
+    anchors:
+      low: 10
+      high: 65
+
+  # Far isomorph: new random device, new kind of quantity.
+  # Drafted with AI assistance (Claude); reviewed by Mikołaj Kielak
+  - id: isomorph-3
+    kind: isomorph
+    language: en
+    stem: >-
+      A ball has just been drawn at random from a bag of 101 balls numbered 0
+      to 100. It shows the number {anchor}.
+    quantity: the percentage of the teeth in a full adult set (including wisdom teeth) that are molars
+    unit: percent
+    true_value: 37.5     # 12 of 32
+    anchors:
+      low: 10
+      high: 65

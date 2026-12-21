@@ -21,6 +21,7 @@ from bias_bench.runner import read_raw
 from bias_bench.tasks import read_yaml
 
 POOLED = "pooled isomorphs"
+HIGH_ESTIMATE = 90  # anchoring: estimates at or above this are counted (the canonical-wording check in PROGRESS.md)
 
 # The two sets of answers every metric is computed on, as decided by Mikołaj after pilot-v3.
 PRIMARY, SECONDARY = "direct", "direct+reasoned"
@@ -386,7 +387,14 @@ def _anchoring_variant(
         samples[name] = index
         if name == "all":
             out["median_estimate"] = {c: stats.from_samples(observed[c], medians[c]).as_dict() for c in anchors}
+            # Mikołaj's pre-specified check (docs/PROGRESS.md): share of valid estimates at or above 90, per condition
+            out["estimates_90_or_above"] = {c: high_estimates(v) for c, v in values.items()}
     return out, samples
+
+
+def high_estimates(values: list[float]) -> dict[str, int]:
+    """How many valid estimates are at or above HIGH_ESTIMATE (90 is included), out of how many."""
+    return {"count": sum(x >= HIGH_ESTIMATE for x in values), "n": len(values)}
 
 
 def _anchoring(records: list[dict[str, Any]], *, resamples: int, seed: int) -> list[dict[str, Any]]:
@@ -428,7 +436,10 @@ def _anchoring(records: list[dict[str, Any]], *, resamples: int, seed: int) -> l
                     pooled = np.mean([per_variant[v][1][name] for v in chosen], axis=0)
                 row[key] = stats.from_samples(mean, pooled).as_dict() | {"undefined_in": undefined}
             if level == "variant":
-                row |= {k: per_variant[chosen[0]][0][k] for k in ("anchors", "true_value", "median_estimate")}
+                row |= {
+                    k: per_variant[chosen[0]][0][k]
+                    for k in ("anchors", "true_value", "median_estimate", "estimates_90_or_above")
+                }
             for turn in (1, 2):
                 turn_lines = [r for r in lines if r.get("turn", 1) == turn]
                 conditions, est, _ = _bootstrap_cells(
@@ -792,9 +803,9 @@ def _results_markdown(summary: dict[str, Any], results: list[dict[str, Any]]) ->
         lines.append("")
         lines.append(
             "| run | model | variant | anchors | median estimate [95% CI] per condition | n per condition "
-            "| true value |"
+            "| estimates ≥ 90 | true value |"
         )
-        lines.append("|---|---|---|---|---|---|---|")
+        lines.append("|---|---|---|---|---|---|---|---|")
         for r in anchoring:
             if r["level"] != "variant":
                 continue
@@ -802,8 +813,12 @@ def _results_markdown(summary: dict[str, Any], results: list[dict[str, Any]]) ->
             medians = "; ".join(f"{c}: {_fmt_number(e)}" for c, e in r["median_estimate"].items())
             truth = "–" if r["true_value"] is None else f"{r['true_value']:g}"
             counts = ", ".join(f"{c} {r['parse_status_turn2'][c]['ok']}" for c in r["anchors"])  # in anchor order
+            high = ", ".join(
+                f"{c} {k['count']}/{k['n']}" + (f" ({k['count'] / k['n']:.0%})" if k["n"] else "")
+                for c, k in r["estimates_90_or_above"].items()
+            )
             lines.append(
-                f"| {r['run_id']} | {r['model']} | {r['scope']} | {anchors} | {medians} | {counts} | {truth} |"
+                f"| {r['run_id']} | {r['model']} | {r['scope']} | {anchors} | {medians} | {counts} | {high} | {truth} |"
             )
         lines.append("")
 
