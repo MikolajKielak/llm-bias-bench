@@ -113,15 +113,20 @@
       "verified": true
     },
     "anchoring": {
-      "value": null,
+      "value": 0.364,
       "derived": null,
       "by_item": null,
-      "detail": null,
-      "note": null,
+      "detail": {
+        "median_low": 25,
+        "median_high": 45,
+        "anchor_low": 10,
+        "anchor_high": 65
+      },
+      "note": "N not reported; procedure described but wording not printed; subjects estimated 'by moving upward or downward from the given number', which we leave out; payoffs for accuracy did not reduce the effect",
       "normative": null,
-      "citation": "TODO",
-      "checked_by": null,
-      "verified": false
+      "citation": "Tversky & Kahneman (1974), Science 185, p. 1128",
+      "checked_by": "MK, 2026-12-21",
+      "verified": true
     }
   },
   "results": [
