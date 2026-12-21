@@ -8,6 +8,7 @@ answers the rest, with the on-disk cache covering calls that were made but not y
 import hashlib
 import json
 import time
+import warnings
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -21,7 +22,7 @@ from bias_bench.cache import DiskCache, cache_key
 from bias_bench.config import ModelConfig, RunConfig
 from bias_bench.models import Completion, GenerationParams, Model, ModelError, OllamaModel, OpenAICompatibleModel
 from bias_bench.parse import ParsedCards, ParsedChoice, ParsedNumber, parse_cards, parse_choice, parse_number
-from bias_bench.tasks import LAYOUT_SCHEME, Task, Trial, iter_trials, load_task
+from bias_bench.tasks import LAYOUT_SCHEMES, Task, Trial, iter_trials, load_task
 
 RAW_SCHEMA_VERSION = 1
 SEED_MODULUS = 2**31  # trial seeds are 64-bit; Ollama / llama.cpp sampler seeds are 32-bit, so they are reduced
@@ -86,10 +87,11 @@ def _check_existing(records: list[dict[str, Any]], config: RunConfig, tasks: lis
     expected_tasks = {task.id: task_hash(task) for task in tasks}
     for record in records:
         scheme = record.get("layout_scheme", "random-letters-v1")  # lines from before the field existed
-        if scheme != LAYOUT_SCHEME:
+        expected = LAYOUT_SCHEMES[record.get("answer_type", "choice")]  # lines from before answer_type were choice
+        if scheme != expected:
             raise RunError(
                 f"run_id {config.run_id!r} was made with layout scheme {scheme!r}, but this code uses "
-                f"{LAYOUT_SCHEME!r}, so new trials would not match the old ones. Start a new run_id."
+                f"{expected!r}, so new trials would not match the old ones. Start a new run_id."
             )
         if record.get("config_hash") != expected_config:
             raise RunError(
@@ -171,7 +173,7 @@ def _record(
         "trial_index": trial.index,
         "run_seed": trial.run_seed,
         "trial_seed": trial.seed,
-        "layout_scheme": LAYOUT_SCHEME,
+        "layout_scheme": LAYOUT_SCHEMES[trial.answer_type],
         "model": {"adapter": model.adapter, "tag": model.tag, "digest": model.digest},
         "params": params.model_dump(),
         "prompt": trial.prompt,
@@ -196,6 +198,13 @@ def _record(
     }
 
 
+CARD_BLOCK = 4  # card tasks have 4 cards, so card orders come in blocks of 4 trials (one Latin square each)
+
+
+class CardBalanceWarning(UserWarning):
+    """A card task's n is not a multiple of CARD_BLOCK, so card positions are not exactly balanced."""
+
+
 def run(
     config: RunConfig,
     *,
@@ -209,6 +218,15 @@ def run(
 ) -> Path:
     """Run (or resume) a config and return the path of its raw file."""
     tasks = [load_task(Path(tasks_dir) / f"{task_id}.yaml") for task_id in config.tasks]
+    for task in tasks:
+        if task.answer_type == "cards" and task.counterbalance and config.n % CARD_BLOCK:
+            warnings.warn(
+                f"task {task.id!r}: n = {config.n} is not a multiple of {CARD_BLOCK}, so the last block of card "
+                f"orders is incomplete and card positions are only nearly balanced. Use e.g. n = "
+                f"{config.n + CARD_BLOCK - config.n % CARD_BLOCK}.",
+                CardBalanceWarning,
+                stacklevel=2,
+            )
     raw_path = Path(raw_dir) / f"{config.run_id}.jsonl"
     raw_path.parent.mkdir(parents=True, exist_ok=True)
 

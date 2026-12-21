@@ -187,7 +187,22 @@ def _wason_scope(records: list[dict[str, Any]], *, resamples: int, seed: int) ->
         "matching": est(lambda t: metrics.share_matching(t, everything)).as_dict(),
         "other": est(lambda t: metrics.other_share(t, everything)).as_dict(),
         "invalid_rate": {"main": est(lambda t: metrics.invalid_rate(t, everything)).as_dict()},
+        "position_selection": _card_positions(records, resamples=resamples, seed=seed),
     }
+
+
+def _card_positions(records: list[dict[str, Any]], *, resamples: int, seed: int) -> dict[str, Any]:
+    """Position-bias check for card tasks: the selection rate of each position (1-4), pooled over cards.
+
+    Card positions are balanced, so with no position bias every position has the same rate: the mean over positions.
+    """
+    conditions, est, _ = _bootstrap_cells(records, row=metrics.card_position_indicators, resamples=resamples, seed=seed)
+    everything = np.ones(len(conditions), dtype=bool)
+    rates = {
+        str(position): est(lambda t, p=position: metrics.position_selection_rate(t, everything, p)).as_dict()
+        for position in range(1, metrics.CARD_POSITIONS + 1)
+    }
+    return rates | {"mean": est(lambda t: metrics.mean_selection_rate(t, everything)).as_dict()}
 
 
 ALL_VARIANTS = CRT_ALL = "all variants"
@@ -513,8 +528,10 @@ def render_markdown(summary: dict[str, Any]) -> str:
         lines.append("")
 
     pooled = [r for r in summary["results"] if r["scope"] == POOLED and "first_option_share" in r]
-    if pooled:
+    card_rows = [r for r in summary["results"] if r.get("level") == "pooled" and "position_selection" in r]
+    if pooled or card_rows:
         lines += ["## Position-bias check", ""]
+    if pooled:
         lines.append("Share of valid answers choosing the first-listed option (A). Option order is balanced within")
         lines.append("each condition, so 0.50 means no preference, and a preference cancels out of each metric.")
         lines.append("")
@@ -523,6 +540,23 @@ def render_markdown(summary: dict[str, Any]) -> str:
         for r in pooled:
             valid = sum(counts["ok"] for counts in r["parse_status"].values())
             lines.append(f"| {r['run_id']} | {r['task']} | {r['model']} | {_fmt(r['first_option_share'])} | {valid} |")
+        lines.append("")
+    if card_rows:
+        lines.append("Card tasks: share of valid answers selecting the card shown at each position, pooled over cards")
+        lines.append("and variants. Positions are balanced (a Latin square per block of 4 trials), so with no position")
+        lines.append("bias every position has the same rate, the mean.")
+        lines.append("")
+        lines.append(
+            "| run | task | model | position 1 | position 2 | position 3 | position 4 | mean | valid answers |"
+        )
+        lines.append("|---|---|---|---|---|---|---|---|---|")
+        for r in card_rows:
+            rates = r["position_selection"]
+            cells = " | ".join(_fmt(rates[str(p)]) for p in range(1, 5))
+            lines.append(
+                f"| {r['run_id']} | {r['task']} | {r['model']} | {cells} | {_fmt(rates['mean'])} "
+                f"| {r['parse_status']['main']['ok']} |"
+            )
         lines.append("")
 
     lines += ["## Notes", ""]

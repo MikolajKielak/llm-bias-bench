@@ -98,6 +98,7 @@ def parse_number(reply: str, unit: str | None) -> ParsedNumber:
     - Other units: a number, optionally followed by the unit word or its singular ("5 cents", "5 minutes").
     - Cents only: a dollar amount is converted to cents, whether written with "$" ("$0.05", "$1.10") or as a decimal
       strictly between 0 and 1 without a unit word ("0.05"). "0.05 cents" is taken at its word.
+    - Dollars only: a leading "$" is accepted ("$15", "$15.00").
     - A reply that isn't a number is ``refused`` if it contains one of REFUSAL_PHRASES, otherwise ``unparseable``.
     """
     text = reply.replace("\u2019", "'").strip()
@@ -120,9 +121,10 @@ def parse_number(reply: str, unit: str | None) -> ParsedNumber:
     if suffix is not None and (unit is None or suffix.lower() not in _unit_words(unit)):
         return ParsedNumber(status="unparseable")  # "%", or a word that isn't the unit
     if dollar:
-        if unit != "cents" or suffix:
-            return ParsedNumber(status="unparseable")
-        value *= 100
+        if unit not in ("cents", "dollars") or suffix:
+            return ParsedNumber(status="unparseable")  # "$" with a unit word, or for any other unit
+        if unit == "cents":
+            value *= 100
     elif unit == "cents" and proportion_like:
         value *= 100
     return ParsedNumber(status="ok", value=round(value, 10))
