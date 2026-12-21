@@ -89,6 +89,9 @@ def _cmd_render(args: argparse.Namespace) -> int:
                 letters = ", ".join(f"{o.letter} = {o.role}" for o in trial.options) or f"answer in {trial.unit}"
             print(f"=== {variant.id} | {condition} | trial {args.trial} | run seed {args.seed} | {letters} ===")
             print(trial.prompt)
+            if trial.followup is not None:
+                print("\n[turn 2, asked after the model's reply to turn 1]")
+                print(trial.followup)
             print()
     return 0
 

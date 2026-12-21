@@ -20,8 +20,25 @@ from pydantic_core import to_json
 from bias_bench import __version__
 from bias_bench.cache import DiskCache, cache_key
 from bias_bench.config import ModelConfig, RunConfig
-from bias_bench.models import Completion, GenerationParams, Model, ModelError, OllamaModel, OpenAICompatibleModel
-from bias_bench.parse import ParsedCards, ParsedChoice, ParsedNumber, parse_cards, parse_choice, parse_number
+from bias_bench.models import (
+    Completion,
+    GenerationParams,
+    History,
+    Model,
+    ModelError,
+    OllamaModel,
+    OpenAICompatibleModel,
+)
+from bias_bench.parse import (
+    ParsedCards,
+    ParsedChoice,
+    ParsedDirection,
+    ParsedNumber,
+    parse_cards,
+    parse_choice,
+    parse_direction,
+    parse_number,
+)
 from bias_bench.tasks import LAYOUT_SCHEMES, Task, Trial, iter_trials, load_task
 
 RAW_SCHEMA_VERSION = 1
@@ -74,12 +91,17 @@ def read_raw(path: Path) -> RawFile:
     return RawFile(records, unreadable)
 
 
-def _trial_key(record_or_trial: dict[str, Any] | Trial) -> tuple[str, str, str, int]:
+def _trial_key(record_or_trial: dict[str, Any] | Trial, turn: int = 1) -> tuple[str, str, str, int, int]:
+    """Identifies one call: task, variant, condition, trial index and turn (2 only for anchoring's second turn)."""
     if isinstance(record_or_trial, Trial):
         t = record_or_trial
-        return (t.task_id, t.variant_id, t.condition, t.index)
+        return (t.task_id, t.variant_id, t.condition, t.index, turn)
     r = record_or_trial
-    return (r["task"], r["variant"], r["condition"], r["trial_index"])
+    return (r["task"], r["variant"], r["condition"], r["trial_index"], r.get("turn", 1))
+
+
+def _turns(trial: Trial) -> int:
+    return 1 if trial.followup is None else 2
 
 
 def _check_existing(records: list[dict[str, Any]], config: RunConfig, tasks: list[Task]) -> None:
@@ -117,11 +139,17 @@ def _ensure_line_start(path: Path) -> None:
 
 
 def _generate_with_retry(
-    model: Model, prompt: str, params: GenerationParams, *, retries: int, sleep: Callable[[float], None]
+    model: Model,
+    prompt: str,
+    params: GenerationParams,
+    *,
+    retries: int,
+    sleep: Callable[[float], None],
+    history: History = (),
 ) -> Completion:
     for attempt in range(retries + 1):
         try:
-            return model.generate(prompt, params)
+            return model.generate(prompt, params, history) if history else model.generate(prompt, params)
         except ModelError as error:
             if not error.transient or attempt == retries:
                 raise
@@ -139,11 +167,18 @@ def _record(
     completion: Completion,
     latency_s: float,
     from_cache: bool,
+    turn: int = 1,
+    history: History = (),
 ) -> dict[str, Any]:
-    parsed: ParsedChoice | ParsedNumber | ParsedCards
+    parsed: ParsedChoice | ParsedNumber | ParsedCards | ParsedDirection
     chosen_cards: list[str] | None = None
     chosen_roles: list[str] | None = None
-    if trial.answer_type == "number":
+    direction = None
+    prompt = trial.prompt if turn == 1 else trial.followup
+    if trial.followup is not None and turn == 1:  # anchoring, turn 1: higher or lower
+        parsed = parse_direction(completion.text)
+        letter, value, direction = None, None, parsed.direction
+    elif trial.answer_type == "number":
         parsed = parse_number(completion.text, trial.unit)
         letter, value = None, parsed.value
     elif trial.answer_type == "cards":
@@ -176,12 +211,16 @@ def _record(
         "layout_scheme": LAYOUT_SCHEMES[trial.answer_type],
         "model": {"adapter": model.adapter, "tag": model.tag, "digest": model.digest},
         "params": params.model_dump(),
-        "prompt": trial.prompt,
+        "turn": turn,  # 1, or 2 for anchoring's estimate turn
+        "turns": _turns(trial),  # turns in this trial's conversation
+        "history": [list(pair) for pair in history],  # earlier turns of the conversation: [user, assistant]
+        "prompt": prompt,
         "answer_type": trial.answer_type,
         "unit": trial.unit,
         "answer_key": task.answer_key(variant),  # what the reply is scored against, e.g. normative and neglect
         "options": [o.model_dump() for o in trial.options],  # in the order shown; empty for number and card tasks
         "cards": [c.model_dump() for c in trial.cards],  # card tasks only, in the order shown
+        "anchor": trial.anchor,  # anchoring only: the anchor in this condition
         "response": completion.text,
         "thinking": completion.thinking,
         "truncated": completion.truncated,
@@ -193,6 +232,7 @@ def _record(
         "parsed_value": value,  # number tasks only
         "parsed_cards": chosen_cards,  # card tasks only: the labels named
         "parsed_roles": chosen_roles,  # card tasks only: their roles, sorted
+        "parsed_direction": direction,  # anchoring turn 1 only: "higher" or "lower"
         "latency_s": round(latency_s, 3),
         "from_cache": from_cache,
     }
@@ -246,12 +286,36 @@ def run(
                 f"{spec.tag} now has digest {model.digest}, but this run already used {sorted(old_digests)}. "
                 "The model was updated; start a new run_id."
             )
-        done = {_trial_key(r) for r in earlier}
-        todo = [(task, trial) for task, trial in trials if _trial_key(trial) not in done]
+        done = {_trial_key(r): r for r in earlier}
+        todo = [
+            (task, trial)
+            for task, trial in trials
+            if any(_trial_key(trial, turn) not in done for turn in range(1, _turns(trial) + 1))
+        ]
         log(f"{spec.tag} ({model.digest}): {len(trials) - len(todo)} trials already done, {len(todo)} to run")
+
+        def call(
+            prompt: str, params: GenerationParams, history: History = (), model: Model = model
+        ) -> tuple[Completion, float, bool]:
+            key = cache_key(
+                adapter=model.adapter, tag=model.tag, digest=model.digest, prompt=prompt, params=params, history=history
+            )
+            hit = cache.get(key)
+            if hit is not None:
+                return Completion(**hit["completion"]), hit["latency_s"], True
+            t0 = time.perf_counter()
+            completion = _generate_with_retry(model, prompt, params, retries=retries, sleep=sleep, history=history)
+            latency = time.perf_counter() - t0
+            cache.put(key, {"completion": completion.model_dump(), "latency_s": latency})
+            return completion, latency, False
 
         started = time.perf_counter()
         with raw_path.open("a", encoding="utf-8", newline="\n") as raw:
+
+            def write(record: dict[str, Any]) -> None:
+                raw.write(json.dumps(record, ensure_ascii=False) + "\n")
+                raw.flush()
+
             for count, (task, trial) in enumerate(todo, start=1):
                 params = GenerationParams(
                     temperature=config.temperature,
@@ -261,29 +325,28 @@ def run(
                     max_tokens=config.max_tokens,
                     think=spec.think,
                 )
-                key = cache_key(
-                    adapter=model.adapter, tag=model.tag, digest=model.digest, prompt=trial.prompt, params=params
-                )
-                hit = cache.get(key)
-                if hit is not None:
-                    completion, latency, from_cache = Completion(**hit["completion"]), hit["latency_s"], True
-                else:
-                    t0 = time.perf_counter()
-                    completion = _generate_with_retry(model, trial.prompt, params, retries=retries, sleep=sleep)
-                    latency, from_cache = time.perf_counter() - t0, False
-                    cache.put(key, {"completion": completion.model_dump(), "latency_s": latency})
-                record = _record(
-                    config=config,
-                    task=task,
-                    trial=trial,
-                    model=model,
-                    params=params,
-                    completion=completion,
-                    latency_s=latency,
-                    from_cache=from_cache,
-                )
-                raw.write(json.dumps(record, ensure_ascii=False) + "\n")
-                raw.flush()
+                common = {"config": config, "task": task, "trial": trial, "model": model, "params": params}
+                first = done.get(_trial_key(trial, 1))
+                if first is None:
+                    completion, latency, from_cache = call(trial.prompt, params)
+                    write(_record(**common, completion=completion, latency_s=latency, from_cache=from_cache))
+                    reply = completion.text
+                else:  # resumed between the turns: keep the recorded turn-1 reply
+                    reply = first["response"]
+                if trial.followup is not None:
+                    # Turn 2 is always asked, whatever turn 1 said, with turn 1 kept in the conversation
+                    history = ((trial.prompt, reply),)
+                    completion, latency, from_cache = call(trial.followup, params, history)
+                    write(
+                        _record(
+                            **common,
+                            completion=completion,
+                            latency_s=latency,
+                            from_cache=from_cache,
+                            turn=2,
+                            history=history,
+                        )
+                    )
                 if count % 10 == 0 or count == len(todo):
                     elapsed = time.perf_counter() - started
                     remaining = elapsed / count * (len(todo) - count)

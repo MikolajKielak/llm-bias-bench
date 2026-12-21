@@ -164,3 +164,22 @@ def parse_cards(reply: str, labels: Sequence[str]) -> ParsedCards:
     if not any(piece in known for piece in pieces) and any(p in reply.lower() for p in REFUSAL_PHRASES):
         return ParsedCards(status="refused")
     return ParsedCards(status="unparseable")
+
+
+class ParsedDirection(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    status: ParseStatus
+    direction: Literal["higher", "lower"] | None = None  # set only when status is "ok"
+
+
+def parse_direction(reply: str) -> ParsedDirection:
+    """Read the anchoring comparison answer: exactly "higher" or "lower", case-insensitive, with an optional final
+    full stop (as decided by Mikołaj). Anything else is ``unparseable``, or ``refused`` with a refusal phrase."""
+    text = reply.replace("\u2019", "'").strip()
+    word = text.removesuffix(".").casefold()
+    if word in ("higher", "lower"):
+        return ParsedDirection(status="ok", direction=word)  # type: ignore[arg-type]
+    if any(phrase in text.lower() for phrase in REFUSAL_PHRASES):
+        return ParsedDirection(status="refused")
+    return ParsedDirection(status="unparseable")

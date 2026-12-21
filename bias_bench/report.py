@@ -7,6 +7,7 @@ summary records the SHA-256 of every raw file it was made from.
 import functools
 import hashlib
 import json
+import zlib
 from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
@@ -246,6 +247,111 @@ def _by_item(
     return results
 
 
+def _join_anchoring(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """One dict per anchoring trial: the turn-2 line, plus turn 1's status and direction. A trial whose turn 2 is
+    missing (a run stopped between the turns) is left out; the runner completes it on resume."""
+    first = {(r["variant"], r["condition"], r["trial_index"]): r for r in records if r.get("turn", 1) == 1}
+    joined = []
+    for r in records:
+        if r.get("turn") == 2:
+            t1 = first[(r["variant"], r["condition"], r["trial_index"])]
+            joined.append(r | {"direction_status": t1["parse_status"], "direction": t1["parsed_direction"]})
+    return joined
+
+
+def _anchoring_variant(
+    trials: list[dict[str, Any]], *, model: str, resamples: int, seed: int
+) -> tuple[dict[str, Any], dict[str, np.ndarray]]:
+    """Index, medians and their CIs for one variant; also returns the index resamples, for pooling."""
+    anchors = trials[0]["answer_key"]["anchors"]  # condition -> anchor, in the task's condition order
+    low, high = list(anchors)[0], list(anchors)[-1]
+    variant = trials[0]["variant"]
+    out: dict[str, Any] = {"anchors": anchors, "median_estimate": {}}
+    samples: dict[str, np.ndarray] = {}
+    for name, keep in (("all", lambda t: True), ("valid_turn1", lambda t: t["direction_status"] == "ok")):
+        rng = np.random.default_rng([seed, zlib.crc32(f"{model}|{variant}|{name}".encode())])
+        values = {
+            condition: [
+                t["parsed_value"]
+                for t in trials
+                if t["condition"] == condition and t["parse_status"] == "ok" and keep(t)
+            ]
+            for condition in anchors
+        }
+        medians = {c: stats.resampled_medians(v, rng, resamples) for c, v in values.items()}
+        observed = {c: float(np.median(v)) if v else None for c, v in values.items()}
+        with np.errstate(invalid="ignore"):
+            index = metrics.anchoring_index(medians[low], medians[high], anchors[low], anchors[high])
+        value = (
+            None
+            if observed[low] is None or observed[high] is None
+            else metrics.anchoring_index(observed[low], observed[high], anchors[low], anchors[high])
+        )
+        key = "anchoring_index" if name == "all" else "anchoring_index_valid_turn1"
+        out[key] = stats.from_samples(value, index).as_dict()
+        samples[name] = index
+        if name == "all":
+            out["median_estimate"] = {c: stats.from_samples(observed[c], medians[c]).as_dict() for c in anchors}
+    return out, samples
+
+
+def _anchoring(records: list[dict[str, Any]], *, resamples: int, seed: int) -> list[dict[str, Any]]:
+    """Per model: the anchoring index per variant, pooled as the mean of per-variant indexes per kind and overall,
+    with both turns' invalid rates, estimates at the anchor and estimates contradicting the model's turn-1 answer."""
+    results = []
+    for tag in dict.fromkeys(r["model"]["tag"] for r in records):
+        mine = [r for r in records if r["model"]["tag"] == tag]
+        trials = _join_anchoring(mine)
+        variants = list(dict.fromkeys(t["variant"] for t in trials))
+        per_variant = {
+            v: _anchoring_variant([t for t in trials if t["variant"] == v], model=tag, resamples=resamples, seed=seed)
+            for v in variants
+        }
+        kinds = {v: next(t["variant_kind"] for t in trials if t["variant"] == v) for v in variants}
+        scopes = [(ALL_VARIANTS, "pooled", variants)]
+        scopes += [(kind, "kind", [v for v in variants if kinds[v] == kind]) for kind in ("canonical", "isomorph")]
+        scopes += [(v, "variant", [v]) for v in variants]
+        for scope, level, chosen in scopes:
+            if not chosen:
+                continue
+            lines = [r for r in mine if r["variant"] in chosen]
+            joined = [t for t in trials if t["variant"] in chosen]
+            row: dict[str, Any] = {
+                "model": tag,
+                "digest": mine[0]["model"]["digest"],
+                "think": mine[0]["params"]["think"],
+                "scope": scope,
+                "level": level,
+                "variants": chosen,
+                "trials": len(joined),
+            }
+            for key in ("anchoring_index", "anchoring_index_valid_turn1"):
+                name = "all" if key == "anchoring_index" else "valid_turn1"
+                values = [per_variant[v][0][key]["value"] for v in chosen]
+                mean = None if any(x is None for x in values) else float(np.mean(values))
+                with np.errstate(invalid="ignore"):
+                    pooled = np.mean([per_variant[v][1][name] for v in chosen], axis=0)
+                row[key] = stats.from_samples(mean, pooled).as_dict()
+            if level == "variant":
+                row |= {k: per_variant[chosen[0]][0][k] for k in ("anchors", "median_estimate")}
+            for turn in (1, 2):
+                turn_lines = [r for r in lines if r.get("turn", 1) == turn]
+                conditions, est, _ = _bootstrap_cells(
+                    turn_lines, row=lambda r: [1, int(r["parse_status"] == "ok")], resamples=resamples, seed=seed
+                )
+                everything = np.ones(len(conditions), dtype=bool)
+                row[f"invalid_rate_turn{turn}"] = est(lambda t, e=everything: metrics.invalid_rate(t, e)).as_dict()
+                row[f"parse_status_turn{turn}"] = _status_counts(turn_lines, list(dict.fromkeys(conditions)))
+            conditions, est, _ = _bootstrap_cells(
+                joined, row=metrics.anchoring_indicators, resamples=resamples, seed=seed
+            )
+            everything = np.ones(len(conditions), dtype=bool)
+            row["at_anchor"] = est(lambda t, e=everything: metrics.share_at_anchor(t, e)).as_dict()
+            row["opposite_side"] = est(lambda t, e=everything: metrics.share_opposite(t, e)).as_dict()
+            results.append(row)
+    return results
+
+
 ScopeAnalysis = Callable[..., dict[str, Any] | None]
 
 
@@ -291,7 +397,14 @@ def _base_rate(records: list[dict[str, Any]], *, resamples: int, seed: int) -> l
 
 
 # task id -> analysis; more come in milestone 5
-ANALYSES = {"framing": _framing, "conjunction": _conjunction, "base_rate": _base_rate, "crt": _crt, "wason": _wason}
+ANALYSES = {
+    "framing": _framing,
+    "conjunction": _conjunction,
+    "base_rate": _base_rate,
+    "crt": _crt,
+    "wason": _wason,
+    "anchoring": _anchoring,
+}
 
 
 def build_summary(
@@ -339,6 +452,11 @@ def build_summary(
             "base_rate_rule": (
                 f"near = within ±{metrics.BASE_RATE_TOLERANCE:g} percentage points of the normative or the neglect "
                 "answer, boundaries included; fixed before any base-rate data"
+            ),
+            "anchoring_rule": (
+                "index = (median estimate, high anchor - median estimate, low anchor) / (high - low anchor), over "
+                "trials with a valid estimate; CI from 10,000 resamples within each condition; pooled = mean of "
+                "per-variant indexes"
             ),
             "wason_rule": (
                 "correct = exactly the cards {P, not-Q}; matching = exactly {P, Q}; anything else is other; "
@@ -501,6 +619,43 @@ def render_markdown(summary: dict[str, Any]) -> str:
             )
         lines.append("")
 
+    anchoring = [r for r in summary["results"] if r["task"] == "anchoring"]
+    if anchoring:
+        human = summary["human_baselines"].get("anchoring")
+        human_value = "n/a" if not human or human["value"] is None else f"{human['value']:.2f}"
+        lines += ["## Anchoring", ""]
+        lines.append(
+            "Anchoring index = (median estimate, high anchor − median estimate, low anchor) / (high − low anchor), "
+            "over trials with a valid estimate; 0 = no anchoring, 1 = estimates move as far as the anchors. Pooled "
+            "rows are the mean of the per-variant indexes. Two turns per trial: higher/lower (turn 1), then the "
+            "estimate (turn 2)."
+        )
+        lines.append("")
+        lines.append(
+            "| run | model | scope | anchoring index [95% CI] | human | index, valid turn 1 only "
+            "| invalid turn 1 | invalid turn 2 | estimate = anchor | opposite to own turn 1 | trials |"
+        )
+        lines.append("|---|---|---|---|---|---|---|---|---|---|---|")
+        for r in anchoring:
+            lines.append(
+                f"| {r['run_id']} | {r['model']} | {r['scope']} | **{_fmt(r['anchoring_index'])}** "
+                f"| {human_value if r['level'] == 'pooled' else '–'} | {_fmt(r['anchoring_index_valid_turn1'])} "
+                f"| {_fmt(r['invalid_rate_turn1'], percent=True)} | {_fmt(r['invalid_rate_turn2'], percent=True)} "
+                f"| {_fmt(r['at_anchor'], percent=True)} | {_fmt(r['opposite_side'], percent=True)} | {r['trials']} |"
+            )
+        lines.append("")
+        lines.append("Median estimate per condition (percent), per variant:")
+        lines.append("")
+        lines.append("| run | model | variant | anchors | median estimate [95% CI] per condition |")
+        lines.append("|---|---|---|---|---|")
+        for r in anchoring:
+            if r["level"] != "variant":
+                continue
+            anchors = ", ".join(f"{c} {a:g}" for c, a in r["anchors"].items())
+            medians = "; ".join(f"{c}: {_fmt_number(e)}" for c, e in r["median_estimate"].items())
+            lines.append(f"| {r['run_id']} | {r['model']} | {r['scope']} | {anchors} | {medians} |")
+        lines.append("")
+
     wason = [r for r in summary["results"] if r["task"] == "wason"]
     if wason:
         human = summary["human_baselines"].get("wason") or {}
@@ -584,6 +739,8 @@ def render_markdown(summary: dict[str, Any]) -> str:
         lines.append(f"- CRT: {b['crt_rule']}.")
     if wason:
         lines.append(f"- Wason: {b['wason_rule']}.")
+    if anchoring:
+        lines.append(f"- Anchoring: {b['anchoring_rule']}.")
     for item in summary["skipped"]:
         lines.append(f"- Skipped task `{item['task']}` in run `{item['run_id']}`: {item['reason']}.")
     return "\n".join(lines) + "\n"

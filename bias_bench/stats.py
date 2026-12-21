@@ -99,3 +99,22 @@ def bootstrap_median(
     tail = 100 * (1 - confidence) / 2
     low, high = (float(x) for x in np.percentile(medians, [tail, 100 - tail]))
     return Estimate(value=float(np.median(data)), low=low, high=high, undefined=0)
+
+
+def from_samples(value: float | None, samples: np.ndarray, *, confidence: float = CONFIDENCE) -> Estimate:
+    """An estimate from a value and its bootstrap resamples (non-finite resamples are counted as undefined)."""
+    finite = samples[np.isfinite(samples)]
+    undefined = int(samples.size - finite.size)
+    if finite.size == 0:
+        return Estimate(value=value, low=None, high=None, undefined=undefined)
+    tail = 100 * (1 - confidence) / 2
+    low, high = (float(x) for x in np.percentile(finite, [tail, 100 - tail]))
+    return Estimate(value=value, low=low, high=high, undefined=undefined)
+
+
+def resampled_medians(values: Sequence[float], rng: np.random.Generator, resamples: int = RESAMPLES) -> np.ndarray:
+    """Medians of ``resamples`` bootstrap resamples of one group of values; all NaN if the group is empty."""
+    data = np.asarray(values, dtype=float)
+    if data.size == 0:
+        return np.full(resamples, np.nan)
+    return np.median(data[rng.integers(0, data.size, size=(resamples, data.size))], axis=1)
