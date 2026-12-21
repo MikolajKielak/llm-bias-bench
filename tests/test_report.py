@@ -117,8 +117,11 @@ def test_full_framing_effect_and_no_flag(folders: dict[str, Path]) -> None:
 
 def test_per_variant_rows_are_reported_too(folders: dict[str, Path]) -> None:
     make_run(folders, {"textbook": textbook})
-    scopes = [r["scope"] for r in summary_for(folders)["results"]]
-    assert scopes == [POOLED, "isomorph-one", "isomorph-two"]
+    results = summary_for(folders)["results"]
+    scopes = [(r["answers"], r["scope"]) for r in results]
+    assert scopes == [
+        (view, scope) for view in ("direct", "direct+reasoned") for scope in (POOLED, "isomorph-one", "isomorph-two")
+    ]
 
 
 def test_different_invalid_rates_between_frames_are_flagged(folders: dict[str, Path]) -> None:
@@ -128,7 +131,7 @@ def test_different_invalid_rates_between_frames_are_flagged(folders: dict[str, P
     assert result["invalid_rate"]["loss"]["value"] == 1.0
     assert result["invalid_rate"]["flag"] is True
     assert result["framing_effect"]["value"] is None  # no valid loss answers: undefined, not zero
-    assert result["parse_status"]["loss"] == {"ok": 0, "refused": 0, "unparseable": 20}
+    assert result["parse_status"]["loss"] == {"ok": 0, "reasoned": 0, "refused": 0, "unparseable": 20}
 
 
 def test_summary_records_its_inputs_and_human_baseline(folders: dict[str, Path]) -> None:

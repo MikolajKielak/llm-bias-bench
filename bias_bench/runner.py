@@ -29,16 +29,7 @@ from bias_bench.models import (
     OllamaModel,
     OpenAICompatibleModel,
 )
-from bias_bench.parse import (
-    ParsedCards,
-    ParsedChoice,
-    ParsedDirection,
-    ParsedNumber,
-    parse_cards,
-    parse_choice,
-    parse_direction,
-    parse_number,
-)
+from bias_bench.parse import parse_fields
 from bias_bench.tasks import LAYOUT_SCHEMES, Task, Trial, iter_trials, load_task, turn_seed
 
 RAW_SCHEMA_VERSION = 1
@@ -170,27 +161,15 @@ def _record(
     turn: int = 1,
     history: History = (),
 ) -> dict[str, Any]:
-    parsed: ParsedChoice | ParsedNumber | ParsedCards | ParsedDirection
-    chosen_cards: list[str] | None = None
-    chosen_roles: list[str] | None = None
-    direction = None
     prompt = trial.prompt if turn == 1 else trial.followup
-    if trial.followup is not None and turn == 1:  # anchoring, turn 1: higher or lower
-        parsed = parse_direction(completion.text)
-        letter, value, direction = None, None, parsed.direction
-    elif trial.answer_type == "number":
-        parsed = parse_number(completion.text, trial.unit)
-        letter, value = None, parsed.value
-    elif trial.answer_type == "cards":
-        parsed = parse_cards(completion.text, [card.label for card in trial.cards])
-        letter, value = None, None
-        if parsed.labels is not None:
-            role_of = {card.label: card.role for card in trial.cards}
-            chosen_cards = list(parsed.labels)
-            chosen_roles = sorted(role_of[label] for label in parsed.labels)
-    else:
-        parsed = parse_choice(completion.text, [o.letter for o in trial.options])
-        letter, value = parsed.letter, None
+    parsed = parse_fields(
+        trial.answer_type,
+        completion.text,
+        options=[(o.letter, o.role) for o in trial.options],
+        cards=[(c.label, c.role) for c in trial.cards],
+        unit=trial.unit,
+        direction=trial.followup is not None and turn == 1,  # anchoring, turn 1: higher or lower
+    )
     variant = next(v for v in task.variants if v.id == trial.variant_id)
     return {
         "schema_version": RAW_SCHEMA_VERSION,
@@ -226,13 +205,10 @@ def _record(
         "truncated": completion.truncated,
         "prompt_tokens": completion.prompt_tokens,
         "output_tokens": completion.output_tokens,
-        "parse_status": parsed.status,
-        "parsed_letter": letter,
-        "parsed_role": trial.role_of(letter) if letter else None,
-        "parsed_value": value,  # number tasks only
-        "parsed_cards": chosen_cards,  # card tasks only: the labels named
-        "parsed_roles": chosen_roles,  # card tasks only: their roles, sorted
-        "parsed_direction": direction,  # anchoring turn 1 only: "higher" or "lower"
+        # parse_status, answer_class (direct / reasoned / invalid), explained_after, changed_answer, parser_version,
+        # and parsed_letter / parsed_role (choice), parsed_value (number), parsed_cards / parsed_roles (cards),
+        # parsed_direction (anchoring turn 1)
+        **parsed,
         "latency_s": round(latency_s, 3),
         "from_cache": from_cache,
     }

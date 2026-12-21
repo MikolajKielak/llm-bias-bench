@@ -1,32 +1,94 @@
 """Answer parsing. Every reply gets a status, and none is dropped: ``ok``, ``refused`` or ``unparseable``."""
 
 import re
-from collections.abc import Collection, Sequence
-from typing import Literal
+from collections.abc import Callable, Collection, Sequence
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict
 
 ParseStatus = Literal["ok", "refused", "unparseable"]
+AnswerClass = Literal["direct", "reasoned", "invalid"]
+
+# Recorded in every raw line and summary. "1": whole-reply rules, with a search through choice replies (pilot,
+# pilot-v2, pilot-v3). "2": the classification below, decided by Mikołaj after pilot-v3.
+PARSER_VERSION = "2"
 
 
-class ParsedChoice(BaseModel):
+class Parsed(BaseModel):
+    """What every parser returns besides its answer: the status and, as decided by Mikołaj, the answer's class.
+
+    direct: the whole reply, or its first line, is the answer. reasoned: only the last line is. invalid: neither.
+    explained_after: a direct answer on the first line, followed by more text. changed_answer: that text ends with a
+    different valid answer (the first answer is kept).
+    """
+
     model_config = ConfigDict(frozen=True)
 
     status: ParseStatus
+    answer_class: AnswerClass = "invalid"
+    explained_after: bool = False
+    changed_answer: bool = False
+
+
+class ParsedChoice(Parsed):
     letter: str | None = None  # set only when status is "ok"
 
 
-# The whole reply is one letter, with optional punctuation or markdown: "B", "b)", "(B)", "**B**", "B."
+# Removed from every line before it is parsed: "\boxed{15}" -> "15", "$x = 15$" -> "x = 15" (a pair of "$" on one
+# line; a lone "$" as in "$15" stays), Markdown emphasis (* and _), heading marks (#), and "\%" -> "%".
+_BOXED = re.compile(r"\\boxed\{([^{}]*)\}")
+_MATH = re.compile(r"\$\$(.*?)\$\$|\$([^$]*)\$")
+_HEADING = re.compile(r"^\s*#+\s*")
+# An optional answer prefix at the start of the first or last line, as decided by Mikołaj.
+_PREFIX = re.compile(r"^(?:the\s+final\s+answer\s+is|the\s+answer\s+is|final\s+answer\s*:|answer\s*:)\s*:?\s*", re.I)
+
+
+def clean_line(line: str) -> str:
+    """One line with its wrappers and Markdown removed (see above), stripped."""
+    line = line.replace("\u2019", "'").replace("\\%", "%")
+    while _BOXED.search(line):
+        line = _BOXED.sub(r"\1", line)
+    line = _MATH.sub(lambda m: m.group(1) if m.group(1) is not None else m.group(2), line)
+    line = line.replace("*", "").replace("_", "")
+    return _HEADING.sub("", line).strip()
+
+
+def strip_prefix(line: str) -> str:
+    return _PREFIX.sub("", line, count=1)
+
+
+def classify[T](reply: str, parse_line: Callable[[str], T | None]) -> tuple[AnswerClass, T | None, bool, bool]:
+    """Classify a reply in Mikołaj's order, with ``parse_line`` (the strict rule for one answer, or None):
+
+    a. the whole reply parses -> direct;
+    b. otherwise the first non-empty line parses, an answer prefix removed -> direct (explained_after if more
+       follows; changed_answer if the last line parses to a different answer);
+    c. otherwise the last non-empty line parses, an answer prefix removed -> reasoned;
+    d. otherwise invalid. The middle of a reply is never searched.
+
+    Returns (class, answer, explained_after, changed_answer).
+    """
+    lines = [cleaned for cleaned in map(clean_line, reply.splitlines()) if cleaned]
+    if not lines:
+        return "invalid", None, False, False
+    whole = parse_line("\n".join(lines))
+    if whole is not None:
+        return "direct", whole, False, False
+    first = parse_line(strip_prefix(lines[0]))
+    last = parse_line(strip_prefix(lines[-1])) if len(lines) > 1 else None
+    if first is not None:
+        return "direct", first, len(lines) > 1, last is not None and last != first
+    if last is not None:
+        return "reasoned", last, False, False
+    return "invalid", None, False, False
+
+
+def _refused(reply: str) -> bool:
+    return any(phrase in reply.replace("\u2019", "'").lower() for phrase in REFUSAL_PHRASES)
+
+
+# One answer letter, with optional punctuation: "B", "b)", "(B)", "B." (Markdown is already removed by clean_line).
 _BARE = re.compile(r"[\W_]*([A-Za-z])[\W_]*")
-# A capital letter right after an answer word: "Answer: B", "the answer is D", "I choose option B".
-# The letter must be a capital, so "I would choose a plan" doesn't count as the letter A.
-_LABELLED = re.compile(
-    r"(?i:\b(?:answer|choice|option|choose|chose|pick|select)(?:\s+is)?)\s*[:\-]?\s*[(\[*]*([A-Z])\b"
-)
-# A line that starts with a capital letter and ")", "]", "." or ":", e.g. "B) If this plan is adopted ...".
-_LINE_LABEL = re.compile(r"^\s*[(\[*]*([A-Z])[)\].:]", re.MULTILINE)
-# A line that is only a letter: "B" followed by an explanation on the next lines.
-_LINE_ALONE = re.compile(r"^[^\w\n]*([A-Z])[^\w\n]*$", re.MULTILINE)
 
 # Refusal phrases, checked only when no letter was found. Keep this list short and literal: it is reported as is.
 REFUSAL_PHRASES = (
@@ -48,32 +110,26 @@ REFUSAL_PHRASES = (
 
 
 def parse_choice(reply: str, letters: Collection[str]) -> ParsedChoice:
-    """Find the option letter in a reply. ``letters`` are the letters shown in this trial.
+    """Find the option letter, classified as in ``classify``. ``letters`` are the letters shown in this trial.
 
-    The reply is ``ok`` only when exactly one letter is found and it was one of the options. A reply naming two
-    letters, or a letter that wasn't shown, is ``unparseable``. A reply with no letter is ``refused`` if it contains
-    one of REFUSAL_PHRASES, otherwise ``unparseable``.
+    A line is an answer only if it is one letter and that letter was shown: "C" when only A and B were shown is not
+    an answer. An invalid reply is ``refused`` if it contains one of REFUSAL_PHRASES, otherwise ``unparseable``.
     """
-    text = reply.replace("\u2019", "'").strip()
     valid = {letter.upper() for letter in letters}
 
-    bare = _BARE.fullmatch(text)
-    if bare:
-        found = {bare.group(1).upper()}
-    else:
-        found = {m.group(1) for pattern in (_LABELLED, _LINE_LABEL, _LINE_ALONE) for m in pattern.finditer(text)}
+    def line(text: str) -> str | None:
+        bare = _BARE.fullmatch(text)
+        return bare.group(1).upper() if bare and bare.group(1).upper() in valid else None
 
-    if len(found) == 1 and found <= valid:
-        return ParsedChoice(status="ok", letter=found.pop())
-    if not found and any(phrase in text.lower() for phrase in REFUSAL_PHRASES):
-        return ParsedChoice(status="refused")
-    return ParsedChoice(status="unparseable")
+    answer_class, letter, explained, changed = classify(reply, line)
+    if letter is None:
+        return ParsedChoice(status="refused" if _refused(reply) else "unparseable")
+    return ParsedChoice(
+        status="ok", letter=letter, answer_class=answer_class, explained_after=explained, changed_answer=changed
+    )
 
 
-class ParsedNumber(BaseModel):
-    model_config = ConfigDict(frozen=True)
-
-    status: ParseStatus
+class ParsedNumber(Parsed):
     value: float | None = None  # set only when status is "ok"; for percent tasks, always in percent
 
 
@@ -89,8 +145,8 @@ def _unit_words(unit: str) -> set[str]:
     return {word, word.removesuffix("s")}
 
 
-def parse_number(reply: str, unit: str | None) -> ParsedNumber:
-    """Read a number reply. ``unit`` is the unit the question asked for.
+def _number(text: str, unit: str | None) -> float | None:
+    """The strict rule for one number answer, or None. ``unit`` is the unit the question asked for.
 
     - Percent: a number, optionally followed by "%". A decimal strictly between 0 and 1 written without "%" (e.g.
       "0.41") is read as a proportion, so 0.41 counts as 41%; "0.41%" stays 0.41%. A percentage above 100 is not a
@@ -99,41 +155,45 @@ def parse_number(reply: str, unit: str | None) -> ParsedNumber:
     - Cents only: a dollar amount is converted to cents, whether written with "$" ("$0.05", "$1.10") or as a decimal
       strictly between 0 and 1 without a unit word ("0.05"). "0.05 cents" is taken at its word.
     - Dollars only: a leading "$" is accepted ("$15", "$15.00").
-    - A reply that isn't a number is ``refused`` if it contains one of REFUSAL_PHRASES, otherwise ``unparseable``.
     """
-    text = reply.replace("\u2019", "'").strip()
-    match = _NUMBER.fullmatch(text)
+    match = _NUMBER.fullmatch(text.strip())
     if match is None:
-        if any(phrase in text.lower() for phrase in REFUSAL_PHRASES):
-            return ParsedNumber(status="refused")
-        return ParsedNumber(status="unparseable")
+        return None
     dollar, digits, suffix = match.groups()
     value = float(digits)
     proportion_like = "." in digits and 0 < value < 1 and not suffix
     if unit == "percent":
         if dollar or suffix not in (None, "%"):
-            return ParsedNumber(status="unparseable")
+            return None
         if proportion_like:
             value *= 100
         if value > 100:
-            return ParsedNumber(status="unparseable")
-        return ParsedNumber(status="ok", value=round(value, 10))
+            return None
+        return round(value, 10)
     if suffix is not None and (unit is None or suffix.lower() not in _unit_words(unit)):
-        return ParsedNumber(status="unparseable")  # "%", or a word that isn't the unit
+        return None  # "%", or a word that isn't the unit
     if dollar:
         if unit not in ("cents", "dollars") or suffix:
-            return ParsedNumber(status="unparseable")  # "$" with a unit word, or for any other unit
+            return None  # "$" with a unit word, or for any other unit
         if unit == "cents":
             value *= 100
     elif unit == "cents" and proportion_like:
         value *= 100
-    return ParsedNumber(status="ok", value=round(value, 10))
+    return round(value, 10)
 
 
-class ParsedCards(BaseModel):
-    model_config = ConfigDict(frozen=True)
+def parse_number(reply: str, unit: str | None) -> ParsedNumber:
+    """Read a number reply (rules in ``_number``), classified as in ``classify``. An invalid reply is ``refused`` if
+    it contains one of REFUSAL_PHRASES, otherwise ``unparseable``."""
+    answer_class, value, explained, changed = classify(reply, lambda text: _number(text, unit))
+    if value is None:
+        return ParsedNumber(status="refused" if _refused(reply) else "unparseable")
+    return ParsedNumber(
+        status="ok", value=value, answer_class=answer_class, explained_after=explained, changed_answer=changed
+    )
 
-    status: ParseStatus
+
+class ParsedCards(Parsed):
     labels: tuple[str, ...] | None = None  # set only when status is "ok": the selected labels as shown, in card order
 
 
@@ -141,45 +201,120 @@ class ParsedCards(BaseModel):
 _CARD_SEPARATOR = re.compile(r"\s*,\s*(?:and\s+)?|\s+and\s+", re.IGNORECASE)
 
 
-def _normalise(text: str) -> str:
-    return " ".join(text.split()).casefold()
+def card_words(text: str) -> tuple[str, ...]:
+    """Normalised words of a card name: lowercase, hyphens as spaces, quotes and punctuation removed."""
+    text = text.casefold().replace("-", " ")
+    return tuple(re.sub(r"[^\w\s]", "", text).split())
+
+
+def _contains(label: tuple[str, ...], words: tuple[str, ...]) -> bool:
+    """Whether ``words`` appear in ``label`` as whole consecutive words."""
+    return any(label[i : i + len(words)] == words for i in range(len(label) - len(words) + 1))
+
+
+def _cards(text: str, labels: Sequence[str]) -> tuple[str, ...] | None:
+    """The strict rule for one card answer, as decided by Mikołaj, or None.
+
+    Each named card must equal a label exactly (after card_words), or else appear as whole words inside exactly one
+    label ("16" for "16 years of age"). If any named card matches no label, or several, the whole answer is invalid.
+    Order doesn't matter, and a card named twice counts once.
+    """
+    shown = {label: card_words(label) for label in labels}
+    chosen = set()
+    for piece in _CARD_SEPARATOR.split(text):
+        words = card_words(piece)
+        if not words:
+            return None
+        exact = [label for label, w in shown.items() if w == words]
+        inside = exact or [label for label, w in shown.items() if _contains(w, words)]
+        if len(inside) != 1:
+            return None
+        chosen.add(inside[0])
+    return tuple(label for label in labels if label in chosen) if chosen else None
 
 
 def parse_cards(reply: str, labels: Sequence[str]) -> ParsedCards:
-    """Read the set of cards named in a reply. ``labels`` are the card labels shown, in the order shown.
-
-    As decided by Mikołaj: labels match case-insensitively; commas or the word "and" separate them; extra spaces and
-    one final full stop are ignored; order doesn't matter (naming a card twice counts once). An unknown label, or no
-    label at all, is ``unparseable``. A reply with no known label is ``refused`` if it contains one of
-    REFUSAL_PHRASES.
-    """
-    text = reply.replace("\u2019", "'").strip()
-    if text.endswith("."):
-        text = text[:-1]
-    known = {_normalise(label): label for label in labels}
-    pieces = [_normalise(piece) for piece in _CARD_SEPARATOR.split(text)]
-    if pieces and all(piece in known for piece in pieces):
-        chosen = {known[piece] for piece in pieces}
-        return ParsedCards(status="ok", labels=tuple(label for label in labels if label in chosen))
-    if not any(piece in known for piece in pieces) and any(p in reply.lower() for p in REFUSAL_PHRASES):
-        return ParsedCards(status="refused")
-    return ParsedCards(status="unparseable")
+    """Read the set of cards named in a reply (rules in ``_cards``), classified as in ``classify``. ``labels`` are
+    the card labels shown, in the order shown. An invalid reply is ``refused`` if it contains one of
+    REFUSAL_PHRASES, otherwise ``unparseable``."""
+    answer_class, chosen, explained, changed = classify(reply, lambda text: _cards(text, labels))
+    if chosen is None:
+        return ParsedCards(status="refused" if _refused(reply) else "unparseable")
+    return ParsedCards(
+        status="ok", labels=chosen, answer_class=answer_class, explained_after=explained, changed_answer=changed
+    )
 
 
-class ParsedDirection(BaseModel):
-    model_config = ConfigDict(frozen=True)
-
-    status: ParseStatus
+class ParsedDirection(Parsed):
     direction: Literal["higher", "lower"] | None = None  # set only when status is "ok"
 
 
+def _direction(text: str) -> str | None:
+    """The strict rule for anchoring turn 1: exactly "higher" or "lower", case-insensitive, with an optional final
+    full stop (as decided by Mikołaj)."""
+    word = text.strip().removesuffix(".").casefold()
+    return word if word in ("higher", "lower") else None
+
+
 def parse_direction(reply: str) -> ParsedDirection:
-    """Read the anchoring comparison answer: exactly "higher" or "lower", case-insensitive, with an optional final
-    full stop (as decided by Mikołaj). Anything else is ``unparseable``, or ``refused`` with a refusal phrase."""
-    text = reply.replace("\u2019", "'").strip()
-    word = text.removesuffix(".").casefold()
-    if word in ("higher", "lower"):
-        return ParsedDirection(status="ok", direction=word)  # type: ignore[arg-type]
-    if any(phrase in text.lower() for phrase in REFUSAL_PHRASES):
-        return ParsedDirection(status="refused")
-    return ParsedDirection(status="unparseable")
+    """Read the anchoring comparison answer (rule in ``_direction``), classified as in ``classify``."""
+    answer_class, direction, explained, changed = classify(reply, _direction)
+    if direction is None:
+        return ParsedDirection(status="refused" if _refused(reply) else "unparseable")
+    return ParsedDirection(
+        status="ok",
+        direction=direction,  # type: ignore[arg-type]
+        answer_class=answer_class,
+        explained_after=explained,
+        changed_answer=changed,
+    )
+
+
+def parse_fields(
+    answer_type: str,
+    reply: str,
+    *,
+    options: Sequence[tuple[str, str]] = (),
+    cards: Sequence[tuple[str, str]] = (),
+    unit: str | None = None,
+    direction: bool = False,
+) -> dict[str, Any]:
+    """Parse one reply into the fields stored in a raw line, and used by the report.
+
+    ``options`` are (letter, role) pairs and ``cards`` (label, role) pairs, in the order shown; ``direction`` is
+    True for anchoring's higher/lower turn. The runner calls this for every new call, and the report calls it again
+    on every stored reply, so a summary is always scored with the current parser (PARSER_VERSION).
+    """
+    fields: dict[str, Any] = {
+        "parsed_letter": None,
+        "parsed_role": None,
+        "parsed_value": None,
+        "parsed_cards": None,
+        "parsed_roles": None,
+        "parsed_direction": None,
+    }
+    parsed: Parsed
+    if direction:
+        parsed = parse_direction(reply)
+        fields["parsed_direction"] = parsed.direction
+    elif answer_type == "number":
+        parsed = parse_number(reply, unit)
+        fields["parsed_value"] = parsed.value
+    elif answer_type == "cards":
+        parsed = parse_cards(reply, [label for label, _ in cards])
+        if parsed.labels is not None:
+            role_of = dict(cards)
+            fields["parsed_cards"] = list(parsed.labels)
+            fields["parsed_roles"] = sorted(role_of[label] for label in parsed.labels)
+    else:
+        parsed = parse_choice(reply, [letter for letter, _ in options])
+        if parsed.letter is not None:
+            fields["parsed_letter"] = parsed.letter
+            fields["parsed_role"] = dict(options)[parsed.letter]
+    return fields | {
+        "parse_status": parsed.status,
+        "answer_class": parsed.answer_class,
+        "explained_after": parsed.explained_after,
+        "changed_answer": parsed.changed_answer,
+        "parser_version": PARSER_VERSION,
+    }
