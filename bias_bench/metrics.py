@@ -166,3 +166,27 @@ def wason_indicators(record: dict[str, Any]) -> list[int]:
 def share_matching(totals: np.ndarray, cells: np.ndarray) -> np.ndarray:
     """Share of valid answers that chose exactly the matching set {P, Q}."""
     return _ratio(totals, cells, MATCHING, VALID)
+
+
+# --- position bias in card tasks --------------------------------------------------------------------------------
+# Rows are [1, valid, selected the card at position 1, ..., at position 4] (positions in the order shown).
+CARD_POSITIONS = 4
+
+
+def card_position_indicators(record: dict[str, Any]) -> list[int]:
+    """One raw line of a card task -> [1, valid, selected position 1, 2, 3, 4]."""
+    valid = record["parse_status"] == "ok"
+    chosen = set(record["parsed_cards"] or [])
+    return [1, int(valid)] + [int(valid and card["label"] in chosen) for card in record["cards"]]
+
+
+def position_selection_rate(totals: np.ndarray, cells: np.ndarray, position: int) -> np.ndarray:
+    """Share of valid answers that selected the card shown at this position (1-based)."""
+    return _ratio(totals, cells, VALID + position, VALID)
+
+
+def mean_selection_rate(totals: np.ndarray, cells: np.ndarray) -> np.ndarray:
+    """Average over the four positions: the rate every position would have with no position bias."""
+    chosen = totals[..., cells, :].sum(axis=-2)
+    selected = chosen[..., VALID + 1 : VALID + 1 + CARD_POSITIONS].sum(axis=-1)
+    return selected / (CARD_POSITIONS * chosen[..., VALID])
