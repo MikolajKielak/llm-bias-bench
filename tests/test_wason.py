@@ -4,6 +4,7 @@ Runs use FakeModel; tasks/drafts/ is never read."""
 import copy
 import json
 import re
+import warnings
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -16,8 +17,8 @@ from bias_bench.config import ModelConfig, RunConfig
 from bias_bench.models import FakeModel, Model
 from bias_bench.parse import parse_cards
 from bias_bench.report import ALL_VARIANTS, build_summary, render_markdown
-from bias_bench.runner import run
-from bias_bench.tasks import TaskFileError, load_task, make_trial
+from bias_bench.runner import CardBalanceWarning, RunError, run
+from bias_bench.tasks import LAYOUT_SCHEMES, TaskFileError, latin_squares, load_task, make_trial
 
 REPO = Path(__file__).parents[1]
 INSTRUCTION = "Reply with only the labels of the cards you would turn over, exactly as shown, separated by commas."
@@ -105,6 +106,31 @@ def test_card_order_is_balanced_within_blocks_and_varies_between_blocks(tmp_path
     assert again == orders[:8]  # seeded: the same run seed gives the same orders
     first = Counter(order[0] for order in orders)
     assert set(first.values()) == {10}
+
+
+def test_latin_squares_are_all_enumerated() -> None:
+    assert len(latin_squares(3)) == 12 and len(latin_squares(4)) == 576  # the known counts
+    for square in latin_squares(4):
+        assert all(sorted(row) == [0, 1, 2, 3] for row in square)
+        assert all(sorted(column) == [0, 1, 2, 3] for column in zip(*square, strict=True))
+
+
+def test_each_block_is_a_latin_square_drawn_from_all_576(tmp_path: Path) -> None:
+    task = load_task(write(tmp_path, TASK))
+    blocks = []
+    for block in range(200):
+        rows = [make_trial(task, task.variants[0], "main", run_seed=1, index=4 * block + i).cards for i in range(4)]
+        orders = tuple(tuple(c.label for c in row) for row in rows)
+        assert all(sorted(order[p] for order in orders) == ["2", "3", "A", "B"] for p in range(4))
+        blocks.append(orders)
+
+    def cyclic(orders: tuple[tuple[str, ...], ...]) -> bool:  # every row a rotation of the first
+        first = orders[0]
+        rotations = {first[i:] + first[:i] for i in range(4)}
+        return all(order in rotations for order in orders)
+
+    assert len(set(blocks)) > 150  # many different squares, not a small family
+    assert not all(cyclic(b) for b in blocks)  # includes squares the old rotation scheme could never produce
 
 
 def test_counterbalance_false_keeps_file_order(tmp_path: Path) -> None:
@@ -206,6 +232,7 @@ def pick(*roles: int, joiner: str = ", ") -> Any:
 
 
 SCRIPTS = {
+    "first": lambda prompt: shown(prompt)[0],  # always the first card shown: pure position bias
     "logician": pick(0, 3),  # P and not-Q
     "matcher": pick(0, 2, joiner=" and "),  # P and Q
     "mixed": lambda prompt: "A, 7" if "canonical-abstract" in prompt else pick(0)(prompt),  # unknown label; P only
@@ -255,6 +282,63 @@ def test_raw_lines_carry_the_cards_shown_and_chosen(run_dir: Path) -> None:
     assert (line["item"], line["options"], line["parsed_letter"]) == ("deontic", [], None)
     bad = next(x for x in lines if x["model"]["tag"] == "mixed" and x["variant"] == "canonical-abstract")
     assert (bad["parse_status"], bad["parsed_cards"], bad["parsed_roles"]) == ("unparseable", None, None)
+
+
+def test_every_model_sees_the_same_card_orders_and_the_scheme_is_recorded(run_dir: Path) -> None:
+    lines = [json.loads(x) for x in (run_dir / "raw" / "w1.jsonl").read_text(encoding="utf-8").splitlines()]
+    orders: dict[tuple[str, int], set[tuple[str, ...]]] = {}
+    for line in lines:
+        orders.setdefault((line["variant"], line["trial_index"]), set()).add(tuple(c["label"] for c in line["cards"]))
+    assert all(len(seen) == 1 for seen in orders.values())
+    assert {line["layout_scheme"] for line in lines} == {"latin-square-cards-v1"} == {LAYOUT_SCHEMES["cards"]}
+
+
+def test_a_run_under_another_card_scheme_is_not_resumed(run_dir: Path, tmp_path: Path) -> None:
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    old = [json.loads(x) for x in (run_dir / "raw" / "w1.jsonl").read_text(encoding="utf-8").splitlines()]
+    (raw / "w1.jsonl").write_text(
+        "".join(json.dumps(line | {"layout_scheme": "fixed-letters-v2"}) + "\n" for line in old), encoding="utf-8"
+    )
+    config = RunConfig(run_id="w1", tasks=["wason"], n=4, seed=1, temperature=1.0, models=[{"tag": t} for t in SCRIPTS])
+    with pytest.raises(RunError, match="layout scheme 'fixed-letters-v2'.*'latin-square-cards-v1'"):
+        run(config, tasks_dir=run_dir / "tasks", raw_dir=raw, cache=DiskCache(tmp_path / "c"), log=lambda _: None)
+
+
+@pytest.mark.parametrize(("n", "warns"), [(6, True), (8, False)])
+def test_warns_when_n_is_not_a_multiple_of_4(tmp_path: Path, n: int, warns: bool) -> None:
+    write(tmp_path, TASK)
+    config = RunConfig(run_id="w2", tasks=["wason"], n=n, seed=1, temperature=1.0, models=[{"tag": "first"}])
+
+    def go() -> None:
+        run(
+            config,
+            tasks_dir=tmp_path,
+            raw_dir=tmp_path / "raw",
+            cache=DiskCache(tmp_path / "cache"),
+            make_model=lambda spec: FakeModel(SCRIPTS["first"], tag="first", digest="d"),
+            log=lambda _: None,
+        )
+
+    if warns:
+        with pytest.warns(CardBalanceWarning, match="n = 6 is not a multiple of 4.*n = 8"):
+            go()
+    else:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            go()
+
+
+def test_position_selection_rates(summary: dict[str, Any]) -> None:
+    first = result(summary, "first", ALL_VARIANTS)["position_selection"]
+    assert [first[str(p)]["value"] for p in range(1, 5)] == [1.0, 0.0, 0.0, 0.0]
+    assert first["mean"]["value"] == 0.25
+    logician = result(summary, "logician", ALL_VARIANTS)["position_selection"]
+    assert [logician[str(p)]["value"] for p in range(1, 5)] == [0.5, 0.5, 0.5, 0.5]  # balanced: no position bias
+    assert logician["mean"]["value"] == 0.5
+    markdown = render_markdown(summary)
+    assert "| w1 | wason | first | 1.00 [1.00, 1.00] | 0.00 [0.00, 0.00] |" in markdown
+    assert "| w1 | wason | logician | 0.50" in markdown
 
 
 def test_shares(summary: dict[str, Any]) -> None:
