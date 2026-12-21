@@ -11,6 +11,7 @@ requires-python = ">=3.13"
 authors = [{ name = "Mikołaj Kielak" }]
 dependencies = [
     "httpx",
+    "matplotlib",
     "numpy",
     "pandas",
     "pydantic>=2",
