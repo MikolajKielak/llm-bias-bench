@@ -55,6 +55,6 @@ The owner, Mikołaj, is a Cognitive Science & AI student building this as a port
 pytest -q
 bias-bench validate
 bias-bench render framing
-bias-bench run --config configs\pilot.yaml
-bias-bench report
+bias-bench run --config configs\pilot-v2.yaml
+bias-bench report --run pilot-v2
 ```
