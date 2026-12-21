@@ -6,6 +6,7 @@ summary records the SHA-256 of every raw file it was made from.
 
 import hashlib
 import json
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -40,22 +41,27 @@ def _human(baseline: dict[str, Any] | None) -> dict[str, Any] | None:
     return {
         "value": baseline.get("value"),
         "detail": baseline.get("detail"),
+        "note": baseline.get("note"),
         "citation": baseline.get("citation"),
         "checked_by": checked,
         "verified": bool(checked) and "TODO" not in str(checked),
     }
 
 
-def _framing_scope(records: list[dict[str, Any]], *, resamples: int, seed: int) -> dict[str, Any] | None:
-    """Every framing metric for one set of records (one model, pooled or one variant)."""
+Estimator = Callable[[stats.Statistic], stats.Estimate]
+
+
+def _bootstrap_cells(
+    records: list[dict[str, Any]], *, target: str, resamples: int, seed: int
+) -> tuple[np.ndarray, Estimator, np.ndarray]:
+    """Group records into variant x condition cells and set up one shared set of bootstrap resamples.
+
+    Returns the condition of each cell, a function that estimates any statistic with a CI, and the observed totals.
+    """
     cells: dict[tuple[str, str], list[list[int]]] = {}
     for record in records:
-        cells.setdefault((record["variant"], record["condition"]), []).append(metrics.indicators(record))
+        cells.setdefault((record["variant"], record["condition"]), []).append(metrics.indicators(record, target))
     keys = sorted(cells)
-    frames = np.array([condition for _, condition in keys])
-    gain, loss = frames == "gain", frames == "loss"
-    if not gain.any() or not loss.any():
-        return None
     tables = [np.array(cells[key], dtype=float) for key in keys]
     observed = stats.observed_totals(tables)
     resampled = stats.resampled_totals(tables, resamples=resamples, seed=seed)
@@ -63,18 +69,30 @@ def _framing_scope(records: list[dict[str, Any]], *, resamples: int, seed: int) 
     def est(statistic: stats.Statistic) -> stats.Estimate:
         return stats.estimate(statistic, observed, resampled)
 
-    everything = np.ones(len(keys), dtype=bool)
-    invalid_difference = est(lambda t: metrics.invalid_difference(t, gain, loss))
-    by_status = {
-        frame: {
-            status: sum(r["parse_status"] == status for r in records if r["condition"] == frame)
+    return np.array([condition for _, condition in keys]), est, observed
+
+
+def _status_counts(records: list[dict[str, Any]], conditions: list[str]) -> dict[str, dict[str, int]]:
+    return {
+        condition: {
+            status: sum(r["parse_status"] == status for r in records if r["condition"] == condition)
             for status in ("ok", "refused", "unparseable")
         }
-        for frame in ("gain", "loss")
+        for condition in conditions
     }
+
+
+def _framing_scope(records: list[dict[str, Any]], *, resamples: int, seed: int) -> dict[str, Any] | None:
+    """Every framing metric for one set of records (one model, pooled or one variant)."""
+    frames, est, observed = _bootstrap_cells(records, target="certain", resamples=resamples, seed=seed)
+    gain, loss = frames == "gain", frames == "loss"
+    if not gain.any() or not loss.any():
+        return None
+    everything = np.ones(len(frames), dtype=bool)
+    invalid_difference = est(lambda t: metrics.invalid_difference(t, gain, loss))
     return {
         "calls": {frame: int(observed[mask, metrics.TRIAL].sum()) for frame, mask in (("gain", gain), ("loss", loss))},
-        "parse_status": by_status,
+        "parse_status": _status_counts(records, ["gain", "loss"]),
         "framing_effect": est(lambda t: metrics.framing_effect(t, gain, loss)).as_dict(),
         "p_certain": {
             "gain": est(lambda t: metrics.p_certain(t, gain)).as_dict(),
@@ -90,7 +108,26 @@ def _framing_scope(records: list[dict[str, Any]], *, resamples: int, seed: int) 
     }
 
 
-def _framing(records: list[dict[str, Any]], *, resamples: int, seed: int) -> list[dict[str, Any]]:
+def _conjunction_scope(records: list[dict[str, Any]], *, resamples: int, seed: int) -> dict[str, Any] | None:
+    """Conjunction-fallacy metrics for one set of records (one model, pooled or one variant)."""
+    conditions, est, observed = _bootstrap_cells(records, target="conjunction", resamples=resamples, seed=seed)
+    everything = np.ones(len(conditions), dtype=bool)
+    return {
+        "calls": {"main": int(observed[:, metrics.TRIAL].sum())},
+        "parse_status": _status_counts(records, ["main"]),
+        "p_conjunction": est(lambda t: metrics.p_conjunction(t, everything)).as_dict(),
+        "invalid_rate": {"main": est(lambda t: metrics.invalid_rate(t, everything)).as_dict()},
+        "first_option_share": est(lambda t: metrics.first_option_share(t, everything)).as_dict(),
+    }
+
+
+ScopeAnalysis = Callable[..., dict[str, Any] | None]
+
+
+def _per_model(
+    records: list[dict[str, Any]], analyse: ScopeAnalysis, *, resamples: int, seed: int
+) -> list[dict[str, Any]]:
+    """For each model: one result pooled over the isomorphs, then one per variant (canonical included)."""
     results = []
     for tag in dict.fromkeys(r["model"]["tag"] for r in records):  # models in the order they were run
         mine = [r for r in records if r["model"]["tag"] == tag]
@@ -99,7 +136,7 @@ def _framing(records: list[dict[str, Any]], *, resamples: int, seed: int) -> lis
             (variant, [r for r in mine if r["variant"] == variant]) for variant in sorted({r["variant"] for r in mine})
         ]
         for scope, chosen in scopes:
-            analysed = _framing_scope(chosen, resamples=resamples, seed=seed) if chosen else None
+            analysed = analyse(chosen, resamples=resamples, seed=seed) if chosen else None
             if analysed is None:
                 continue
             variants = sorted({r["variant"] for r in chosen})
@@ -116,7 +153,15 @@ def _framing(records: list[dict[str, Any]], *, resamples: int, seed: int) -> lis
     return results
 
 
-ANALYSES = {"framing": _framing}  # task id -> analysis; the other tasks come in milestone 5
+def _framing(records: list[dict[str, Any]], *, resamples: int, seed: int) -> list[dict[str, Any]]:
+    return _per_model(records, _framing_scope, resamples=resamples, seed=seed)
+
+
+def _conjunction(records: list[dict[str, Any]], *, resamples: int, seed: int) -> list[dict[str, Any]]:
+    return _per_model(records, _conjunction_scope, resamples=resamples, seed=seed)
+
+
+ANALYSES = {"framing": _framing, "conjunction": _conjunction}  # task id -> analysis; more come in milestone 5
 
 
 def build_summary(
@@ -187,9 +232,15 @@ def _fmt(estimate: dict[str, Any], *, signed: bool = False, percent: bool = Fals
     return f"{number(estimate['value'])} [{number(estimate['low'])}, {number(estimate['high'])}]"
 
 
+def _human_value(summary: dict[str, Any], task: str, *, signed: bool) -> str:
+    human = summary["human_baselines"].get(task)
+    if not human or human["value"] is None:
+        return "n/a"
+    return f"{human['value']:+.2f}" if signed else f"{human['value']:.2f}"
+
+
 def render_markdown(summary: dict[str, Any]) -> str:
-    human = summary["human_baselines"].get("framing")
-    human_value = "n/a" if not human or human["value"] is None else f"{human['value']:+.2f}"
+    human_value = _human_value(summary, "framing", signed=True)
     lines = ["# Results summary", ""]
     lines.append("Generated by `bias-bench report` from these raw files only:")
     lines.append("")
@@ -222,24 +273,46 @@ def render_markdown(summary: dict[str, Any]) -> str:
             )
         lines.append("")
 
-    pooled = [r for r in rows if r["scope"] == POOLED]
+    conjunction = [r for r in summary["results"] if r["task"] == "conjunction"]
+    if conjunction:
+        human_conjunction = _human_value(summary, "conjunction", signed=False)
+        lines += ["## Conjunction fallacy", ""]
+        lines.append(
+            'P(conjunction) is the share of valid answers judging "A and B" more probable than A. 0 is normative.'
+        )
+        lines.append("")
+        lines.append("| run | model | scope | P(conjunction) [95% CI] | human | invalid rate | valid answers |")
+        lines.append("|---|---|---|---|---|---|---|")
+        for r in conjunction:
+            lines.append(
+                f"| {r['run_id']} | {r['model']} | {r['scope']} | **{_fmt(r['p_conjunction'])}** | {human_conjunction} "
+                f"| {_fmt(r['invalid_rate']['main'], percent=True)} | {r['parse_status']['main']['ok']} |"
+            )
+        lines.append("")
+
+    pooled = [r for r in summary["results"] if r["scope"] == POOLED]
     if pooled:
         lines += ["## Position-bias check", ""]
         lines.append("Share of valid answers choosing the first-listed option (A). Option order is balanced within")
-        lines.append("each condition, so 0.50 means no preference; a preference cancels out of the framing effect.")
+        lines.append("each condition, so 0.50 means no preference, and a preference cancels out of each metric.")
         lines.append("")
-        lines.append("| run | model | first-option share [95% CI] | valid answers |")
-        lines.append("|---|---|---|---|")
+        lines.append("| run | task | model | first-option share [95% CI] | valid answers |")
+        lines.append("|---|---|---|---|---|")
         for r in pooled:
-            valid = sum(r["parse_status"][frame]["ok"] for frame in ("gain", "loss"))
-            lines.append(f"| {r['run_id']} | {r['model']} | {_fmt(r['first_option_share'])} | {valid} |")
+            valid = sum(counts["ok"] for counts in r["parse_status"].values())
+            lines.append(f"| {r['run_id']} | {r['task']} | {r['model']} | {_fmt(r['first_option_share'])} | {valid} |")
         lines.append("")
 
     lines += ["## Notes", ""]
-    if human:
+    for task in dict.fromkeys(r["task"] for r in summary["results"]):
+        human = summary["human_baselines"].get(task)
+        if not human:
+            continue
         status = "verified" if human["verified"] else "**not yet verified against the original paper**"
-        lines.append(f"- Human baseline ({status}): {human['citation']}")
-        lines.append("  It has no confidence interval here: only published proportions are available, not raw data.")
+        lines.append(f"- Human baseline, {task} ({status}): {human['citation']}")
+        if human.get("note"):
+            lines.append(f"  Note: {human['note']}.")
+    lines.append("- Human baselines have no confidence interval: only published proportions exist, not raw data.")
     b = summary["bootstrap"]
     lines.append(
         f"- 95% CIs: {b['interval']} bootstrap, {b['resamples']:,} resamples, seed {b['seed']}, "
