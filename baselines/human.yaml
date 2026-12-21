@@ -43,5 +43,10 @@ base_rate:
 
 wason:
   metric: p_correct
-  value: null   # TODO: Wason (1968) abstract; Griggs & Cox (1982) deontic
-  citation: "TODO"
+  value: null   # no pooled value: reported per item
+  by_item:
+    deontic: {value: 0.725, correct: 29, n: 40}   # reported as 73%
+    abstract: {value: 0.0, correct: 0, n: 40}
+  note: "within-subjects, order counterbalanced; Trial 1 only (closest to our between-subjects design): deontic 14/20, abstract 0/20; replication 14/18 (74%), p. 417"
+  citation: "Griggs & Cox (1982), British Journal of Psychology 73, Expt 3, p. 415 and Table 5, p. 416"
+  checked_by: "MK, 2026-12-21"
