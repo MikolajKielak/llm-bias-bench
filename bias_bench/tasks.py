@@ -249,17 +249,25 @@ class Task(_Strict):
         return self
 
     def _check_comparison_question(self, spec: MetricSpec) -> list[str]:
+        """Anchoring texts may use the placeholders in ANCHORING_PLACEHOLDERS, and no others; {anchor} must appear in
+        the comparison question or in every variant's stem."""
         if not spec.comparison_question:
             return ["comparison_question is only for anchoring"] if self.comparison_question is not None else []
         if self.comparison_question is None:
-            return [f"metric {self.metric!r} needs a comparison_question containing {{anchor}}"]
-        try:
-            fields = {name for _, name, _, _ in string.Formatter().parse(self.comparison_question) if name is not None}
-        except ValueError as error:
-            return [f"comparison_question: {error}"]
-        if fields != {"anchor"}:
-            return [f"comparison_question must contain {{anchor}} and no other {{...}} fields, found {sorted(fields)}"]
-        return []
+            return [f"metric {self.metric!r} needs a comparison_question (with {{anchor}} in it or in the stems)"]
+        problems: list[str] = []
+        comparison = _placeholders(self.comparison_question, "comparison_question", problems)
+        if self.question is not None:
+            _placeholders(self.question, "question", problems)
+        for variant in self.variants:
+            stem = _placeholders(variant.stem, f"variant {variant.id!r}: stem", problems)
+            if variant.question is not None:
+                _placeholders(variant.question, f"variant {variant.id!r}: question", problems)
+            if "anchor" not in comparison | stem:
+                problems.append(
+                    f"variant {variant.id!r}: {{anchor}} appears in neither its stem nor comparison_question"
+                )
+        return problems
 
     def _check_options(self, variant: Variant, roles: dict[str, tuple[str, list[str]]]) -> list[str]:
         problems = []
@@ -354,6 +362,12 @@ class Task(_Strict):
                 )
         if self.metric == "anchoring_index" and self.effective_unit(variant) != "percent":
             problems.append("anchoring items must be in percent: turn 2 asks for the estimate as a percentage")
+        if self.metric == "anchoring_index" and variant.anchors and _is_number(variant.true_value):
+            low, high = variant.anchors[self.conditions[0]], variant.anchors[self.conditions[-1]]
+            if _is_number(low) and _is_number(high) and not low < variant.true_value < high:  # type: ignore[operator]
+                problems.append(
+                    f"true_value {variant.true_value:g} is not between the anchors {low:g} and {high:g}"  # type: ignore[str-format]
+                )
         if self.metric == "anchoring_index" and variant.anchors:
             for condition, value in variant.anchors.items():
                 if _is_number(value) and not 0 <= value <= 100:  # type: ignore[operator]
@@ -535,6 +549,31 @@ class Trial(_Strict):
         return next((o.role for o in self.options if o.letter == letter), None)
 
 
+# The placeholders each anchoring text may contain (Python format fields, e.g. "{anchor}"). Anything else is an error.
+ANCHORING_PLACEHOLDERS = {"stem": {"anchor"}, "comparison_question": {"anchor", "quantity"}, "question": {"quantity"}}
+
+
+def _placeholders(text: str, where: str, problems: list[str]) -> set[str]:
+    """The {...} fields in one anchoring text; unknown or malformed ones are added to ``problems``."""
+    kind = where.rsplit(": ", 1)[-1]
+    try:
+        fields = {name for _, name, _, _ in string.Formatter().parse(text) if name is not None}
+    except ValueError as error:
+        problems.append(f"{where}: {error}")
+        return set()
+    unknown = fields - ANCHORING_PLACEHOLDERS[kind]
+    if unknown:
+        allowed = ", ".join(f"{{{n}}}" for n in sorted(ANCHORING_PLACEHOLDERS[kind]))
+        problems.append(f"{where}: unknown placeholder(s) {sorted(unknown)}; allowed here: {allowed}")
+    return fields
+
+
+def turn_seed(trial_seed: int, turn: int) -> int:
+    """The sampling seed for one turn of a trial. Turn 1 uses the trial seed; later turns get their own seed, derived
+    deterministically from the trial seed and the turn number, so the random draws of the two answers aren't linked."""
+    return trial_seed if turn == 1 else _derive_seed(trial_seed, "turn", turn)
+
+
 def _derive_seed(*parts: object) -> int:
     """A stable 64-bit seed from any identifying values (Python's hash() changes between runs, so it isn't used)."""
     digest = hashlib.sha256("|".join(str(p) for p in parts).encode()).digest()
@@ -643,16 +682,20 @@ def render_prompt(
 def render_anchoring(task: Task, variant: Variant, anchor: float) -> tuple[str, str]:
     """The two turns of an anchoring trial, asked in one conversation.
 
+    {anchor} (in the stem or comparison question) becomes this condition's anchor; {quantity} (in the comparison
+    question or estimate question) becomes the variant's quantity.
     Turn 1: story, blank line, the comparison question with this condition's anchor, then the fixed instruction
     "Reply with only one word: higher or lower." Turn 2 (after the model's own reply to turn 1): the estimate
     question, then "Reply with only the number, as a percentage."
     """
     assert task.comparison_question is not None
-    comparison = task.comparison_question.format(anchor=f"{anchor:g}").strip()
-    first = f"{variant.stem.strip()}\n\n{comparison}\n{DIRECTION_INSTRUCTION}"
+    shown, quantity = f"{anchor:g}", (variant.quantity or "").strip()
+    stem = variant.stem.strip().format(anchor=shown)
+    comparison = task.comparison_question.format(anchor=shown, quantity=quantity).strip()
+    first = f"{stem}\n\n{comparison}\n{DIRECTION_INSTRUCTION}"
     question = task.effective_question(variant)
     assert question is not None  # anchoring tasks always have an estimate question
-    return first, f"{question.strip()}\n{task.instruction(variant)}"
+    return first, f"{question.format(quantity=quantity).strip()}\n{task.instruction(variant)}"
 
 
 def make_trial(task: Task, variant: Variant, condition: str, *, run_seed: int, index: int) -> Trial:
