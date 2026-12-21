@@ -8,7 +8,8 @@
     "resampling": "within each variant x condition cell, then statistics from the resampled totals",
     "proportions": "over valid answers only; invalid rates are reported separately",
     "flag": "invalid_rate.flag is true when the 95% CI of (gain - loss) invalid rate excludes 0",
-    "base_rate_rule": "near = within ±5 percentage points of the normative or the neglect answer, boundaries included; fixed before any base-rate data"
+    "base_rate_rule": "near = within ±5 percentage points of the normative or the neglect answer, boundaries included; fixed before any base-rate data",
+    "crt_rule": "correct / intuitive = the parsed number equals that answer exactly; anything else is other; fixed before any CRT data"
   },
   "runs": [
     {
@@ -25,6 +26,7 @@
   "human_baselines": {
     "framing": {
       "value": 0.5,
+      "derived": null,
       "detail": {
         "gain_frame": {
           "n": 152,
@@ -43,6 +45,7 @@
     },
     "conjunction": {
       "value": 0.85,
+      "derived": null,
       "detail": {
         "n": 142,
         "version": "two-option (bank teller vs feminist bank teller)"
@@ -55,10 +58,29 @@
     },
     "base_rate": {
       "value": 80,
+      "derived": null,
       "detail": null,
       "note": "N not reported; aggregated over slightly different versions; causal version median .60",
       "normative": 41.4,
       "citation": "Tversky & Kahneman (1982), Evidential impact of base rates, in Judgment under Uncertainty, p. 157",
+      "checked_by": "MK, 2026-12-21",
+      "verified": true
+    },
+    "crt": {
+      "value": 0.4133,
+      "derived": "mean score 1.24 / 3, not printed in the paper",
+      "detail": {
+        "n": 3428,
+        "score_distribution": {
+          "0": 0.33,
+          "1": 0.28,
+          "2": 0.23,
+          "3": 0.17
+        }
+      },
+      "note": "per-item rates not reported; pooled proportion correct 0.413 derived as 1.24/3; mostly undergraduates",
+      "normative": null,
+      "citation": "Frederick (2005), J. Econ. Perspectives 19(4), Table 1, p. 29",
       "checked_by": "MK, 2026-12-21",
       "verified": true
     }
