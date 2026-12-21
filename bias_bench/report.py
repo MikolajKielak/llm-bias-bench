@@ -848,8 +848,13 @@ def _results_markdown(summary: dict[str, Any], results: list[dict[str, Any]]) ->
             lines.append(f"| {r['run_id']} | {r['task']} | {r['model']} | {_fmt(r['first_option_share'])} | {valid} |")
         lines.append("")
     if by_position:
-        lines.append("Framing, pooled isomorphs: P(certain) in each frame by where the certain option was shown. The")
-        lines.append("framing effect is the gain − loss difference; it should have the same sign under both orders.")
+        lines.append(
+            "**Exploratory.** Framing, pooled isomorphs: P(certain) in each frame by where the certain option was"
+        )
+        lines.append(
+            "shown, with 95% CIs. No significance test: this was not planned in advance, and is a question for"
+        )
+        lines.append("the analysis plan (does the framing effect depend on option order?).")
         lines.append("")
         lines.append(
             "| run | model | frame | P(certain), certain shown first [95% CI] | n "
