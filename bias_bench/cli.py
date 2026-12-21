@@ -120,6 +120,21 @@ def _cmd_run(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_report(args: argparse.Namespace) -> int:
+    from bias_bench import figures, report  # imported here: matplotlib is slow to load and only needed for this
+
+    try:
+        summary = report.build_summary(args.run, raw_dir=args.raw_dir, baselines_path=args.baselines)
+    except (report.ReportError, OSError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+    json_path, md_path = report.write_summary(summary, args.out_dir)
+    figure = figures.plot_framing(summary, args.figures_dir / "framing_effect.png")
+    print(md_path.read_text(encoding="utf-8"))
+    print(f"wrote {json_path}, {md_path}" + (f" and {figure}" if figure else ""))
+    return 0
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bias-bench", description="Benchmark classic cognitive biases in open LLMs.")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
@@ -146,6 +161,14 @@ def _build_parser() -> argparse.ArgumentParser:
     run.add_argument("--raw-dir", type=Path, default=Path("results/raw"), help="raw results folder (results/raw)")
     run.add_argument("--cache-dir", type=Path, default=Path(".cache"), help="call cache folder (.cache)")
     run.set_defaults(handler=_cmd_run)
+
+    report = commands.add_parser("report", help="raw results -> results/summary.json, summary.md and figures")
+    report.add_argument("--run", action="append", required=True, help="run id to include (repeat for several)")
+    report.add_argument("--raw-dir", type=Path, default=Path("results/raw"), help="raw results folder (results/raw)")
+    report.add_argument("--baselines", type=Path, default=Path("baselines/human.yaml"), help="human baselines file")
+    report.add_argument("--out-dir", type=Path, default=Path("results"), help="where summary files go (results)")
+    report.add_argument("--figures-dir", type=Path, default=Path("analysis"), help="where figures go (analysis)")
+    report.set_defaults(handler=_cmd_report)
     return parser
 
 
