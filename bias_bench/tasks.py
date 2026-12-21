@@ -4,7 +4,9 @@ A task file (``tasks/<id>.yaml``) holds one paradigm with several variants. A *t
 variant and one condition. It is sent as a fresh conversation, so every trial is between-subjects.
 """
 
+import functools
 import hashlib
+import itertools
 import random
 import re
 import string
@@ -26,6 +28,9 @@ LETTER_POOL = "ABCD"
 # under a different scheme. "random-letters-v1" (letters drawn from A-D per trial) was used only by run "pilot":
 # llama3.1 often answered with a letter that wasn't shown, so it was replaced by fixed letters.
 LAYOUT_SCHEME = "fixed-letters-v2"
+# The scheme per answer type. Card order: one seeded, uniformly random Latin square per block of 4 trials
+# ("latin-square-cards-v1"). Number tasks show no options, so they have no layout.
+LAYOUT_SCHEMES = {"choice": LAYOUT_SCHEME, "number": "none", "cards": "latin-square-cards-v1"}
 
 # The fixed answer instruction that ends every prompt of a given answer type (the same for all tasks). Number
 # instructions name only the unit and never an example number, because an example could act as an anchor.
@@ -555,23 +560,43 @@ def layout_options(
     )
 
 
+@functools.cache
+def latin_squares(k: int) -> tuple[tuple[tuple[int, ...], ...], ...]:
+    """Every k x k Latin square over 0..k-1, in a fixed (lexicographic) order: 576 of them for k = 4.
+
+    Row i is one trial's order; entry j is the file index of the card shown at position j. In a Latin square every
+    value appears once in each row and once in each column, so each card is shown once in every position.
+    """
+    squares: list[tuple[tuple[int, ...], ...]] = []
+
+    def extend(rows: list[tuple[int, ...]]) -> None:
+        if len(rows) == k:
+            squares.append(tuple(rows))
+            return
+        for row in itertools.permutations(range(k)):
+            if all(row[j] != other[j] for other in rows for j in range(k)):
+                extend([*rows, row])
+
+    extend([])
+    return tuple(squares)
+
+
 def layout_cards(task: Task, variant: Variant, *, run_seed: int, index: int) -> tuple[RenderedCard, ...]:
     """Choose the card order for one trial.
 
-    Shuffled and balanced within blocks of k trials (k = number of cards): each block takes a seeded random order and
-    uses each of its k rotations once, in a seeded random sequence. So every card appears in every position exactly
-    once per block, and the relative order of the cards differs between blocks.
+    Trials come in blocks of k (k = number of cards, always 4). Each block uses one Latin square, drawn uniformly
+    from all k x k Latin squares with a seed from the run seed, task, variant and block; trial i of the block shows
+    the cards in the order of row i. So every card appears exactly once in every position per block. The model is
+    not part of the seed, so every model sees the same sequences. With n not a multiple of k, the last block is
+    incomplete and positions are only nearly balanced (the runner warns).
     """
     assert variant.cards is not None  # card tasks always have cards
     cards = list(variant.cards)
-    k = len(cards)
     if task.counterbalance:
-        block, position = divmod(index, k)
-        rng = random.Random(_derive_seed(run_seed, task.id, variant.id, "cards", "block", block))
-        rng.shuffle(cards)
-        rotations = [cards[i:] + cards[:i] for i in range(k)]
-        rng.shuffle(rotations)
-        cards = rotations[position]
+        block, row = divmod(index, len(cards))
+        rng = random.Random(_derive_seed(run_seed, task.id, variant.id, "cards", "latin-square", block))
+        square = rng.choice(latin_squares(len(cards)))
+        cards = [cards[i] for i in square[row]]
     return tuple(RenderedCard(label=card.label, role=card.role) for card in cards)
 
 
