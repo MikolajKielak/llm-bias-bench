@@ -1,7 +1,8 @@
 """On-disk cache of model calls, so an interrupted run resumes without repeating calls.
 
 The key is a hash of everything that determines a reply: adapter, model tag and digest, the full prompt and all
-generation parameters (including the seed). If any of them changes, the cache misses.
+generation parameters (including the seed), and for a later turn of a conversation the earlier turns. If any of them
+changes, the cache misses.
 """
 
 import hashlib
@@ -10,17 +11,21 @@ import os
 from pathlib import Path
 from typing import Any
 
-from bias_bench.models import GenerationParams
+from bias_bench.models import GenerationParams, History
 
 
-def cache_key(*, adapter: str, tag: str, digest: str | None, prompt: str, params: GenerationParams) -> str:
-    identity = {
+def cache_key(
+    *, adapter: str, tag: str, digest: str | None, prompt: str, params: GenerationParams, history: History = ()
+) -> str:
+    identity: dict[str, Any] = {
         "adapter": adapter,
         "tag": tag,
         "digest": digest,
         "prompt": prompt,
         "params": params.model_dump(),
     }
+    if history:  # left out when empty, so one-turn keys are the same as before history existed
+        identity["history"] = [list(turn) for turn in history]
     return hashlib.sha256(json.dumps(identity, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 

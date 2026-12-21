@@ -174,3 +174,26 @@ def test_openai_key_comes_from_the_environment(monkeypatch: pytest.MonkeyPatch) 
     monkeypatch.setenv("BIAS_BENCH_TEST_KEY", "secret")
     model = OpenAICompatibleModel("m", base_url="http://api.test/v1", api_key_env="BIAS_BENCH_TEST_KEY")
     assert model._client.headers["Authorization"] == "Bearer secret"
+
+
+def test_ollama_sends_earlier_turns_as_chat_history() -> None:
+    sent: list[dict[str, Any]] = []
+    model = OllamaModel("qwen3:8b", client=ollama_server(sent))
+    model.generate(
+        "Your estimate?", GenerationParams(temperature=1.0, seed=1), history=[("Higher or lower than 20?", "higher")]
+    )
+    assert sent[0]["messages"] == [
+        {"role": "user", "content": "Higher or lower than 20?"},
+        {"role": "assistant", "content": "higher"},
+        {"role": "user", "content": "Your estimate?"},
+    ]
+    model.generate("One turn.", GenerationParams(temperature=1.0, seed=1))
+    assert sent[1]["messages"] == [{"role": "user", "content": "One turn."}]
+
+
+def test_fake_model_sees_the_whole_conversation_in_a_later_turn() -> None:
+    model = FakeModel(lambda text: "42" if "assistant: lower" in text else "lower")
+    params = GenerationParams(temperature=1.0, seed=1)
+    assert model.generate("Higher or lower than 80?", params).text == "lower"
+    assert model.generate("Estimate?", params, history=[("Higher or lower than 80?", "lower")]).text == "42"
+    assert model.calls[1].history == (("Higher or lower than 80?", "lower"),)
