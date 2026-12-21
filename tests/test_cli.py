@@ -15,12 +15,12 @@ def test_render_prints_one_prompt_per_condition(capsys: pytest.CaptureFixture[st
     assert captured.out.count("=== isomorph-factory |") == 2
     assert "| gain |" in captured.out and "| loss |" in captured.out
     assert "Reply with only the letter of your choice." in captured.out
-    assert "warning:" in captured.err and "canonical" in captured.err
+    assert captured.err == ""  # every framing variant is complete, so nothing is skipped
 
 
 def test_render_unknown_variant(capsys: pytest.CaptureFixture[str]) -> None:
-    assert main(["render", "framing", "--tasks-dir", str(REPO_TASKS), "--variant", "canonical"]) == 1
-    assert "no runnable variant 'canonical'" in capsys.readouterr().err
+    assert main(["render", "framing", "--tasks-dir", str(REPO_TASKS), "--variant", "no-such-variant"]) == 1
+    assert "no runnable variant 'no-such-variant'" in capsys.readouterr().err
 
 
 def test_validate_repository_tasks(capsys: pytest.CaptureFixture[str]) -> None:
