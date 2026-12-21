@@ -260,5 +260,6 @@ def test_p_certain_by_position(folders: dict[str, Path]) -> None:  # noqa: F811
     assert by_position["gain"]["first"]["n"] + by_position["gain"]["second"]["n"] == 20
     markdown = render_markdown(summary)
     assert "| P(certain), certain shown first [95% CI] | n |" in markdown
+    assert "**Exploratory.** Framing, pooled isomorphs" in markdown
     assert "| r1 | thinker | gain | 1.00 [1.00, 1.00] | 10 | 1.00 [1.00, 1.00] | 10 |" in markdown
     assert "| as humans |" in markdown
