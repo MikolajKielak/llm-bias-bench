@@ -48,6 +48,7 @@ def _human(baseline: dict[str, Any] | None) -> dict[str, Any] | None:
     return {
         "value": value,
         "derived": derived,
+        "by_item": baseline.get("by_item"),
         "detail": baseline.get("detail"),
         "note": baseline.get("note"),
         "normative": baseline.get("normative"),
@@ -175,15 +176,39 @@ def _crt_scope(records: list[dict[str, Any]], *, resamples: int, seed: int) -> d
     }
 
 
-CRT_ALL = "all variants"
+def _wason_scope(records: list[dict[str, Any]], *, resamples: int, seed: int) -> dict[str, Any] | None:
+    """Wason shares (correct set, matching set, other) for one set of records."""
+    conditions, est, observed = _bootstrap_cells(records, row=metrics.wason_indicators, resamples=resamples, seed=seed)
+    everything = np.ones(len(conditions), dtype=bool)
+    return {
+        "calls": {"main": int(observed[:, metrics.TRIAL].sum())},
+        "parse_status": _status_counts(records, ["main"]),
+        "correct": est(lambda t: metrics.share_correct(t, everything)).as_dict(),
+        "matching": est(lambda t: metrics.share_matching(t, everything)).as_dict(),
+        "other": est(lambda t: metrics.other_share(t, everything)).as_dict(),
+        "invalid_rate": {"main": est(lambda t: metrics.invalid_rate(t, everything)).as_dict()},
+    }
+
+
+ALL_VARIANTS = CRT_ALL = "all variants"
 
 
 def _crt(records: list[dict[str, Any]], *, resamples: int, seed: int) -> list[dict[str, Any]]:
-    """Per model: pooled over all variants, per variant kind, per item (its canonical and isomorph), per variant."""
+    return _by_item(records, _crt_scope, resamples=resamples, seed=seed)
+
+
+def _wason(records: list[dict[str, Any]], *, resamples: int, seed: int) -> list[dict[str, Any]]:
+    return _by_item(records, _wason_scope, resamples=resamples, seed=seed)
+
+
+def _by_item(
+    records: list[dict[str, Any]], analyse: Callable[..., dict[str, Any] | None], *, resamples: int, seed: int
+) -> list[dict[str, Any]]:
+    """Per model: pooled over all variants, per variant kind, per item (its canonical and isomorphs), per variant."""
     results = []
     for tag in dict.fromkeys(r["model"]["tag"] for r in records):
         mine = [r for r in records if r["model"]["tag"] == tag]
-        scopes = [(CRT_ALL, "pooled", mine)]
+        scopes = [(ALL_VARIANTS, "pooled", mine)]
         scopes += [(kind, "kind", [r for r in mine if r["variant_kind"] == kind]) for kind in ("canonical", "isomorph")]
         items = dict.fromkeys(r["item"] for r in mine)  # in task-file order
         scopes += [(f"item {item}", "item", [r for r in mine if r["item"] == item]) for item in items]
@@ -201,7 +226,7 @@ def _crt(records: list[dict[str, Any]], *, resamples: int, seed: int) -> list[di
                     "level": level,
                     "variants": sorted({r["variant"] for r in chosen}),
                 }
-                | _crt_scope(chosen, resamples=resamples, seed=seed)  # type: ignore[operator]
+                | analyse(chosen, resamples=resamples, seed=seed)  # type: ignore[operator]
             )
     return results
 
@@ -251,7 +276,7 @@ def _base_rate(records: list[dict[str, Any]], *, resamples: int, seed: int) -> l
 
 
 # task id -> analysis; more come in milestone 5
-ANALYSES = {"framing": _framing, "conjunction": _conjunction, "base_rate": _base_rate, "crt": _crt}
+ANALYSES = {"framing": _framing, "conjunction": _conjunction, "base_rate": _base_rate, "crt": _crt, "wason": _wason}
 
 
 def build_summary(
@@ -299,6 +324,10 @@ def build_summary(
             "base_rate_rule": (
                 f"near = within ±{metrics.BASE_RATE_TOLERANCE:g} percentage points of the normative or the neglect "
                 "answer, boundaries included; fixed before any base-rate data"
+            ),
+            "wason_rule": (
+                "correct = exactly the cards {P, not-Q}; matching = exactly {P, Q}; anything else is other; "
+                "fixed before any Wason data"
             ),
             "crt_rule": (
                 "correct / intuitive = the parsed number equals that answer exactly; anything else is other; "
@@ -457,6 +486,32 @@ def render_markdown(summary: dict[str, Any]) -> str:
             )
         lines.append("")
 
+    wason = [r for r in summary["results"] if r["task"] == "wason"]
+    if wason:
+        human = summary["human_baselines"].get("wason") or {}
+        by_item = human.get("by_item") or {}
+        lines += ["## Wason selection task", ""]
+        lines.append(
+            "Share of valid answers choosing exactly the correct cards {P, not-Q}, exactly the matching cards {P, Q}, "
+            "or another set. The human value (per item) is shown on the item rows."
+        )
+        lines.append("")
+        lines.append(
+            "| run | model | scope | correct [95% CI] | human correct | matching [95% CI] | other "
+            "| invalid rate | valid answers |"
+        )
+        lines.append("|---|---|---|---|---|---|---|---|---|")
+        for r in wason:
+            item = r["scope"].removeprefix("item ") if r["level"] == "item" else None
+            reference = by_item.get(item, {}).get("value") if item else None
+            human_value = "–" if reference is None else f"{reference:.3f}"
+            lines.append(
+                f"| {r['run_id']} | {r['model']} | {r['scope']} | **{_fmt(r['correct'], percent=True)}** "
+                f"| {human_value} | {_fmt(r['matching'], percent=True)} | {_fmt(r['other'], percent=True)} "
+                f"| {_fmt(r['invalid_rate']['main'], percent=True)} | {r['parse_status']['main']['ok']} |"
+            )
+        lines.append("")
+
     pooled = [r for r in summary["results"] if r["scope"] == POOLED and "first_option_share" in r]
     if pooled:
         lines += ["## Position-bias check", ""]
@@ -493,6 +548,8 @@ def render_markdown(summary: dict[str, Any]) -> str:
         lines.append(f"- Base rate: {b['base_rate_rule']}.")
     if crt:
         lines.append(f"- CRT: {b['crt_rule']}.")
+    if wason:
+        lines.append(f"- Wason: {b['wason_rule']}.")
     for item in summary["skipped"]:
         lines.append(f"- Skipped task `{item['task']}` in run `{item['run_id']}`: {item['reason']}.")
     return "\n".join(lines) + "\n"

@@ -83,7 +83,10 @@ def _cmd_render(args: argparse.Namespace) -> int:
             except NotRenderableYet as error:
                 print(f"error: {error}", file=sys.stderr)
                 return 1
-            letters = ", ".join(f"{o.letter} = {o.role}" for o in trial.options) or f"answer in {trial.unit}"
+            if trial.cards:
+                letters = "cards: " + ", ".join(f"{c.label} = {c.role}" for c in trial.cards)
+            else:
+                letters = ", ".join(f"{o.letter} = {o.role}" for o in trial.options) or f"answer in {trial.unit}"
             print(f"=== {variant.id} | {condition} | trial {args.trial} | run seed {args.seed} | {letters} ===")
             print(trial.prompt)
             print()
