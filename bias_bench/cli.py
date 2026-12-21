@@ -8,8 +8,11 @@ import warnings
 from collections.abc import Sequence
 from pathlib import Path
 
-from bias_bench import __version__
-from bias_bench.tasks import Task, TaskFileError, load_task, make_trial
+from bias_bench import __version__, runner
+from bias_bench.cache import DiskCache
+from bias_bench.config import load_config
+from bias_bench.models import ModelError
+from bias_bench.tasks import InvalidFileError, Task, TaskFileError, load_task, make_trial
 
 
 def _use_utf8_output() -> None:
@@ -27,6 +30,10 @@ def _load(path: Path) -> Task:
     for warning in caught:
         print(f"warning: {warning.message}", file=sys.stderr)
     return task
+
+
+def _plain_warning(message: Warning | str, *args: object, **kwargs: object) -> None:
+    print(f"warning: {message}", file=sys.stderr)
 
 
 def _cmd_info(args: argparse.Namespace) -> int:
@@ -78,6 +85,41 @@ def _cmd_render(args: argparse.Namespace) -> int:
     return 0
 
 
+def _print_summary(path: Path) -> None:
+    summaries, unreadable = runner.summarize(path)
+    print(f"\nParse outcomes in {path}:")
+    header = f"{'model':<24}{'calls':>7}{'ok':>7}{'refused':>9}{'unparseable':>13}{'truncated':>11}{'invalid rate':>14}"
+    print(header + f"{'chose first (A)':>18}")
+    for s in summaries:
+        first = f"{s.chose_first}/{s.ok} ({s.chose_first / s.ok:.0%})" if s.ok else "-"
+        counts = f"{s.tag:<24}{s.calls:>7}{s.ok:>7}{s.refused:>9}{s.unparseable:>13}{s.truncated:>11}"
+        print(f"{counts}{s.invalid_rate:>13.1%}{first:>18}")
+    if unreadable:
+        print(f"warning: {unreadable} unreadable line(s) in the file")
+
+
+def _cmd_run(args: argparse.Namespace) -> int:
+    try:
+        config = load_config(args.config)
+        with warnings.catch_warnings():  # restores the normal warning display afterwards
+            warnings.showwarning = _plain_warning
+            path = runner.run(
+                config,
+                tasks_dir=args.tasks_dir,
+                raw_dir=args.raw_dir,
+                cache=DiskCache(args.cache_dir / "calls"),
+                log=print,
+            )
+    except (InvalidFileError, runner.RunError, ModelError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+    except KeyboardInterrupt:
+        print("\ninterrupted: every finished call is saved; run the same command again to resume", file=sys.stderr)
+        return 130
+    _print_summary(path)
+    return 0
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bias-bench", description="Benchmark classic cognitive biases in open LLMs.")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
@@ -98,6 +140,12 @@ def _build_parser() -> argparse.ArgumentParser:
     render.add_argument("--seed", type=int, default=1, help="run seed (default 1)")
     render.add_argument("--trial", type=int, default=0, help="trial index within the cell (default 0)")
     render.set_defaults(handler=_cmd_render)
+
+    run = commands.add_parser("run", parents=[tasks_dir], help="run (or resume) a config and write raw results")
+    run.add_argument("--config", type=Path, required=True, help="run config, e.g. configs/pilot.yaml")
+    run.add_argument("--raw-dir", type=Path, default=Path("results/raw"), help="raw results folder (results/raw)")
+    run.add_argument("--cache-dir", type=Path, default=Path(".cache"), help="call cache folder (.cache)")
+    run.set_defaults(handler=_cmd_run)
     return parser
 
 
