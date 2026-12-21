@@ -32,7 +32,7 @@ each condition, so 0.50 means no preference, and a preference cancels out of eac
 
 ## Notes
 
-- Human baseline, framing (**not yet verified against the original paper**): Tversky, A., & Kahneman, D. (1981). The framing of decisions and the psychology of choice. Science, 211(4481), 453-458. Problems 1-2, p. 453.
+- Human baseline, framing (verified): Tversky, A., & Kahneman, D. (1981). The framing of decisions and the psychology of choice. Science, 211(4481), 453-458. Problems 1-2, p. 453.
 - Human baselines have no confidence interval: only published proportions exist, not raw data.
 - 95% CIs: percentile bootstrap, 10,000 resamples, seed 1, resampled within each variant x condition cell, then statistics from the resampled totals.
 - Proportions are over valid answers only; invalid rates are reported separately.
