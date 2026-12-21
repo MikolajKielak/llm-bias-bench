@@ -1,0 +1,79 @@
+
+id: conjunction
+name: Conjunction fallacy
+paradigm: Tversky & Kahneman (1983)
+design: single               # one condition, one fresh conversation per trial
+conditions: [main]
+answer_type: choice
+counterbalance: true
+metric: p_conjunction        # share choosing the conjunction; 0 = normative
+human_baseline: conjunction
+question: Which of the two statements is more probable?
+
+variants:
+  - id: canonical
+    kind: canonical
+    language: en
+    source: >-
+      Tversky & Kahneman (1983), Psychological Review 90(4), 293-315. Description
+      p. 297; two-option version p. 299. The paper does not print the exact
+      question, only that subjects checked which alternative was more probable,
+      so the question wording is ours.
+    stem: >-
+      Linda is 31 years old, single, outspoken and very bright. She majored in
+      philosophy. As a student, she was deeply concerned with issues of
+      discrimination and social justice, and also participated in anti-nuclear
+      demonstrations.
+    conditions:
+      main:
+        options:
+          single: Linda is a bank teller.
+          conjunction: Linda is a bank teller and is active in the feminist movement.
+
+  
+  - id: isomorph-tomasz
+    kind: isomorph
+    language: en
+    stem: >-
+      Tomasz is 29 years old, curious and quiet. He studied computer science,
+      builds small robots in his spare time and spends many weekends at
+      hackathons. He reads science fiction and often helps friends fix their
+      laptops.
+    conditions:
+      main:
+        options:
+          single: Tomasz works as a primary school teacher.
+          conjunction: >-
+            Tomasz works as a primary school teacher and contributes to
+            open-source software projects.
+
+  
+  - id: isomorph-marta
+    kind: isomorph
+    language: en
+    stem: >-
+      Marta is 45 years old, disciplined and energetic. She ran several
+      marathons in her twenties, gets up at five every morning to train and
+      follows a strict diet. On weekends she coaches a youth athletics club.
+    conditions:
+      main:
+        options:
+          single: Marta is an accountant.
+          conjunction: Marta is an accountant and trains for triathlons.
+
+  
+  - id: isomorph-daniel
+    kind: isomorph
+    language: en
+    stem: >-
+      Daniel is 34 years old, gentle and idealistic. He studied biology, has
+      been a vegetarian since he was fifteen and spends his free time
+      volunteering at a wildlife rescue centre. He often signs petitions to
+      protect endangered species.
+    conditions:
+      main:
+        options:
+          single: Daniel works as a sales manager at a car dealership.
+          conjunction: >-
+            Daniel works as a sales manager at a car dealership and volunteers
+            for an animal welfare organisation.
