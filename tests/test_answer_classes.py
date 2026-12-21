@@ -108,7 +108,7 @@ def test_refusals_are_still_counted() -> None:
 
 
 def test_parse_fields() -> None:
-    fields = parse_fields("choice", "B\n\nBecause.", options=[("A", "certain"), ("B", "risky")])
+    fields = parse_fields("choice", "B\n\nBecause.", options=[("A", "certain", "Sure."), ("B", "risky", "Gamble.")])
     assert fields | {} == {
         "parsed_letter": "B",
         "parsed_role": "risky",
@@ -185,3 +185,81 @@ def test_runner_stores_the_class_and_the_report_shows_both_views(folders: dict[s
     assert markdown.index("## Primary: direct answers only") < markdown.index("## Secondary: direct + reasoned")
     assert "| n gain / loss |" in markdown and "| 20 / 0 |" in markdown and "| 20 / 20 |" in markdown
     assert "parser version 2" in markdown
+
+
+# --- "A) <text>": the letter with exactly the option shown under it (decided on PR #14) ---------------------------
+
+LINDA = {
+    "A": "Linda is a bank teller and is active in the feminist movement.",
+    "B": "Linda is a bank teller.",
+}
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "A) Linda is a bank teller and is active in the feminist movement.",
+        "A. Linda is a bank teller and is active in the feminist movement",  # final full stop optional
+        "a)  LINDA is a bank-teller and is active in the feminist movement.",  # normalised as card labels are
+        "**A) Linda is a bank teller and is active in the feminist movement.**\n\nBecause she was a feminist.",
+    ],
+)
+def test_letter_with_its_own_option_text(reply: str) -> None:
+    parsed = parse_choice(reply, ["A", "B"], LINDA)
+    assert (parsed.status, parsed.letter, parsed.answer_class) == ("ok", "A", "direct")
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "A) Linda is a bank teller.",  # the text of the other option
+        "B) Linda is a bank teller",  # B with its own text (no full stop): valid, B
+        "A) Linda is a bank teller and is active",  # only part of an option
+        "A) Linda is a bank teller and is active in the feminist movement. Definitely.",  # more than the option
+        "A: Linda is a bank teller and is active in the feminist movement.",  # only ")" or "."
+        "C) Linda is a bank teller.",  # a letter that wasn't shown
+    ],
+)
+def test_other_or_partial_text_is_invalid(reply: str) -> None:
+    parsed = parse_choice(reply, ["A", "B"], LINDA)
+    expected = ("ok", "B") if reply.startswith("B)") else ("unparseable", None)
+    assert (parsed.status, parsed.letter) == expected
+
+
+def test_a_shared_prefix_is_not_an_answer() -> None:
+    options = {
+        "A": "Linda is a bank teller and is active in the feminist movement.",
+        "B": "Linda is a bank teller and plays chess.",
+    }
+    assert parse_choice("A) Linda is a bank teller", ["A", "B"], options).status == "unparseable"
+    assert parse_choice("Linda is a bank teller", ["A", "B"], options).status == "unparseable"
+    assert parse_choice("A) Linda is a bank teller.", ["A", "B"]).status == "unparseable"  # no texts given: letter only
+
+
+# --- framing: the direction, and P(certain) by option position ----------------------------------------------------
+
+
+def test_framing_direction() -> None:
+    from bias_bench.report import framing_direction
+
+    assert framing_direction({"value": 0.4, "low": 0.1, "high": 0.6}) == "as humans"
+    assert framing_direction({"value": -0.3, "low": -0.4, "high": -0.1}) == "reversed"
+    assert framing_direction({"value": -0.1, "low": -0.3, "high": 0.1}) == "unclear (CI includes 0)"
+    assert framing_direction({"value": None, "low": None, "high": None}) == "n/a"
+
+
+def test_p_certain_by_position(folders: dict[str, Path]) -> None:  # noqa: F811
+    make_run(folders, {"thinker": thinker})
+    summary = summary_for(folders)
+    secondary = next(r for r in summary["results"] if r["scope"] == POOLED and r["answers"] == "direct+reasoned")
+    by_position = secondary["p_certain_by_position"]
+    assert {frame: {p: v["p_certain"]["value"] for p, v in pos.items()} for frame, pos in by_position.items()} == {
+        "gain": {"first": 1.0, "second": 1.0},
+        "loss": {"first": 0.0, "second": 0.0},
+    }
+    assert by_position["gain"]["first"]["n"] + by_position["gain"]["second"]["n"] == 20
+    markdown = render_markdown(summary)
+    assert "| P(certain), certain shown first [95% CI] | n |" in markdown
+    assert "**Exploratory.** Framing, pooled isomorphs" in markdown
+    assert "| r1 | thinker | gain | 1.00 [1.00, 1.00] | 10 | 1.00 [1.00, 1.00] | 10 |" in markdown
+    assert "| as humans |" in markdown
