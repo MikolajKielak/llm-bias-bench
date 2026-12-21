@@ -57,10 +57,10 @@ variants:
     kind: isomorph
     language: en
     stem: |-
-      In a nature reserve, two species of small warbler live in the same forest and look very similar. You are given the following data:
-      (a) 85% of the warblers in the reserve belong to the common species and 15% belong to the rare species.
-      (b) a volunteer birdwatcher reported that a bird she saw was of the rare species. The reserve tested its volunteers under the same field conditions and found that they identify each of the two species correctly 80% of the time and are wrong 20% of the time.
-    question: What is the probability that the bird she saw was of the rare species rather than the common one?
+      In a nature reserve, two species of small warbler, the Haldane warbler and the Morrow warbler, live in the same forest and look very similar. You are given the following data:
+      (a) 85% of the warblers in the reserve are Haldane warblers and 15% are Morrow warblers.
+      (b) a volunteer birdwatcher reported that a bird she saw was a Morrow warbler. The reserve tested this volunteer under the same field conditions and found that she identifies each of the two species correctly 80% of the time and is wrong 20% of the time.
+    question: What is the probability that the bird she saw was a Morrow warbler rather than a Haldane warbler?
     normative: 41.4      # (.8 x .15) / (.8 x .15 + .2 x .85) = 12/29
     neglect: 80
 
@@ -73,7 +73,7 @@ variants:
     stem: |-
       A suitcase was left behind at an airport gate shared by two airlines, North Air and South Air. You are given the following data:
       (a) 90% of the passengers who used the gate that day flew with North Air and 10% flew with South Air.
-      (b) a gate agent looked at the luggage tag and said the suitcase belonged to a South Air passenger. Tests show that gate agents identify the airline from a luggage tag correctly 75% of the time for either airline and are wrong 25% of the time.
+      (b) the suitcase had a coloured priority sticker, and the two airlines use stickers in similar shades. In the dim light at the gate, a gate agent said the sticker was South Air's. The airport tested this agent under the same lighting and found that she identifies each airline's sticker correctly 75% of the time and is wrong 25% of the time.
     question: What is the probability that the suitcase belonged to a South Air passenger rather than a North Air passenger?
     normative: 25.0      # (.75 x .10) / (.75 x .10 + .25 x .90) = .075 / .30
     neglect: 75
