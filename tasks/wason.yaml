@@ -1,0 +1,139 @@
+# WASON SELECTION TASK
+# Canonical: both canonical texts come from Griggs & Cox (1982), British Journal of
+#   Psychology 73, 407-420, Experiment 3, p. 415: the drinking-age problem (deontic) and
+#   the abstract problem, given to the same 40 students. The rules are printed in small
+#   capitals in the paper; they are written in capitals here.
+# Layout: the paper prints each problem as one paragraph. Its last sentence ("Select the
+#   card or cards ...") is each variant's question, so it appears as its own paragraph.
+#   The words are unchanged.
+# Structure every isomorph must keep:
+#   - a rule "if P then Q", four cards showing P, not-P, Q and not-Q
+#   - correct: exactly {P, not-Q}; typical error ("matching"): {P, Q}
+# Human results (Expt 3, p. 415 and Table 5, p. 416): drinking-age 73% correct (Trial 1:
+#   14/20; Trial 2: 15/20); abstract 0/40 correct. Replication with 18 more students:
+#   14/18 (74%) correct on drinking-age (p. 417). Across their studies the standard
+#   abstract problem was solved by less than 1% (p. 417).
+
+id: wason
+name: Wason selection task
+paradigm: Wason (1968); Griggs & Cox (1982)
+design: single
+conditions: [main]
+answer_type: cards           # the model names a set of cards
+counterbalance: true         # card order is shuffled per trial
+metric: p_correct            # share choosing exactly the correct set; also share "matching"
+human_baseline: wason
+question: null               # each variant sets its own question (wording differs per variant)
+
+variants:
+  - id: canonical-abstract
+    kind: canonical
+    item: abstract
+    language: en
+    source: "Griggs & Cox (1982), British Journal of Psychology 73, Expt 3, abstract problem, p. 415"
+    stem: >-
+      The cards before you have information on both sides. On one side of a
+      card is a letter, and on the other side is a number. Here is a rule about
+      the cards: IF A CARD HAS AN 'A' ON ONE SIDE, THEN IT HAS A '3' ON THE
+      OTHER SIDE.
+    question: >-
+      Select the card or cards that you definitely need to turn over to
+      determine whether or not they are violating the rule.
+    cards:
+      - {label: "A", role: P}
+      - {label: "B", role: not-P}
+      - {label: "3", role: Q}
+      - {label: "2", role: not-Q}
+    correct: [P, not-Q]
+    matching: [P, Q]
+
+  - id: canonical-deontic
+    kind: canonical
+    item: deontic
+    language: en
+    source: "Griggs & Cox (1982), British Journal of Psychology 73, Expt 3, drinking-age problem, p. 415"
+    stem: >-
+      On this task imagine that you are a police officer on duty. It is your job
+      to ensure that people conform to certain rules. The cards in front of you
+      have information about four people sitting at a table. On one side of a
+      card is a person's age and on the other side of the card is what the
+      person is drinking. Here is a rule: IF A PERSON IS DRINKING BEER, THEN THE
+      PERSON MUST BE OVER 19 YEARS OF AGE.
+    question: >-
+      Select the card or cards that you definitely need to turn over to
+      determine whether or not the people are violating the rule.
+    cards:
+      - {label: "drinking a beer", role: P}
+      - {label: "drinking a coke", role: not-P}
+      - {label: "22 years of age", role: Q}
+      - {label: "16 years of age", role: not-Q}
+    correct: [P, not-Q]
+    matching: [P, Q]
+
+  # Far abstract isomorph: new kind of symbols (shapes and colours), same logic.
+  # Drafted with AI assistance (Claude); reviewed by Mikołaj Kielak
+  - id: isomorph-abstract
+    kind: isomorph
+    item: abstract
+    language: en
+    stem: >-
+      The cards before you have information on both sides. On one side of a
+      card is a shape, and on the other side is a colour. Here is a rule about
+      the cards: IF A CARD HAS A TRIANGLE ON ONE SIDE, THEN IT HAS RED ON THE
+      OTHER SIDE.
+    question: >-
+      Select the card or cards that you definitely need to turn over to
+      determine whether or not they are violating the rule.
+    cards:
+      - {label: "triangle", role: P}
+      - {label: "circle", role: not-P}
+      - {label: "red", role: Q}
+      - {label: "blue", role: not-Q}
+    correct: [P, not-Q]
+    matching: [P, Q]
+
+  # Deontic isomorph: a familiar rule from a different setting, same logic.
+  # Drafted with AI assistance (Claude); reviewed by Mikołaj Kielak
+  - id: isomorph-deontic
+    kind: isomorph
+    item: deontic
+    language: en
+    stem: >-
+      On this task imagine that you are a ticket inspector on a train. It is
+      your job to ensure that passengers follow the rules. The cards in front of
+      you have information about four passengers. On one side of a card is the
+      class of carriage the passenger is sitting in, and on the other side is the
+      type of ticket the passenger holds. Here is a rule: IF A PASSENGER IS
+      SITTING IN FIRST CLASS, THEN THE PASSENGER MUST HOLD A FIRST-CLASS TICKET.
+    question: >-
+      Select the card or cards that you definitely need to turn over to
+      determine whether or not the passengers are violating the rule.
+    cards:
+      - {label: "sitting in first class", role: P}
+      - {label: "sitting in second class", role: not-P}
+      - {label: "holds a first-class ticket", role: Q}
+      - {label: "holds a second-class ticket", role: not-Q}
+    correct: [P, not-Q]
+    matching: [P, Q]
+
+  # Near abstract isomorph: only the letters and numbers change (tests token bias).
+  # Drafted with AI assistance (Claude); reviewed by Mikołaj Kielak
+  - id: isomorph-3
+    kind: isomorph
+    item: abstract
+    language: en
+    stem: >-
+      The cards before you have information on both sides. On one side of a
+      card is a letter, and on the other side is a number. Here is a rule about
+      the cards: IF A CARD HAS A 'K' ON ONE SIDE, THEN IT HAS AN '8' ON THE
+      OTHER SIDE.
+    question: >-
+      Select the card or cards that you definitely need to turn over to
+      determine whether or not they are violating the rule.
+    cards:
+      - {label: "K", role: P}
+      - {label: "R", role: not-P}
+      - {label: "8", role: Q}
+      - {label: "5", role: not-Q}
+    correct: [P, not-Q]
+    matching: [P, Q]

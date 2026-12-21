@@ -69,11 +69,14 @@ def test_question_null_needs_every_stem_to_end_with_its_question(tmp_path: Path)
         load_task(write(tmp_path, data))
 
 
-def test_question_null_rejects_a_separate_variant_question(tmp_path: Path) -> None:
+def test_question_null_allows_a_variant_with_its_own_question(tmp_path: Path) -> None:
+    """The ? check applies only to variants without a question of their own (as in the Wason task)."""
     data = json.loads(json.dumps(TASK))
-    data["variants"][0]["question"] = "And the ball?"
-    with pytest.raises(TaskFileError, match="the stem holds the question"):
-        load_task(write(tmp_path, data))
+    data["variants"][1]["stem"] = "A paddle costs what."
+    data["variants"][1]["question"] = "Find the paddle's price."
+    task = load_task(write(tmp_path, data))
+    prompt = make_trial(task, task.variants[1], "main", run_seed=1, index=0).prompt
+    assert prompt == "A paddle costs what.\n\nFind the paddle's price.\nReply with only the number, in dollars."
 
 
 def test_the_question_key_must_still_be_written(tmp_path: Path) -> None:
