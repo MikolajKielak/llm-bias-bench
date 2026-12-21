@@ -9,7 +9,7 @@ framing:
     gain_frame: {n: 152, p_certain: 0.72}
     loss_frame: {n: 155, p_certain: 0.22}   # 78% chose the risky option
   citation: "Tversky, A., & Kahneman, D. (1981). The framing of decisions and the psychology of choice. Science, 211(4481), 453-458. Problems 1-2, p. 453."
-  checked_by: "TODO: your initials and date, after reading the original"
+  checked_by: "MK, 2026-12-21"
 
 conjunction:
   metric: p_conjunction
