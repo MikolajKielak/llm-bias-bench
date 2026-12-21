@@ -52,7 +52,7 @@ variants:
     neglect: 80
 
   # Same numbers as the canonical, new story.
-  
+
   - id: isomorph-warblers
     kind: isomorph
     language: en
@@ -66,7 +66,7 @@ variants:
 
   # NEW numbers (90/10, 75%): tests whether models only recall "about .41" for the
   # famous numbers.
-  
+
   - id: isomorph-suitcase
     kind: isomorph
     language: en
