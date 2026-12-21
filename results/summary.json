@@ -9,6 +9,7 @@
     "proportions": "over valid answers only; invalid rates are reported separately",
     "flag": "invalid_rate.flag is true when the 95% CI of (gain - loss) invalid rate excludes 0",
     "base_rate_rule": "near = within ±5 percentage points of the normative or the neglect answer, boundaries included; fixed before any base-rate data",
+    "anchoring_rule": "index = (median estimate, high anchor - median estimate, low anchor) / (high - low anchor), over trials with a valid estimate; CI from 10,000 resamples within each condition; pooled = mean of per-variant indexes",
     "wason_rule": "correct = exactly the cards {P, not-Q}; matching = exactly {P, Q}; anything else is other; fixed before any Wason data",
     "crt_rule": "correct / intuitive = the parsed number equals that answer exactly; anything else is other; fixed before any CRT data"
   },
@@ -110,6 +111,17 @@
       "citation": "Griggs & Cox (1982), British Journal of Psychology 73, Expt 3, p. 415 and Table 5, p. 416",
       "checked_by": "MK, 2026-12-21",
       "verified": true
+    },
+    "anchoring": {
+      "value": null,
+      "derived": null,
+      "by_item": null,
+      "detail": null,
+      "note": null,
+      "normative": null,
+      "citation": "TODO",
+      "checked_by": null,
+      "verified": false
     }
   },
   "results": [

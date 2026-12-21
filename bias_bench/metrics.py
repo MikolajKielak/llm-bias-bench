@@ -190,3 +190,38 @@ def mean_selection_rate(totals: np.ndarray, cells: np.ndarray) -> np.ndarray:
     chosen = totals[..., cells, :].sum(axis=-2)
     selected = chosen[..., VALID + 1 : VALID + 1 + CARD_POSITIONS].sum(axis=-1)
     return selected / (CARD_POSITIONS * chosen[..., VALID])
+
+
+# --- anchoring --------------------------------------------------------------------------------------------------
+# Index (Jacowitz & Kahneman, 1995), decided by Mikołaj: (median estimate, high anchor - median estimate, low anchor)
+# / (high anchor - low anchor), over trials with a valid estimate. Rows below are per trial (both turns joined):
+# [1, valid estimate, estimate equals the anchor, valid turn 1 and valid estimate, estimate on the opposite side
+# from the model's own turn-1 answer].
+AT_ANCHOR, BOTH_VALID, OPPOSITE = 2, 3, 4
+
+
+def anchoring_index(median_low: float, median_high: float, anchor_low: float, anchor_high: float) -> float:
+    return (median_high - median_low) / (anchor_high - anchor_low)
+
+
+def anchoring_indicators(trial: dict[str, Any]) -> list[int]:
+    """One joined anchoring trial -> [1, valid estimate, estimate = anchor, both turns valid, opposite side].
+
+    "Opposite side": turn 1 said "higher" but the estimate is below the anchor, or "lower" but above it. An estimate
+    equal to the anchor is on neither side.
+    """
+    valid = trial["parse_status"] == "ok"
+    estimate, anchor, direction = trial["parsed_value"], trial["anchor"], trial["direction"]
+    both = valid and trial["direction_status"] == "ok"
+    opposite = both and ((direction == "higher" and estimate < anchor) or (direction == "lower" and estimate > anchor))
+    return [1, int(valid), int(valid and equals(estimate, anchor)), int(both), int(opposite)]
+
+
+def share_at_anchor(totals: np.ndarray, cells: np.ndarray) -> np.ndarray:
+    """Share of valid estimates exactly equal to the anchor shown."""
+    return _ratio(totals, cells, AT_ANCHOR, VALID)
+
+
+def share_opposite(totals: np.ndarray, cells: np.ndarray) -> np.ndarray:
+    """Among trials with both turns valid: share whose estimate contradicts the model's own higher/lower answer."""
+    return _ratio(totals, cells, OPPOSITE, BOTH_VALID)
