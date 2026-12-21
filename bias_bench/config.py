@@ -1,7 +1,7 @@
 """Run configuration files (``configs/*.yaml``)."""
 
 from pathlib import Path
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
@@ -35,7 +35,8 @@ class ModelConfig(_Strict):
 
 class RunConfig(_Strict):
     run_id: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
-    tasks: list[str] = Field(min_length=1)
+    # Plain task ids only (a file name in tasks/, without .yaml), so a config can't point into tasks/drafts/.
+    tasks: list[Annotated[str, Field(pattern=r"^[a-z0-9_]+$")]] = Field(min_length=1)
     n: int = Field(ge=1)  # trials per model x variant x condition
     seed: int
     temperature: float = Field(ge=0)

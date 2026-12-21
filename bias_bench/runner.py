@@ -14,6 +14,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from pydantic_core import to_json
+
 from bias_bench import __version__
 from bias_bench.cache import DiskCache, cache_key
 from bias_bench.config import ModelConfig, RunConfig
@@ -38,7 +40,9 @@ def config_hash(config: RunConfig) -> str:
 
 
 def task_hash(task: Task) -> str:
-    return _hash(task.model_dump_json())
+    """Hash of the task's content. Schema fields added later don't change it while empty, so an unchanged task file
+    keeps the hash recorded in older raw data."""
+    return _hash(to_json(task.hash_payload()).decode())
 
 
 def build_model(spec: ModelConfig) -> Model:

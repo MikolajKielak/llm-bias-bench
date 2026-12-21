@@ -3,6 +3,7 @@
 import argparse
 import io
 import platform
+import re
 import sys
 import warnings
 from collections.abc import Sequence
@@ -12,7 +13,7 @@ from bias_bench import __version__, runner
 from bias_bench.cache import DiskCache
 from bias_bench.config import load_config
 from bias_bench.models import ModelError
-from bias_bench.tasks import InvalidFileError, Task, TaskFileError, load_task, make_trial
+from bias_bench.tasks import InvalidFileError, NotRenderableYet, Task, TaskFileError, load_task, make_trial
 
 
 def _use_utf8_output() -> None:
@@ -60,7 +61,7 @@ def _cmd_validate(args: argparse.Namespace) -> int:
 
 def _cmd_render(args: argparse.Namespace) -> int:
     path = args.tasks_dir / f"{args.task}.yaml"
-    if not path.is_file():
+    if not re.fullmatch(r"[a-z0-9_]+", args.task) or not path.is_file():
         print(f"error: no task file {path}", file=sys.stderr)
         return 1
     try:
@@ -77,7 +78,11 @@ def _cmd_render(args: argparse.Namespace) -> int:
             return 1
     for variant in variants:
         for condition in task.conditions:
-            trial = make_trial(task, variant, condition, run_seed=args.seed, index=args.trial)
+            try:
+                trial = make_trial(task, variant, condition, run_seed=args.seed, index=args.trial)
+            except NotRenderableYet as error:
+                print(f"error: {error}", file=sys.stderr)
+                return 1
             letters = ", ".join(f"{o.letter} = {o.role}" for o in trial.options)
             print(f"=== {variant.id} | {condition} | trial {args.trial} | run seed {args.seed} | {letters} ===")
             print(trial.prompt)
