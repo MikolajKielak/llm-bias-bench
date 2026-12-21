@@ -15,7 +15,7 @@ from bias_bench.cache import DiskCache, cache_key
 from bias_bench.config import ModelConfig, RunConfig
 from bias_bench.models import FakeModel, GenerationParams, Model
 from bias_bench.parse import parse_direction
-from bias_bench.report import ALL_VARIANTS, build_summary, render_markdown
+from bias_bench.report import ALL_VARIANTS, build_summary, high_estimates, render_markdown
 from bias_bench.runner import run
 from bias_bench.tasks import turn_seed
 
@@ -279,17 +279,29 @@ def test_opposite_side_and_the_index_over_valid_turn_1(summary: dict[str, Any]) 
     }
 
 
+def test_high_estimates_include_90() -> None:
+    assert high_estimates([10, 89.9, 90, 100]) == {"count": 2, "n": 4}
+    assert high_estimates([]) == {"count": 0, "n": 0}
+
+
+def test_estimates_at_or_above_90(summary: dict[str, Any]) -> None:
+    copier = result(summary, "copier", "canonical-un")  # copies the anchors 10 and 65
+    assert copier["estimates_90_or_above"] == {"low": {"count": 0, "n": 4}, "high": {"count": 0, "n": 4}}
+    high = result(summary, "copier", "isomorph-trees")["estimates_90_or_above"]  # anchors 20 and 80
+    assert high == {"low": {"count": 0, "n": 4}, "high": {"count": 0, "n": 4}}
+
+
 def test_markdown_section(summary: dict[str, Any]) -> None:
     markdown = render_markdown(summary)
     assert "## Anchoring" in markdown
     assert "| a1 | copier | all variants | **1.00 [1.00, 1.00]** | 0.36 |" in markdown
     assert (
-        "| a1 | steady | canonical-un | low 10, high 65 | low: 50 [50, 50]; high: 50 [50, 50] | low 4, high 4 | 28 |"
-        in markdown
+        "| a1 | steady | canonical-un | low 10, high 65 | low: 50 [50, 50]; high: 50 [50, 50] | low 4, high 4 "
+        "| low 0/4 (0%), high 0/4 (0%) | 28 |" in markdown
     )
     assert (
-        "| a1 | steady | isomorph-trees | low 20, high 80 | low: 50 [50, 50]; high: 50 [50, 50] | low 4, high 4 | – |"
-        in markdown
+        "| a1 | steady | isomorph-trees | low 20, high 80 | low: 50 [50, 50]; high: 50 [50, 50] | low 4, high 4 "
+        "| low 0/4 (0%), high 0/4 (0%) | – |" in markdown
     )
     assert "| a1 | contrarian | all variants | **1.00 [1.00, 1.00]** | 0.36 | undefined (canonical-un) |" in markdown
     assert "pooled = mean of per-variant indexes" in markdown
