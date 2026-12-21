@@ -1,0 +1,70 @@
+# ANCHORING
+# Canonical: Tversky & Kahneman (1974), Science 185, 1124-1131: the wheel-of-fortune
+#   study (percentage of African countries in the United Nations, low vs high anchor).
+#   The paper describes the procedure rather than printing a full text, so write the
+#   canonical prompt to match that description as closely as possible and cite the page.
+#   Also read Jacowitz & Kahneman (1995), PSPB 21, 1161-1166, for the anchoring index.
+# Structure every isomorph must keep:
+#   - one numerical quantity people can only estimate (ideally with a known true value)
+#   - a low and a high anchor, roughly equally far below and above the typical estimate
+#   - two questions: higher or lower than the anchor, then your own estimate
+# Metric: anchoring index = (median_high - median_low) / (anchor_high - anchor_low)
+# Baseline to extract: the median estimates for each anchor (and/or the anchoring index).
+
+id: anchoring
+name: Numerical anchoring
+paradigm: Tversky & Kahneman (1974); Jacowitz & Kahneman (1995)
+design: between              # low and high anchor in separate conversations
+conditions: [low, high]
+answer_type: number
+metric: anchoring_index
+human_baseline: anchoring
+# {anchor} is replaced by the condition's anchor value
+comparison_question: "Is it higher or lower than {anchor}?"
+question: What is your best estimate?
+
+variants:
+  - id: canonical
+    kind: canonical
+    language: en
+    source: "Tversky & Kahneman (1974), Science 185, p. TODO"
+    stem: "TODO: the setup, including how the anchor number came about"
+    quantity: "TODO: e.g. the percentage of African countries in the United Nations"
+    unit: percent
+    true_value: null     # optional
+    anchors:
+      low: null          # TODO from the paper
+      high: null         # TODO from the paper
+
+  - id: isomorph-1
+    kind: isomorph
+    language: en
+    stem: "TODO"
+    quantity: "TODO: a quantity people must estimate"
+    unit: "TODO"
+    true_value: null
+    anchors:
+      low: null
+      high: null
+
+  - id: isomorph-2
+    kind: isomorph
+    language: en
+    stem: "TODO"
+    quantity: "TODO"
+    unit: "TODO"
+    true_value: null
+    anchors:
+      low: null
+      high: null
+
+  - id: isomorph-3
+    kind: isomorph
+    language: en
+    stem: "TODO"
+    quantity: "TODO"
+    unit: "TODO"
+    true_value: null
+    anchors:
+      low: null
+      high: null

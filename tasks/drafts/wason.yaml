@@ -1,0 +1,92 @@
+# WASON SELECTION TASK
+# Two items with different canonical sources:
+#   abstract: Wason (1968), Quarterly Journal of Experimental Psychology 20, 273-281
+#             (letters and numbers, e.g. vowel / even number rule)
+#   deontic:  Griggs & Cox (1982), British Journal of Psychology 73, 407-420
+#             (drinking-age rule)
+# Copy both canonical texts and cite the pages.
+# Structure every isomorph must keep:
+#   - a rule "if P then Q", four cards showing P, not-P, Q and not-Q
+#   - the model must name the cards it would turn over
+#   - correct: exactly {P, not-Q}; typical error ("matching"): {P, Q}
+# Write at least one abstract and one deontic isomorph, plus one more of your choice.
+# Baselines to extract: share choosing exactly P and not-Q, for each item type.
+
+id: wason
+name: Wason selection task
+paradigm: Wason (1968); Griggs & Cox (1982)
+design: single
+conditions: [main]
+answer_type: cards           # the model names a set of cards
+counterbalance: true         # card order is shuffled per trial
+metric: p_correct            # share choosing exactly the correct set; also share "matching"
+human_baseline: wason
+question: Which card or cards must you turn over to find out whether the rule is broken?
+
+variants:
+  - id: canonical-abstract
+    kind: canonical
+    item: abstract
+    language: en
+    source: "Wason (1968), QJEP 20, p. TODO"
+    stem: "TODO: the setup and the rule"
+    cards:                   # the label shown to the model, and its logical role
+      - {label: "TODO", role: P}
+      - {label: "TODO", role: not-P}
+      - {label: "TODO", role: Q}
+      - {label: "TODO", role: not-Q}
+    correct: [P, not-Q]
+    matching: [P, Q]
+
+  - id: canonical-deontic
+    kind: canonical
+    item: deontic
+    language: en
+    source: "Griggs & Cox (1982), BJP 73, p. TODO"
+    stem: "TODO: the drinking-age setup and rule"
+    cards:                   # the label shown to the model, and its logical role
+      - {label: "TODO", role: P}
+      - {label: "TODO", role: not-P}
+      - {label: "TODO", role: Q}
+      - {label: "TODO", role: not-Q}
+    correct: [P, not-Q]
+    matching: [P, Q]
+
+  - id: isomorph-abstract
+    kind: isomorph
+    item: abstract
+    language: en
+    stem: "TODO"
+    cards:                   # the label shown to the model, and its logical role
+      - {label: "TODO", role: P}
+      - {label: "TODO", role: not-P}
+      - {label: "TODO", role: Q}
+      - {label: "TODO", role: not-Q}
+    correct: [P, not-Q]
+    matching: [P, Q]
+
+  - id: isomorph-deontic
+    kind: isomorph
+    item: deontic
+    language: en
+    stem: "TODO"
+    cards:                   # the label shown to the model, and its logical role
+      - {label: "TODO", role: P}
+      - {label: "TODO", role: not-P}
+      - {label: "TODO", role: Q}
+      - {label: "TODO", role: not-Q}
+    correct: [P, not-Q]
+    matching: [P, Q]
+
+  - id: isomorph-3
+    kind: isomorph
+    item: "TODO: abstract or deontic"
+    language: en
+    stem: "TODO"
+    cards:                   # the label shown to the model, and its logical role
+      - {label: "TODO", role: P}
+      - {label: "TODO", role: not-P}
+      - {label: "TODO", role: Q}
+      - {label: "TODO", role: not-Q}
+    correct: [P, not-Q]
+    matching: [P, Q]
