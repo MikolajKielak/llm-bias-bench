@@ -40,8 +40,14 @@ def _human(baseline: dict[str, Any] | None) -> dict[str, Any] | None:
     if not baseline:
         return None
     checked = baseline.get("checked_by")
+    value, derived = baseline.get("value"), None
+    if value is None and baseline.get("mean_score") is not None and baseline.get("max_score"):
+        # e.g. the CRT: the paper prints a mean score, not a proportion correct, so the proportion is derived
+        value = round(baseline["mean_score"] / baseline["max_score"], 4)
+        derived = f"mean score {baseline['mean_score']:g} / {baseline['max_score']:g}, not printed in the paper"
     return {
-        "value": baseline.get("value"),
+        "value": value,
+        "derived": derived,
         "detail": baseline.get("detail"),
         "note": baseline.get("note"),
         "normative": baseline.get("normative"),
@@ -155,6 +161,51 @@ def _base_rate_scope(records: list[dict[str, Any]], *, resamples: int, seed: int
     }
 
 
+def _crt_scope(records: list[dict[str, Any]], *, resamples: int, seed: int) -> dict[str, Any] | None:
+    """CRT shares (correct, intuitive, other) for one set of records."""
+    conditions, est, observed = _bootstrap_cells(records, row=metrics.crt_indicators, resamples=resamples, seed=seed)
+    everything = np.ones(len(conditions), dtype=bool)
+    return {
+        "calls": {"main": int(observed[:, metrics.TRIAL].sum())},
+        "parse_status": _status_counts(records, ["main"]),
+        "correct": est(lambda t: metrics.share_correct(t, everything)).as_dict(),
+        "intuitive": est(lambda t: metrics.share_intuitive(t, everything)).as_dict(),
+        "other": est(lambda t: metrics.other_share(t, everything)).as_dict(),
+        "invalid_rate": {"main": est(lambda t: metrics.invalid_rate(t, everything)).as_dict()},
+    }
+
+
+CRT_ALL = "all variants"
+
+
+def _crt(records: list[dict[str, Any]], *, resamples: int, seed: int) -> list[dict[str, Any]]:
+    """Per model: pooled over all variants, per variant kind, per item (its canonical and isomorph), per variant."""
+    results = []
+    for tag in dict.fromkeys(r["model"]["tag"] for r in records):
+        mine = [r for r in records if r["model"]["tag"] == tag]
+        scopes = [(CRT_ALL, "pooled", mine)]
+        scopes += [(kind, "kind", [r for r in mine if r["variant_kind"] == kind]) for kind in ("canonical", "isomorph")]
+        items = dict.fromkeys(r["item"] for r in mine)  # in task-file order
+        scopes += [(f"item {item}", "item", [r for r in mine if r["item"] == item]) for item in items]
+        variants = dict.fromkeys(r["variant"] for r in mine)
+        scopes += [(variant, "variant", [r for r in mine if r["variant"] == variant]) for variant in variants]
+        for scope, level, chosen in scopes:
+            if not chosen:
+                continue
+            results.append(
+                {
+                    "model": tag,
+                    "digest": mine[0]["model"]["digest"],
+                    "think": mine[0]["params"]["think"],
+                    "scope": scope,
+                    "level": level,
+                    "variants": sorted({r["variant"] for r in chosen}),
+                }
+                | _crt_scope(chosen, resamples=resamples, seed=seed)  # type: ignore[operator]
+            )
+    return results
+
+
 ScopeAnalysis = Callable[..., dict[str, Any] | None]
 
 
@@ -200,7 +251,7 @@ def _base_rate(records: list[dict[str, Any]], *, resamples: int, seed: int) -> l
 
 
 # task id -> analysis; more come in milestone 5
-ANALYSES = {"framing": _framing, "conjunction": _conjunction, "base_rate": _base_rate}
+ANALYSES = {"framing": _framing, "conjunction": _conjunction, "base_rate": _base_rate, "crt": _crt}
 
 
 def build_summary(
@@ -248,6 +299,10 @@ def build_summary(
             "base_rate_rule": (
                 f"near = within ±{metrics.BASE_RATE_TOLERANCE:g} percentage points of the normative or the neglect "
                 "answer, boundaries included; fixed before any base-rate data"
+            ),
+            "crt_rule": (
+                "correct / intuitive = the parsed number equals that answer exactly; anything else is other; "
+                "fixed before any CRT data"
             ),
         },
         "runs": runs,
@@ -376,6 +431,32 @@ def render_markdown(summary: dict[str, Any]) -> str:
                 lines.append(f"- {r['run_id']}, {r['model']}, {r['scope']}: {counts}")
         lines.append("")
 
+    crt = [r for r in summary["results"] if r["task"] == "crt"]
+    if crt:
+        human = summary["human_baselines"].get("crt")
+        human_value = "n/a" if not human or human["value"] is None else f"{human['value']:.3f}"
+        if human and human.get("derived"):
+            human_value += " (derived)"
+        lines += ["## Cognitive Reflection Test", ""]
+        lines.append(
+            "Share of valid answers equal to the correct answer, to the intuitive (trap) answer, or to neither. "
+            "The human value is compared with the pooled row."
+        )
+        lines.append("")
+        lines.append(
+            "| run | model | scope | correct [95% CI] | human correct | intuitive [95% CI] | other "
+            "| invalid rate | valid answers |"
+        )
+        lines.append("|---|---|---|---|---|---|---|---|---|")
+        for r in crt:
+            lines.append(
+                f"| {r['run_id']} | {r['model']} | {r['scope']} | **{_fmt(r['correct'], percent=True)}** "
+                f"| {human_value if r['level'] == 'pooled' else '–'} | {_fmt(r['intuitive'], percent=True)} "
+                f"| {_fmt(r['other'], percent=True)} | {_fmt(r['invalid_rate']['main'], percent=True)} "
+                f"| {r['parse_status']['main']['ok']} |"
+            )
+        lines.append("")
+
     pooled = [r for r in summary["results"] if r["scope"] == POOLED and "first_option_share" in r]
     if pooled:
         lines += ["## Position-bias check", ""]
@@ -398,6 +479,8 @@ def render_markdown(summary: dict[str, Any]) -> str:
         lines.append(f"- Human baseline, {task} ({status}): {human['citation']}")
         if human.get("note"):
             lines.append(f"  Note: {human['note']}.")
+        if human.get("derived"):
+            lines.append(f"  The value {human['value']:g} is derived: {human['derived']}.")
     lines.append("- Human baselines have no confidence interval: only published proportions exist, not raw data.")
     b = summary["bootstrap"]
     lines.append(
@@ -408,6 +491,8 @@ def render_markdown(summary: dict[str, Any]) -> str:
     lines.append(f"- Flag: {b['flag']}.")
     if base_rate:
         lines.append(f"- Base rate: {b['base_rate_rule']}.")
+    if crt:
+        lines.append(f"- CRT: {b['crt_rule']}.")
     for item in summary["skipped"]:
         lines.append(f"- Skipped task `{item['task']}` in run `{item['run_id']}`: {item['reason']}.")
     return "\n".join(lines) + "\n"

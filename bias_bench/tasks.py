@@ -185,7 +185,8 @@ class Task(_Strict):
     human_baseline: str | None = None
     unit: str | None = None  # default unit for every variant (number tasks)
     comparison_question: str | None = None  # anchoring: asked before the question; {anchor} is the anchor value
-    question: str = Field(min_length=1)
+    # null only when every variant's stem ends with its own question (as in the CRT); the key must still be written
+    question: str | None = Field(min_length=1)
     variants: list[Variant] = Field(min_length=1)
 
     # Fields added after the first raw runs. While empty, they are left out of the task hash, so a task file whose
@@ -289,7 +290,8 @@ class Task(_Strict):
             )
         return problems
 
-    def effective_question(self, variant: Variant) -> str:
+    def effective_question(self, variant: Variant) -> str | None:
+        """The question shown after the stem, or None when the stem contains its own question."""
         return variant.question or self.question
 
     def effective_unit(self, variant: Variant) -> str | None:
@@ -298,7 +300,8 @@ class Task(_Strict):
     def incomplete_reasons(self, variant: Variant) -> list[str]:
         """Why a variant can't run yet: TODO text, or a required value still empty. Empty list = ready."""
         reasons = []
-        texts = variant.texts() + [self.effective_question(variant)]
+        question = self.effective_question(variant)
+        texts = variant.texts() + ([question] if question else [])
         texts += [x for x in (self.unit, self.comparison_question) if x]
         if any(TODO_MARKER in text for text in texts):
             reasons.append(f"its text still contains {TODO_MARKER}")
@@ -314,6 +317,11 @@ class Task(_Strict):
     def content_problems(self, variant: Variant) -> list[str]:
         """Checks that only make sense once a variant is complete (they would fire on template placeholders)."""
         problems = []
+        if self.question is None:
+            if variant.question is not None:
+                problems.append("the task has question: null, so the stem holds the question; remove the variant's")
+            if not variant.stem.strip().endswith("?"):
+                problems.append("the task has question: null, so the stem must end with its own question (a '?')")
         if self.metric == "crt_scores" and variant.correct == variant.intuitive:
             problems.append("correct and intuitive answers are the same, so the item has no trap")
         if self.metric == "base_rate_scores" and self.effective_unit(variant) == "percent":
@@ -535,11 +543,18 @@ class NotRenderableYet(NotImplementedError):
 
 
 def render_prompt(task: Task, variant: Variant, options: tuple[RenderedOption, ...]) -> str:
-    """Story, blank line, lettered options (choice tasks only) and blank line, question, then the fixed instruction."""
+    """Story, blank line, lettered options (choice tasks only) and blank line, question, then the fixed instruction.
+
+    When the task has no separate question (the stem ends with its own), the instruction follows the stem directly.
+    """
     parts = [variant.stem.strip()]
     if options:
         parts.append("\n".join(f"{o.letter}) {o.text}" for o in options))
-    parts.append(f"{task.effective_question(variant).strip()}\n{task.instruction(variant)}")
+    question = task.effective_question(variant)
+    if question is None:  # the stem ends with its own question: the instruction goes on the next line
+        parts[-1] += f"\n{task.instruction(variant)}"
+    else:
+        parts.append(f"{question.strip()}\n{task.instruction(variant)}")
     return "\n\n".join(parts)
 
 
