@@ -24,13 +24,19 @@ INSTRUCTIONS = {"choice": "Reply with only the letter of your choice."}
 TODO_MARKER = "TODO"
 
 
-class TaskFileError(Exception):
-    """A task file cannot be read or does not match the schema. Lists every problem found."""
+class InvalidFileError(Exception):
+    """A YAML file cannot be read or does not match its schema. Lists every problem found."""
+
+    what = "file"
 
     def __init__(self, path: Path, problems: list[str]) -> None:
         self.path = path
         self.problems = problems
-        super().__init__(f"{path} is not a valid task file:\n" + "\n".join(f"  - {p}" for p in problems))
+        super().__init__(f"{path} is not a valid {self.what}:\n" + "\n".join(f"  - {p}" for p in problems))
+
+
+class TaskFileError(InvalidFileError):
+    what = "task file"
 
 
 class TodoVariantWarning(UserWarning):
@@ -149,7 +155,12 @@ class _UniqueKeyLoader(yaml.SafeLoader):
         return super().construct_mapping(node, deep=deep)
 
 
-def _yaml_problem(error: yaml.YAMLError) -> str:
+def read_yaml(path: Path) -> Any:
+    """Parse a YAML file as UTF-8, rejecting duplicate keys. Raises yaml.YAMLError."""
+    return yaml.load(Path(path).read_text(encoding="utf-8"), Loader=_UniqueKeyLoader)
+
+
+def yaml_problem(error: yaml.YAMLError) -> str:
     mark = getattr(error, "problem_mark", None)
     problem = getattr(error, "problem", None) or str(error)
     if mark is None:
@@ -172,7 +183,7 @@ def _location(loc: tuple[int | str, ...], data: Any) -> str:
     return text
 
 
-def _validation_problems(error: ValidationError, data: Any) -> list[str]:
+def validation_problems(error: ValidationError, data: Any) -> list[str]:
     problems = []
     for item in error.errors():
         message = item["msg"].removeprefix("Value error, ")
@@ -185,15 +196,15 @@ def load_task(path: Path) -> Task:
     """Read and validate one task file. Raises TaskFileError; warns (TodoVariantWarning) about TODO variants."""
     path = Path(path)
     try:
-        data = yaml.load(path.read_text(encoding="utf-8"), Loader=_UniqueKeyLoader)
+        data = read_yaml(path)
     except yaml.YAMLError as error:
-        raise TaskFileError(path, [_yaml_problem(error)]) from error
+        raise TaskFileError(path, [yaml_problem(error)]) from error
     if not isinstance(data, dict):
         raise TaskFileError(path, ["the file must be a mapping of fields (id, name, variants, ...)"])
     try:
         task = Task.model_validate(data)
     except ValidationError as error:
-        raise TaskFileError(path, _validation_problems(error, data)) from error
+        raise TaskFileError(path, validation_problems(error, data)) from error
     if task.id != path.stem:
         raise TaskFileError(path, [f"id {task.id!r} must match the file name {path.stem!r}"])
     for variant in task.variants:
