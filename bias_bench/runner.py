@@ -165,7 +165,7 @@ def _record(
     parsed = parse_fields(
         trial.answer_type,
         completion.text,
-        options=[(o.letter, o.role) for o in trial.options],
+        options=[(o.letter, o.role, o.text) for o in trial.options],
         cards=[(c.label, c.role) for c in trial.cards],
         unit=trial.unit,
         direction=trial.followup is not None and turn == 1,  # anchoring, turn 1: higher or lower
