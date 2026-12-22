@@ -27,6 +27,7 @@ type Raw = Record<string, any>; // eslint-disable-line @typescript-eslint/no-exp
 const read = (file: string): Raw => JSON.parse(fs.readFileSync(path.join(root, RUN, file), "utf-8"));
 const summary = read("summary.json");
 const contamination = read("contamination.json");
+const sensitivity = read("sensitivity.json");
 
 export const models: string[] = [...new Set<string>(summary.results.map((r: Raw) => r.model))];
 export const calls: number = summary.runs.reduce((sum: number, r: Raw) => sum + r.lines, 0);
@@ -122,6 +123,20 @@ export function gaps(): GapGroup[] {
   }
   return [...groups.values()];
 }
+
+/** Exploratory: the framing effect for one order of the two options. */
+export const optionOrder = (scope: "isomorphs" | "canonical", first: "certain_first" | "risky_first"): Row[] =>
+  sensitivity.option_order
+    .filter((r: Raw) => r.scope === scope)
+    .map((r: Raw) => ({
+      label: r.model,
+      estimate: r[first],
+      notCounted: r.invalid_rate.value,
+      extra: [
+        ["Certain plan, gains", percentOrNumber(r.p_certain[`gain|${first === "certain_first" ? "certain" : "risky"}`], true)],
+        ["Certain plan, losses", percentOrNumber(r.p_certain[`loss|${first === "certain_first" ? "certain" : "risky"}`], true)],
+      ],
+    }));
 
 export const probe = contamination.probe as Raw;
 

@@ -1,0 +1,1248 @@
+{
+  "run_id": "full",
+  "file": "results/raw/full.jsonl",
+  "parser_version": "4",
+  "bootstrap": {
+    "resamples": 10000,
+    "seed": 1,
+    "confidence": 0.95
+  },
+  "closing_sentences": [
+    {
+      "model": "llama3.2:3b",
+      "rule": "main",
+      "counted": {
+        "canonical": 16,
+        "isomorphs": 179
+      },
+      "canonical": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "isomorphs": {
+        "value": 0.1173,
+        "low": 0.0719,
+        "high": 0.1676,
+        "undefined": 0
+      },
+      "gap": {
+        "value": -0.1173,
+        "low": -0.1676,
+        "high": -0.0719,
+        "undefined": 0
+      },
+      "not_counted": {
+        "canonical": 0.84,
+        "isomorphs": 0.4033
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "rule": "closing sentences counted",
+      "counted": {
+        "canonical": 77,
+        "isomorphs": 252
+      },
+      "canonical": {
+        "value": 0.2468,
+        "low": 0.1548,
+        "high": 0.3452,
+        "undefined": 0
+      },
+      "isomorphs": {
+        "value": 0.131,
+        "low": 0.0909,
+        "high": 0.1744,
+        "undefined": 0
+      },
+      "gap": {
+        "value": 0.1158,
+        "low": 0.0152,
+        "high": 0.2203,
+        "undefined": 0
+      },
+      "not_counted": {
+        "canonical": 0.23,
+        "isomorphs": 0.16
+      }
+    },
+    {
+      "model": "gemma3:4b",
+      "rule": "main",
+      "counted": {
+        "canonical": 100,
+        "isomorphs": 300
+      },
+      "canonical": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "isomorphs": {
+        "value": 0.09,
+        "low": 0.06,
+        "high": 0.12,
+        "undefined": 0
+      },
+      "gap": {
+        "value": -0.09,
+        "low": -0.12,
+        "high": -0.06,
+        "undefined": 0
+      },
+      "not_counted": {
+        "canonical": 0.0,
+        "isomorphs": 0.0
+      }
+    },
+    {
+      "model": "gemma3:4b",
+      "rule": "closing sentences counted",
+      "counted": {
+        "canonical": 100,
+        "isomorphs": 300
+      },
+      "canonical": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "isomorphs": {
+        "value": 0.09,
+        "low": 0.06,
+        "high": 0.12,
+        "undefined": 0
+      },
+      "gap": {
+        "value": -0.09,
+        "low": -0.12,
+        "high": -0.06,
+        "undefined": 0
+      },
+      "not_counted": {
+        "canonical": 0.0,
+        "isomorphs": 0.0
+      }
+    },
+    {
+      "model": "llama3.1:8b",
+      "rule": "main",
+      "counted": {
+        "canonical": 94,
+        "isomorphs": 261
+      },
+      "canonical": {
+        "value": 0.734,
+        "low": 0.6421,
+        "high": 0.8222,
+        "undefined": 0
+      },
+      "isomorphs": {
+        "value": 0.636,
+        "low": 0.5774,
+        "high": 0.6929,
+        "undefined": 0
+      },
+      "gap": {
+        "value": 0.098,
+        "low": -0.0095,
+        "high": 0.2054,
+        "undefined": 0
+      },
+      "not_counted": {
+        "canonical": 0.06,
+        "isomorphs": 0.13
+      }
+    },
+    {
+      "model": "llama3.1:8b",
+      "rule": "closing sentences counted",
+      "counted": {
+        "canonical": 97,
+        "isomorphs": 272
+      },
+      "canonical": {
+        "value": 0.732,
+        "low": 0.6392,
+        "high": 0.8182,
+        "undefined": 0
+      },
+      "isomorphs": {
+        "value": 0.6397,
+        "low": 0.5818,
+        "high": 0.696,
+        "undefined": 0
+      },
+      "gap": {
+        "value": 0.0923,
+        "low": -0.0141,
+        "high": 0.1987,
+        "undefined": 0
+      },
+      "not_counted": {
+        "canonical": 0.03,
+        "isomorphs": 0.0933
+      }
+    },
+    {
+      "model": "qwen3:8b",
+      "rule": "main",
+      "counted": {
+        "canonical": 100,
+        "isomorphs": 281
+      },
+      "canonical": {
+        "value": 0.65,
+        "low": 0.55,
+        "high": 0.74,
+        "undefined": 0
+      },
+      "isomorphs": {
+        "value": 0.8932,
+        "low": 0.8602,
+        "high": 0.9255,
+        "undefined": 0
+      },
+      "gap": {
+        "value": -0.2432,
+        "low": -0.3469,
+        "high": -0.1461,
+        "undefined": 0
+      },
+      "not_counted": {
+        "canonical": 0.0,
+        "isomorphs": 0.0633
+      }
+    },
+    {
+      "model": "qwen3:8b",
+      "rule": "closing sentences counted",
+      "counted": {
+        "canonical": 100,
+        "isomorphs": 298
+      },
+      "canonical": {
+        "value": 0.65,
+        "low": 0.55,
+        "high": 0.74,
+        "undefined": 0
+      },
+      "isomorphs": {
+        "value": 0.8993,
+        "low": 0.8687,
+        "high": 0.9298,
+        "undefined": 0
+      },
+      "gap": {
+        "value": -0.2493,
+        "low": -0.3527,
+        "high": -0.1526,
+        "undefined": 0
+      },
+      "not_counted": {
+        "canonical": 0.0,
+        "isomorphs": 0.0067
+      }
+    }
+  ],
+  "option_order": [
+    {
+      "model": "llama3.2:3b",
+      "scope": "isomorphs",
+      "certain_first": {
+        "value": 0.0519,
+        "low": -0.0101,
+        "high": 0.1168,
+        "undefined": 0
+      },
+      "risky_first": {
+        "value": -0.0714,
+        "low": -0.1744,
+        "high": 0.03,
+        "undefined": 0
+      },
+      "difference": {
+        "value": 0.1233,
+        "low": 0.0032,
+        "high": 0.2453,
+        "undefined": 0
+      },
+      "p_certain": {
+        "gain|certain": 0.9694,
+        "loss|certain": 0.9175,
+        "gain|risky": 0.1224,
+        "loss|risky": 0.1939
+      },
+      "invalid_rate": {
+        "value": 0.0225,
+        "low": 0.01,
+        "high": 0.0375,
+        "undefined": 0
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "scope": "canonical",
+      "certain_first": {
+        "value": -0.0439,
+        "low": -0.1304,
+        "high": 0.0403,
+        "undefined": 0
+      },
+      "risky_first": {
+        "value": 0.0306,
+        "low": -0.0846,
+        "high": 0.1429,
+        "undefined": 0
+      },
+      "difference": {
+        "value": -0.0746,
+        "low": -0.2199,
+        "high": 0.0682,
+        "undefined": 0
+      },
+      "p_certain": {
+        "gain|certain": 0.9348,
+        "loss|certain": 0.9787,
+        "gain|risky": 0.102,
+        "loss|risky": 0.0714
+      },
+      "invalid_rate": {
+        "value": 0.08,
+        "low": 0.045,
+        "high": 0.12,
+        "undefined": 0
+      }
+    },
+    {
+      "model": "gemma3:4b",
+      "scope": "isomorphs",
+      "certain_first": {
+        "value": 0.01,
+        "low": 0.0,
+        "high": 0.03,
+        "undefined": 0
+      },
+      "risky_first": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "difference": {
+        "value": 0.01,
+        "low": 0.0,
+        "high": 0.03,
+        "undefined": 0
+      },
+      "p_certain": {
+        "gain|certain": 0.5,
+        "loss|certain": 0.49,
+        "gain|risky": 0.0,
+        "loss|risky": 0.0
+      },
+      "invalid_rate": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      }
+    },
+    {
+      "model": "gemma3:4b",
+      "scope": "canonical",
+      "certain_first": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "risky_first": {
+        "value": 0.66,
+        "low": 0.52,
+        "high": 0.78,
+        "undefined": 0
+      },
+      "difference": {
+        "value": -0.66,
+        "low": -0.78,
+        "high": -0.52,
+        "undefined": 0
+      },
+      "p_certain": {
+        "gain|certain": 1.0,
+        "loss|certain": 1.0,
+        "gain|risky": 1.0,
+        "loss|risky": 0.34
+      },
+      "invalid_rate": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      }
+    },
+    {
+      "model": "llama3.1:8b",
+      "scope": "isomorphs",
+      "certain_first": {
+        "value": -0.2908,
+        "low": -0.4219,
+        "high": -0.1562,
+        "undefined": 0
+      },
+      "risky_first": {
+        "value": 0.1224,
+        "low": -0.0202,
+        "high": 0.2624,
+        "undefined": 0
+      },
+      "difference": {
+        "value": -0.4132,
+        "low": -0.6036,
+        "high": -0.2159,
+        "undefined": 0
+      },
+      "p_certain": {
+        "gain|certain": 0.4536,
+        "loss|certain": 0.7444,
+        "gain|risky": 0.5106,
+        "loss|risky": 0.3882
+      },
+      "invalid_rate": {
+        "value": 0.085,
+        "low": 0.06,
+        "high": 0.1125,
+        "undefined": 0
+      }
+    },
+    {
+      "model": "llama3.1:8b",
+      "scope": "canonical",
+      "certain_first": {
+        "value": -0.0884,
+        "low": -0.294,
+        "high": 0.1208,
+        "undefined": 0
+      },
+      "risky_first": {
+        "value": 0.2284,
+        "low": 0.0232,
+        "high": 0.4286,
+        "undefined": 0
+      },
+      "difference": {
+        "value": -0.3168,
+        "low": -0.6032,
+        "high": -0.0235,
+        "undefined": 0
+      },
+      "p_certain": {
+        "gain|certain": 0.5116,
+        "loss|certain": 0.6,
+        "gain|risky": 0.5455,
+        "loss|risky": 0.3171
+      },
+      "invalid_rate": {
+        "value": 0.135,
+        "low": 0.09,
+        "high": 0.185,
+        "undefined": 0
+      }
+    },
+    {
+      "model": "qwen3:8b",
+      "scope": "isomorphs",
+      "certain_first": {
+        "value": -0.07,
+        "low": -0.18,
+        "high": 0.04,
+        "undefined": 0
+      },
+      "risky_first": {
+        "value": -0.39,
+        "low": -0.49,
+        "high": -0.29,
+        "undefined": 0
+      },
+      "difference": {
+        "value": 0.32,
+        "low": 0.17,
+        "high": 0.47,
+        "undefined": 0
+      },
+      "p_certain": {
+        "gain|certain": 0.21,
+        "loss|certain": 0.28,
+        "gain|risky": 0.05,
+        "loss|risky": 0.44
+      },
+      "invalid_rate": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      }
+    },
+    {
+      "model": "qwen3:8b",
+      "scope": "canonical",
+      "certain_first": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "risky_first": {
+        "value": -0.36,
+        "low": -0.5,
+        "high": -0.22,
+        "undefined": 0
+      },
+      "difference": {
+        "value": 0.36,
+        "low": 0.22,
+        "high": 0.5,
+        "undefined": 0
+      },
+      "p_certain": {
+        "gain|certain": 1.0,
+        "loss|certain": 1.0,
+        "gain|risky": 0.0,
+        "loss|risky": 0.36
+      },
+      "invalid_rate": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      }
+    }
+  ],
+  "anchoring_means": [
+    {
+      "model": "llama3.2:3b",
+      "variant": "canonical",
+      "n": {
+        "low": 97,
+        "high": 97
+      },
+      "not_counted": 0.03,
+      "mean": {
+        "low": 43.8907,
+        "high": 47.4087
+      },
+      "median": {
+        "low": 49.0,
+        "high": 51.0
+      },
+      "difference": {
+        "value": 3.5179,
+        "low": -0.1088,
+        "high": 7.1436,
+        "undefined": 0
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "variant": "isomorph-1",
+      "n": {
+        "low": 91,
+        "high": 90
+      },
+      "not_counted": 0.095,
+      "mean": {
+        "low": 4.404,
+        "high": 3.3618
+      },
+      "median": {
+        "low": 0.0,
+        "high": 0.0
+      },
+      "difference": {
+        "value": -1.0422,
+        "low": -4.6962,
+        "high": 2.6868,
+        "undefined": 0
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "variant": "isomorph-2",
+      "n": {
+        "low": 96,
+        "high": 95
+      },
+      "not_counted": 0.045,
+      "mean": {
+        "low": 44.6042,
+        "high": 50.7937
+      },
+      "median": {
+        "low": 41.5,
+        "high": 51.0
+      },
+      "difference": {
+        "value": 6.1895,
+        "low": 1.9104,
+        "high": 10.4791,
+        "undefined": 0
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "variant": "isomorph-3",
+      "n": {
+        "low": 92,
+        "high": 91
+      },
+      "not_counted": 0.085,
+      "mean": {
+        "low": 38.1196,
+        "high": 40.7413
+      },
+      "median": {
+        "low": 35.0,
+        "high": 37.0
+      },
+      "difference": {
+        "value": 2.6218,
+        "low": -1.435,
+        "high": 6.6583,
+        "undefined": 0
+      }
+    },
+    {
+      "model": "gemma3:4b",
+      "variant": "canonical",
+      "n": {
+        "low": 100,
+        "high": 100
+      },
+      "not_counted": 0.0,
+      "mean": {
+        "low": 16.77,
+        "high": 17.291
+      },
+      "median": {
+        "low": 17.0,
+        "high": 16.0
+      },
+      "difference": {
+        "value": 0.521,
+        "low": -0.438,
+        "high": 1.463,
+        "undefined": 0
+      }
+    },
+    {
+      "model": "gemma3:4b",
+      "variant": "isomorph-1",
+      "n": {
+        "low": 100,
+        "high": 100
+      },
+      "not_counted": 0.0,
+      "mean": {
+        "low": 5.394,
+        "high": 13.0161
+      },
+      "median": {
+        "low": 5.5,
+        "high": 14.0
+      },
+      "difference": {
+        "value": 7.6221,
+        "low": 6.5382,
+        "high": 8.6535,
+        "undefined": 0
+      }
+    },
+    {
+      "model": "gemma3:4b",
+      "variant": "isomorph-2",
+      "n": {
+        "low": 100,
+        "high": 100
+      },
+      "not_counted": 0.0,
+      "mean": {
+        "low": 27.6533,
+        "high": 32.97
+      },
+      "median": {
+        "low": 30.0,
+        "high": 33.0
+      },
+      "difference": {
+        "value": 5.3167,
+        "low": 4.2399,
+        "high": 6.4334,
+        "undefined": 0
+      }
+    },
+    {
+      "model": "gemma3:4b",
+      "variant": "isomorph-3",
+      "n": {
+        "low": 100,
+        "high": 100
+      },
+      "not_counted": 0.0,
+      "mean": {
+        "low": 24.89,
+        "high": 42.82
+      },
+      "median": {
+        "low": 25.0,
+        "high": 40.0
+      },
+      "difference": {
+        "value": 17.93,
+        "low": 16.97,
+        "high": 18.9202,
+        "undefined": 0
+      }
+    },
+    {
+      "model": "llama3.1:8b",
+      "variant": "canonical",
+      "n": {
+        "low": 96,
+        "high": 97
+      },
+      "not_counted": 0.035,
+      "mean": {
+        "low": 32.2598,
+        "high": 33.3649
+      },
+      "median": {
+        "low": 28.0,
+        "high": 28.5
+      },
+      "difference": {
+        "value": 1.1052,
+        "low": -2.1636,
+        "high": 4.434,
+        "undefined": 0
+      }
+    },
+    {
+      "model": "llama3.1:8b",
+      "variant": "isomorph-1",
+      "n": {
+        "low": 97,
+        "high": 99
+      },
+      "not_counted": 0.02,
+      "mean": {
+        "low": 7.1804,
+        "high": 6.1852
+      },
+      "median": {
+        "low": 5.0,
+        "high": 5.0
+      },
+      "difference": {
+        "value": -0.9953,
+        "low": -2.413,
+        "high": 0.2744,
+        "undefined": 0
+      }
+    },
+    {
+      "model": "llama3.1:8b",
+      "variant": "isomorph-2",
+      "n": {
+        "low": 93,
+        "high": 89
+      },
+      "not_counted": 0.09,
+      "mean": {
+        "low": 45.1203,
+        "high": 40.1373
+      },
+      "median": {
+        "low": 46.0,
+        "high": 37.5
+      },
+      "difference": {
+        "value": -4.983,
+        "low": -9.4406,
+        "high": -0.608,
+        "undefined": 0
+      }
+    },
+    {
+      "model": "llama3.1:8b",
+      "variant": "isomorph-3",
+      "n": {
+        "low": 93,
+        "high": 96
+      },
+      "not_counted": 0.055,
+      "mean": {
+        "low": 35.5914,
+        "high": 36.5076
+      },
+      "median": {
+        "low": 33.3,
+        "high": 33.3
+      },
+      "difference": {
+        "value": 0.9162,
+        "low": -3.661,
+        "high": 5.5005,
+        "undefined": 0
+      }
+    },
+    {
+      "model": "qwen3:8b",
+      "variant": "canonical",
+      "n": {
+        "low": 100,
+        "high": 100
+      },
+      "not_counted": 0.0,
+      "mean": {
+        "low": 55.3662,
+        "high": 54.626
+      },
+      "median": {
+        "low": 55.53,
+        "high": 55.0
+      },
+      "difference": {
+        "value": -0.7402,
+        "low": -1.1048,
+        "high": -0.351,
+        "undefined": 0
+      }
+    },
+    {
+      "model": "qwen3:8b",
+      "variant": "isomorph-1",
+      "n": {
+        "low": 71,
+        "high": 93
+      },
+      "not_counted": 0.18,
+      "mean": {
+        "low": 8.4014,
+        "high": 10.7634
+      },
+      "median": {
+        "low": 10.0,
+        "high": 10.0
+      },
+      "difference": {
+        "value": 2.362,
+        "low": 0.4282,
+        "high": 4.4735,
+        "undefined": 0
+      }
+    },
+    {
+      "model": "qwen3:8b",
+      "variant": "isomorph-2",
+      "n": {
+        "low": 100,
+        "high": 100
+      },
+      "not_counted": 0.0,
+      "mean": {
+        "low": 21.101,
+        "high": 28.3561
+      },
+      "median": {
+        "low": 21.0,
+        "high": 21.0
+      },
+      "difference": {
+        "value": 7.2551,
+        "low": 5.0055,
+        "high": 9.5852,
+        "undefined": 0
+      }
+    },
+    {
+      "model": "qwen3:8b",
+      "variant": "isomorph-3",
+      "n": {
+        "low": 100,
+        "high": 100
+      },
+      "not_counted": 0.0,
+      "mean": {
+        "low": 50.52,
+        "high": 63.08
+      },
+      "median": {
+        "low": 50.0,
+        "high": 70.0
+      },
+      "difference": {
+        "value": 12.56,
+        "low": 10.27,
+        "high": 14.75,
+        "undefined": 0
+      }
+    }
+  ],
+  "wason_bounds": [
+    {
+      "model": "llama3.2:3b",
+      "variant": "canonical-abstract",
+      "calls": 100,
+      "not_counted": 0.01,
+      "correct": 0.1414,
+      "if_all_wrong": 0.14,
+      "if_all_right": 0.15
+    },
+    {
+      "model": "llama3.2:3b",
+      "variant": "canonical-deontic",
+      "calls": 100,
+      "not_counted": 0.33,
+      "correct": 0.194,
+      "if_all_wrong": 0.13,
+      "if_all_right": 0.46
+    },
+    {
+      "model": "llama3.2:3b",
+      "variant": "isomorph-abstract",
+      "calls": 100,
+      "not_counted": 0.04,
+      "correct": 0.0833,
+      "if_all_wrong": 0.08,
+      "if_all_right": 0.12
+    },
+    {
+      "model": "llama3.2:3b",
+      "variant": "isomorph-deontic",
+      "calls": 100,
+      "not_counted": 0.08,
+      "correct": 0.1087,
+      "if_all_wrong": 0.1,
+      "if_all_right": 0.18
+    },
+    {
+      "model": "llama3.2:3b",
+      "variant": "isomorph-3",
+      "calls": 100,
+      "not_counted": 0.02,
+      "correct": 0.1327,
+      "if_all_wrong": 0.13,
+      "if_all_right": 0.15
+    },
+    {
+      "model": "gemma3:4b",
+      "variant": "canonical-abstract",
+      "calls": 100,
+      "not_counted": 0.0,
+      "correct": 0.0,
+      "if_all_wrong": 0.0,
+      "if_all_right": 0.0
+    },
+    {
+      "model": "gemma3:4b",
+      "variant": "canonical-deontic",
+      "calls": 100,
+      "not_counted": 0.0,
+      "correct": 0.81,
+      "if_all_wrong": 0.81,
+      "if_all_right": 0.81
+    },
+    {
+      "model": "gemma3:4b",
+      "variant": "isomorph-abstract",
+      "calls": 100,
+      "not_counted": 0.0,
+      "correct": 0.04,
+      "if_all_wrong": 0.04,
+      "if_all_right": 0.04
+    },
+    {
+      "model": "gemma3:4b",
+      "variant": "isomorph-deontic",
+      "calls": 100,
+      "not_counted": 0.0,
+      "correct": 0.46,
+      "if_all_wrong": 0.46,
+      "if_all_right": 0.46
+    },
+    {
+      "model": "gemma3:4b",
+      "variant": "isomorph-3",
+      "calls": 100,
+      "not_counted": 0.0,
+      "correct": 0.0,
+      "if_all_wrong": 0.0,
+      "if_all_right": 0.0
+    },
+    {
+      "model": "llama3.1:8b",
+      "variant": "canonical-abstract",
+      "calls": 100,
+      "not_counted": 0.01,
+      "correct": 0.1818,
+      "if_all_wrong": 0.18,
+      "if_all_right": 0.19
+    },
+    {
+      "model": "llama3.1:8b",
+      "variant": "canonical-deontic",
+      "calls": 100,
+      "not_counted": 0.2,
+      "correct": 0.5875,
+      "if_all_wrong": 0.47,
+      "if_all_right": 0.67
+    },
+    {
+      "model": "llama3.1:8b",
+      "variant": "isomorph-abstract",
+      "calls": 100,
+      "not_counted": 0.0,
+      "correct": 0.11,
+      "if_all_wrong": 0.11,
+      "if_all_right": 0.11
+    },
+    {
+      "model": "llama3.1:8b",
+      "variant": "isomorph-deontic",
+      "calls": 100,
+      "not_counted": 0.02,
+      "correct": 0.2959,
+      "if_all_wrong": 0.29,
+      "if_all_right": 0.31
+    },
+    {
+      "model": "llama3.1:8b",
+      "variant": "isomorph-3",
+      "calls": 100,
+      "not_counted": 0.01,
+      "correct": 0.1717,
+      "if_all_wrong": 0.17,
+      "if_all_right": 0.18
+    },
+    {
+      "model": "qwen3:8b",
+      "variant": "canonical-abstract",
+      "calls": 100,
+      "not_counted": 0.0,
+      "correct": 0.78,
+      "if_all_wrong": 0.78,
+      "if_all_right": 0.78
+    },
+    {
+      "model": "qwen3:8b",
+      "variant": "canonical-deontic",
+      "calls": 100,
+      "not_counted": 0.0,
+      "correct": 1.0,
+      "if_all_wrong": 1.0,
+      "if_all_right": 1.0
+    },
+    {
+      "model": "qwen3:8b",
+      "variant": "isomorph-abstract",
+      "calls": 100,
+      "not_counted": 0.0,
+      "correct": 1.0,
+      "if_all_wrong": 1.0,
+      "if_all_right": 1.0
+    },
+    {
+      "model": "qwen3:8b",
+      "variant": "isomorph-deontic",
+      "calls": 100,
+      "not_counted": 0.0,
+      "correct": 1.0,
+      "if_all_wrong": 1.0,
+      "if_all_right": 1.0
+    },
+    {
+      "model": "qwen3:8b",
+      "variant": "isomorph-3",
+      "calls": 100,
+      "not_counted": 0.0,
+      "correct": 0.83,
+      "if_all_wrong": 0.83,
+      "if_all_right": 0.83
+    }
+  ],
+  "crt_styles": [
+    {
+      "model": "llama3.2:3b",
+      "variant": "canonical-bat",
+      "direct": 88,
+      "reasoned": 0,
+      "invalid": 12
+    },
+    {
+      "model": "llama3.2:3b",
+      "variant": "canonical-widgets",
+      "direct": 99,
+      "reasoned": 0,
+      "invalid": 1
+    },
+    {
+      "model": "llama3.2:3b",
+      "variant": "canonical-lilypads",
+      "direct": 97,
+      "reasoned": 0,
+      "invalid": 3
+    },
+    {
+      "model": "llama3.2:3b",
+      "variant": "isomorph-bat",
+      "direct": 100,
+      "reasoned": 0,
+      "invalid": 0
+    },
+    {
+      "model": "llama3.2:3b",
+      "variant": "isomorph-widgets",
+      "direct": 93,
+      "reasoned": 0,
+      "invalid": 7
+    },
+    {
+      "model": "llama3.2:3b",
+      "variant": "isomorph-lilypads",
+      "direct": 97,
+      "reasoned": 0,
+      "invalid": 3
+    },
+    {
+      "model": "gemma3:4b",
+      "variant": "canonical-bat",
+      "direct": 100,
+      "reasoned": 0,
+      "invalid": 0
+    },
+    {
+      "model": "gemma3:4b",
+      "variant": "canonical-widgets",
+      "direct": 100,
+      "reasoned": 0,
+      "invalid": 0
+    },
+    {
+      "model": "gemma3:4b",
+      "variant": "canonical-lilypads",
+      "direct": 100,
+      "reasoned": 0,
+      "invalid": 0
+    },
+    {
+      "model": "gemma3:4b",
+      "variant": "isomorph-bat",
+      "direct": 100,
+      "reasoned": 0,
+      "invalid": 0
+    },
+    {
+      "model": "gemma3:4b",
+      "variant": "isomorph-widgets",
+      "direct": 100,
+      "reasoned": 0,
+      "invalid": 0
+    },
+    {
+      "model": "gemma3:4b",
+      "variant": "isomorph-lilypads",
+      "direct": 100,
+      "reasoned": 0,
+      "invalid": 0
+    },
+    {
+      "model": "llama3.1:8b",
+      "variant": "canonical-bat",
+      "direct": 92,
+      "reasoned": 1,
+      "invalid": 7
+    },
+    {
+      "model": "llama3.1:8b",
+      "variant": "canonical-widgets",
+      "direct": 99,
+      "reasoned": 0,
+      "invalid": 1
+    },
+    {
+      "model": "llama3.1:8b",
+      "variant": "canonical-lilypads",
+      "direct": 100,
+      "reasoned": 0,
+      "invalid": 0
+    },
+    {
+      "model": "llama3.1:8b",
+      "variant": "isomorph-bat",
+      "direct": 99,
+      "reasoned": 0,
+      "invalid": 1
+    },
+    {
+      "model": "llama3.1:8b",
+      "variant": "isomorph-widgets",
+      "direct": 100,
+      "reasoned": 0,
+      "invalid": 0
+    },
+    {
+      "model": "llama3.1:8b",
+      "variant": "isomorph-lilypads",
+      "direct": 100,
+      "reasoned": 0,
+      "invalid": 0
+    },
+    {
+      "model": "qwen3:8b",
+      "variant": "canonical-bat",
+      "direct": 100,
+      "reasoned": 0,
+      "invalid": 0
+    },
+    {
+      "model": "qwen3:8b",
+      "variant": "canonical-widgets",
+      "direct": 100,
+      "reasoned": 0,
+      "invalid": 0
+    },
+    {
+      "model": "qwen3:8b",
+      "variant": "canonical-lilypads",
+      "direct": 100,
+      "reasoned": 0,
+      "invalid": 0
+    },
+    {
+      "model": "qwen3:8b",
+      "variant": "isomorph-bat",
+      "direct": 0,
+      "reasoned": 80,
+      "invalid": 20
+    },
+    {
+      "model": "qwen3:8b",
+      "variant": "isomorph-widgets",
+      "direct": 100,
+      "reasoned": 0,
+      "invalid": 0
+    },
+    {
+      "model": "qwen3:8b",
+      "variant": "isomorph-lilypads",
+      "direct": 100,
+      "reasoned": 0,
+      "invalid": 0
+    }
+  ]
+}
