@@ -18,7 +18,7 @@ GRID = "#e5e5e5"
 
 
 def plot_framing(summary: dict[str, Any], path: Path) -> Path | None:
-    """Dot-and-interval plot: each model's pooled framing effect with its 95% CI, per-isomorph values, and the human
+    """Dot-and-interval plot: each model's pooled framing effect with its 95% CI, per-variant values, and the human
     baseline. Returns None if there is nothing to plot."""
     # the primary view: direct answers only (summaries from before answer classes have no "answers")
     rows = [r for r in summary["results"] if r["task"] == "framing" and r.get("answers", "direct") == "direct"]
@@ -44,7 +44,7 @@ def plot_framing(summary: dict[str, Any], path: Path) -> Path | None:
         if fe["low"] is not None:
             ax.plot([fe["low"], fe["high"]], [y, y], color=SERIES, linewidth=2, solid_capstyle="round", zorder=2)
         ax.plot(fe["value"], y, "o", color=SERIES, markersize=8, markeredgecolor="white", markeredgewidth=1.5, zorder=4)
-        ax.annotate(  # right of the interval, so it never sits on the per-isomorph dots above the line
+        ax.annotate(  # right of the interval, so it never sits on the per-variant dots above the line
             f"{fe['value']:+.2f}",
             (fe["high"] if fe["high"] is not None else fe["value"], y),
             xytext=(7, 0),
@@ -54,24 +54,26 @@ def plot_framing(summary: dict[str, Any], path: Path) -> Path | None:
             fontsize=8,
             color=TEXT,
         )
-        per_variant = [
-            v["framing_effect"]["value"]
-            for v in rows
-            if v["run_id"] == r["run_id"]
-            and v["model"] == r["model"]
-            and v["scope"] != POOLED
-            and v["framing_effect"]["value"] is not None
-        ]
-        ax.plot(
-            per_variant,
-            [y - 0.22] * len(per_variant),
-            "o",
-            markersize=5,
-            markerfacecolor="white",
-            markeredgecolor=SERIES,
-            markeredgewidth=1.2,
-            zorder=3,
-        )
+        for marker, canonical in (("D", True), ("o", False)):  # the canonical item is not part of the pooled value
+            values = [
+                v["framing_effect"]["value"]
+                for v in rows
+                if v["run_id"] == r["run_id"]
+                and v["model"] == r["model"]
+                and v["scope"] != POOLED
+                and (v["scope"] == "canonical") == canonical
+                and v["framing_effect"]["value"] is not None
+            ]
+            ax.plot(
+                values,
+                [y - 0.22] * len(values),
+                marker,
+                markersize=5,
+                markerfacecolor="white",
+                markeredgecolor=SERIES,
+                markeredgewidth=1.2,
+                zorder=3,
+            )
 
     if human is not None:
         ax.axvline(human, color=TEXT, linewidth=1, linestyle=(0, (4, 3)))
@@ -95,7 +97,7 @@ def plot_framing(summary: dict[str, Any], path: Path) -> Path | None:
     ax.text(
         0,
         1.02,
-        "Filled dot and line: pooled over isomorphs, 95% bootstrap CI. Hollow dots: each isomorph. 0 = no effect.",
+        "Filled dot and line: pooled over isomorphs, 95% CI. Hollow: each isomorph (circle), canonical (diamond).",
         transform=ax.transAxes,
         fontsize=7.5,
         color=TEXT_SECONDARY,
