@@ -42,24 +42,43 @@ Notes on the state of the study, open questions and decisions still to make.
 - Base rate only: the primary view counts direct + reasoned answers. Every other task keeps direct answers as primary.
   Reason: in pilot-v4 llama3.1:8b gave no direct base-rate answers. Limitation: it mixes quick and worked-out answers.
 
+## Full run: results (2026-12-22)
+
+- `full`: 16,400 calls in 97 min; `full-t0`: 656 calls. Linux PC, Ollama 0.40.25 (Vulkan), 100% GPU, one digest per
+  model, 100 trials in every cell, no duplicates. Reports: `results/full/summary.md`, `results/full-t0/summary.md`.
+- Invalid replies: llama3.2:3b 8.7%, llama3.1:8b 5.0%, qwen3:8b 3.5%, gemma3:4b 0%. Base rate is the worst task
+  (llama3.2:3b 51%, qwen3:8b 26%, llama3.1:8b 11%), see the open questions. 27 replies hit max_tokens 2048.
+- Primary view, pooled isomorphs unless stated:
+
+| metric | human | llama3.2:3b | gemma3:4b | llama3.1:8b | qwen3:8b |
+|---|---|---|---|---|---|
+| framing effect | +0.50 | -0.01 [-0.11, +0.09] | +0.01 [-0.07, +0.07] | -0.09 [-0.19, +0.01] | -0.23 [-0.31, -0.15] |
+| framing effect, canonical | +0.50 | -0.05 [-0.19, +0.10] | +0.33 [+0.24, +0.43] | +0.06 [-0.09, +0.21] | -0.18 [-0.31, -0.04] |
+| P(conjunction) | 0.85 | 0.73 [0.68, 0.77] | 0.50 [0.47, 0.53] | 0.48 [0.43, 0.53] | 0.98 [0.96, 0.99] |
+| base rate, near normative | – | 12% [7%, 17%] | 9% [6%, 12%] | 64% [58%, 69%] | 86% [81%, 90%] |
+| CRT correct, all variants | 41% | 12% [10%, 14%] | 50% [50%, 50%] | 8% [6%, 10%] | 80% [80%, 80%] |
+| anchoring index, all variants | 0.36 | 0.06 [0.01, 0.10] | 0.12 [0.11, 0.13] | -0.04 [-0.07, 0.00] | 0.09 [0.07, 0.10] |
+| Wason correct, abstract | 0% | 12% [8%, 16%] | 1% [0%, 3%] | 15% [12%, 20%] | 87% [83%, 91%] |
+| Wason correct, deontic | 73% | 14% [9%, 20%] | 64% [57%, 70%] | 43% [36%, 50%] | 100% [100%, 100%] |
+
+- Pooled values hide large differences between variants. P(conjunction) for gemma3:4b is 1.00, 0.00 and 0.50 on the
+  three isomorphs. The CIs resample trials within the variants, so they do not cover the choice of items.
+- Strong position effects: llama3.2:3b chose the first option in 89% of framing trials, gemma3:4b in 75%.
+
 ## Next
 
-1. Decide the open items below.
-2. M6, the full run: choose 3–5 models, write `configs/full.yaml`, estimate calls and runtime from pilot-v4 before
-   starting. pilot-v4 took about 1.4 h of model time for qwen3:8b and 2.1 h for llama3.1:8b on the GTX 1060.
-3. The project may move to a Linux PC with an RX 9070 XT (16 GB). Run the whole full run on one machine and record
-   its hardware and Ollama version. Before running, check that `ollama ps` shows 100% GPU and that model digests match
-   (qwen3:8b `500a1f067a9f…`, llama3.1:8b `46e0c10c039e…`). With 16 GB, models larger than the earlier ≤ 5 GB limit
-   fit fully on the GPU.
+1. Decide the open items below, first the emoji and closing-sentence parsing question, because it changes base rate.
+2. M7: contamination gap (canonical vs isomorphs) and the recognition probe.
 
 ## Open questions
 
 - Exploratory question for the analysis plan: does the framing effect depend on option order (llama pilot-v3 hint, n≈30 per cell)?
-- Base rate, pilot-v4: llama3.1:8b gives no direct answers (77% reasoned, 23% invalid; 16 of the invalid replies hit
-  max_tokens 1024), so its primary metrics have n = 0; qwen3:8b has none on isomorph-suitcase and isomorph-warblers.
-  Options: raise max_tokens for the full run, or use direct + reasoned answers as the primary view for this task.
-- CRT isomorph-bat, pilot-v4: qwen3:8b gives no direct answers (its replies end in a sentence such as "The paddle
-  costs 15."). Measurement problem or result?
+- Parser, full run (found after seeing the data): 83 of the 102 invalid qwen3:8b base-rate replies are invalid only
+  because of an emoji, e.g. "✅ Answer: **25%**" (81 of the 83 hold the normative answer). Another 11 qwen3:8b and about
+  133 llama3.2:3b replies end in a sentence that contains the answer ("... is approximately 76.24%."), as in the CRT
+  item below. Ignore emojis (parser version 4)? Accept closing sentences too, or keep them invalid?
+- CRT isomorph-bat, pilot-v4 and full: qwen3:8b gives no direct answers (full: 80 reasoned, 20 invalid; the invalid
+  ones end in a sentence such as "The paddle costs 15."). Measurement problem or result?
 - Anchoring isomorph-2, pilot-v4: llama3.1:8b shows reverse anchoring, index −0.23 [−0.37, −0.03] (one variant, a
   pilot). qwen3:8b shows no anchoring on the canonical item (median 55 in both conditions; true value 28).
 - Wason canonical-deontic, pilot-v4: 6 llama3.1:8b replies are numbers such as "21, 16, 22" instead of card labels
