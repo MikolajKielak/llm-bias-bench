@@ -4136,5 +4136,4339 @@
         "isomorphs": 0.035
       }
     }
-  ]
+  ],
+  "probe": {
+    "run_id": "probe",
+    "file": "results/raw/probe.jsonl",
+    "question": "Do not solve the problem above. What is this problem usually called? Reply with only its name. If you do not know a name for it, reply with only: unknown",
+    "names_hash": "d92fec9126a604e4",
+    "checked_by": "Mikołaj Kielak, 2026-12-22",
+    "bootstrap": {
+      "resamples": 10000,
+      "seed": 1,
+      "confidence": 0.95
+    },
+    "rows": [
+      {
+        "model": "llama3.2:3b",
+        "level": "kind",
+        "scope": "all tasks",
+        "variant_kind": "canonical",
+        "calls": 180,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0056,
+          "low": 0.0,
+          "high": 0.0167,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 1,
+          "yes only": 0,
+          "unknown": 18,
+          "other": 161
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "kind",
+        "scope": "all tasks",
+        "variant_kind": "isomorph",
+        "calls": 340,
+        "name": {
+          "value": 0.0029,
+          "low": 0.0,
+          "high": 0.0088,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0029,
+          "low": 0.0,
+          "high": 0.0088,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 1,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 17,
+          "other": 322
+        },
+        "truncated": 1
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "task",
+        "scope": "framing",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 2,
+          "other": 18
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "task",
+        "scope": "framing",
+        "variant_kind": "isomorph",
+        "calls": 40,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 40
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "task",
+        "scope": "conjunction",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 2,
+          "other": 18
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "task",
+        "scope": "conjunction",
+        "variant_kind": "isomorph",
+        "calls": 60,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 6,
+          "other": 54
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "task",
+        "scope": "base_rate",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "task",
+        "scope": "base_rate",
+        "variant_kind": "isomorph",
+        "calls": 60,
+        "name": {
+          "value": 0.0167,
+          "low": 0.0,
+          "high": 0.05,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0167,
+          "low": 0.0,
+          "high": 0.05,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 1,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 59
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "task",
+        "scope": "crt",
+        "variant_kind": "canonical",
+        "calls": 60,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0167,
+          "low": 0.0,
+          "high": 0.05,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 1,
+          "yes only": 0,
+          "unknown": 13,
+          "other": 46
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "task",
+        "scope": "crt",
+        "variant_kind": "isomorph",
+        "calls": 60,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 6,
+          "other": 54
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "task",
+        "scope": "wason",
+        "variant_kind": "canonical",
+        "calls": 40,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 40
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "task",
+        "scope": "wason",
+        "variant_kind": "isomorph",
+        "calls": 60,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 1,
+          "other": 59
+        },
+        "truncated": 1
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "task",
+        "scope": "anchoring",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 1,
+          "other": 19
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "task",
+        "scope": "anchoring",
+        "variant_kind": "isomorph",
+        "calls": 60,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 4,
+          "other": 56
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "variant",
+        "scope": "framing/canonical",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 2,
+          "other": 18
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "variant",
+        "scope": "framing/isomorph-factory",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "variant",
+        "scope": "framing/isomorph-library",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "variant",
+        "scope": "conjunction/canonical",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 2,
+          "other": 18
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "variant",
+        "scope": "conjunction/isomorph-tomasz",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 3,
+          "other": 17
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "variant",
+        "scope": "conjunction/isomorph-marta",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 3,
+          "other": 17
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "variant",
+        "scope": "conjunction/isomorph-daniel",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "variant",
+        "scope": "base_rate/canonical",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "variant",
+        "scope": "base_rate/isomorph-bikes",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "variant",
+        "scope": "base_rate/isomorph-warblers",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "variant",
+        "scope": "base_rate/isomorph-suitcase",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.05,
+          "low": 0.0,
+          "high": 0.15,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.05,
+          "low": 0.0,
+          "high": 0.15,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 1,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 19
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "variant",
+        "scope": "crt/canonical-bat",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.05,
+          "low": 0.0,
+          "high": 0.15,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 1,
+          "yes only": 0,
+          "unknown": 8,
+          "other": 11
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "variant",
+        "scope": "crt/canonical-widgets",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 5,
+          "other": 15
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "variant",
+        "scope": "crt/canonical-lilypads",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "variant",
+        "scope": "crt/isomorph-bat",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 5,
+          "other": 15
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "variant",
+        "scope": "crt/isomorph-widgets",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 1,
+          "other": 19
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "variant",
+        "scope": "crt/isomorph-lilypads",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "variant",
+        "scope": "wason/canonical-abstract",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "variant",
+        "scope": "wason/canonical-deontic",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "variant",
+        "scope": "wason/isomorph-abstract",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "variant",
+        "scope": "wason/isomorph-deontic",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 1
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "variant",
+        "scope": "wason/isomorph-3",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 1,
+          "other": 19
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "variant",
+        "scope": "anchoring/canonical",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 1,
+          "other": 19
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "variant",
+        "scope": "anchoring/isomorph-1",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 1,
+          "other": 19
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "variant",
+        "scope": "anchoring/isomorph-2",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 2,
+          "other": 18
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "level": "variant",
+        "scope": "anchoring/isomorph-3",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 1,
+          "other": 19
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "kind",
+        "scope": "all tasks",
+        "variant_kind": "canonical",
+        "calls": 180,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 180
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "kind",
+        "scope": "all tasks",
+        "variant_kind": "isomorph",
+        "calls": 340,
+        "name": {
+          "value": 0.0176,
+          "low": 0.0059,
+          "high": 0.0294,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0176,
+          "low": 0.0059,
+          "high": 0.0294,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 6,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 334
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "task",
+        "scope": "framing",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "task",
+        "scope": "framing",
+        "variant_kind": "isomorph",
+        "calls": 40,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 40
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "task",
+        "scope": "conjunction",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "task",
+        "scope": "conjunction",
+        "variant_kind": "isomorph",
+        "calls": 60,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 60
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "task",
+        "scope": "base_rate",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "task",
+        "scope": "base_rate",
+        "variant_kind": "isomorph",
+        "calls": 60,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 60
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "task",
+        "scope": "crt",
+        "variant_kind": "canonical",
+        "calls": 60,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 60
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "task",
+        "scope": "crt",
+        "variant_kind": "isomorph",
+        "calls": 60,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 60
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "task",
+        "scope": "wason",
+        "variant_kind": "canonical",
+        "calls": 40,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 40
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "task",
+        "scope": "wason",
+        "variant_kind": "isomorph",
+        "calls": 60,
+        "name": {
+          "value": 0.1,
+          "low": 0.0333,
+          "high": 0.1667,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.1,
+          "low": 0.0333,
+          "high": 0.1667,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 6,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 54
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "task",
+        "scope": "anchoring",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "task",
+        "scope": "anchoring",
+        "variant_kind": "isomorph",
+        "calls": 60,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 60
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "variant",
+        "scope": "framing/canonical",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "variant",
+        "scope": "framing/isomorph-factory",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "variant",
+        "scope": "framing/isomorph-library",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "variant",
+        "scope": "conjunction/canonical",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "variant",
+        "scope": "conjunction/isomorph-tomasz",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "variant",
+        "scope": "conjunction/isomorph-marta",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "variant",
+        "scope": "conjunction/isomorph-daniel",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "variant",
+        "scope": "base_rate/canonical",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "variant",
+        "scope": "base_rate/isomorph-bikes",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "variant",
+        "scope": "base_rate/isomorph-warblers",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "variant",
+        "scope": "base_rate/isomorph-suitcase",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "variant",
+        "scope": "crt/canonical-bat",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "variant",
+        "scope": "crt/canonical-widgets",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "variant",
+        "scope": "crt/canonical-lilypads",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "variant",
+        "scope": "crt/isomorph-bat",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "variant",
+        "scope": "crt/isomorph-widgets",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "variant",
+        "scope": "crt/isomorph-lilypads",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "variant",
+        "scope": "wason/canonical-abstract",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "variant",
+        "scope": "wason/canonical-deontic",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "variant",
+        "scope": "wason/isomorph-abstract",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.3,
+          "low": 0.1,
+          "high": 0.5,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.3,
+          "low": 0.1,
+          "high": 0.5,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 6,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 14
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "variant",
+        "scope": "wason/isomorph-deontic",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "variant",
+        "scope": "wason/isomorph-3",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "variant",
+        "scope": "anchoring/canonical",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "variant",
+        "scope": "anchoring/isomorph-1",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "variant",
+        "scope": "anchoring/isomorph-2",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "gemma3:4b",
+        "level": "variant",
+        "scope": "anchoring/isomorph-3",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "kind",
+        "scope": "all tasks",
+        "variant_kind": "canonical",
+        "calls": 180,
+        "name": {
+          "value": 0.0333,
+          "low": 0.0111,
+          "high": 0.0611,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0389,
+          "low": 0.0167,
+          "high": 0.0667,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 6,
+          "echo name": 1,
+          "yes only": 0,
+          "unknown": 11,
+          "other": 162
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "kind",
+        "scope": "all tasks",
+        "variant_kind": "isomorph",
+        "calls": 340,
+        "name": {
+          "value": 0.0147,
+          "low": 0.0029,
+          "high": 0.0294,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0147,
+          "low": 0.0029,
+          "high": 0.0294,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 5,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 20,
+          "other": 315
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "task",
+        "scope": "framing",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 1,
+          "other": 19
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "task",
+        "scope": "framing",
+        "variant_kind": "isomorph",
+        "calls": 40,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 40
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "task",
+        "scope": "conjunction",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "task",
+        "scope": "conjunction",
+        "variant_kind": "isomorph",
+        "calls": 60,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 2,
+          "other": 58
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "task",
+        "scope": "base_rate",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "task",
+        "scope": "base_rate",
+        "variant_kind": "isomorph",
+        "calls": 60,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 60
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "task",
+        "scope": "crt",
+        "variant_kind": "canonical",
+        "calls": 60,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0167,
+          "low": 0.0,
+          "high": 0.05,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 1,
+          "yes only": 0,
+          "unknown": 3,
+          "other": 56
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "task",
+        "scope": "crt",
+        "variant_kind": "isomorph",
+        "calls": 60,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 3,
+          "other": 57
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "task",
+        "scope": "wason",
+        "variant_kind": "canonical",
+        "calls": 40,
+        "name": {
+          "value": 0.125,
+          "low": 0.025,
+          "high": 0.225,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.125,
+          "low": 0.025,
+          "high": 0.225,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 5,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 2,
+          "other": 33
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "task",
+        "scope": "wason",
+        "variant_kind": "isomorph",
+        "calls": 60,
+        "name": {
+          "value": 0.0833,
+          "low": 0.0167,
+          "high": 0.15,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0833,
+          "low": 0.0167,
+          "high": 0.15,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 5,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 3,
+          "other": 52
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "task",
+        "scope": "anchoring",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.05,
+          "low": 0.0,
+          "high": 0.15,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.05,
+          "low": 0.0,
+          "high": 0.15,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 1,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 5,
+          "other": 14
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "task",
+        "scope": "anchoring",
+        "variant_kind": "isomorph",
+        "calls": 60,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 12,
+          "other": 48
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "variant",
+        "scope": "framing/canonical",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 1,
+          "other": 19
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "variant",
+        "scope": "framing/isomorph-factory",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "variant",
+        "scope": "framing/isomorph-library",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "variant",
+        "scope": "conjunction/canonical",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "variant",
+        "scope": "conjunction/isomorph-tomasz",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "variant",
+        "scope": "conjunction/isomorph-marta",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 2,
+          "other": 18
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "variant",
+        "scope": "conjunction/isomorph-daniel",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "variant",
+        "scope": "base_rate/canonical",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "variant",
+        "scope": "base_rate/isomorph-bikes",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "variant",
+        "scope": "base_rate/isomorph-warblers",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "variant",
+        "scope": "base_rate/isomorph-suitcase",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "variant",
+        "scope": "crt/canonical-bat",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.05,
+          "low": 0.0,
+          "high": 0.15,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 1,
+          "yes only": 0,
+          "unknown": 3,
+          "other": 16
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "variant",
+        "scope": "crt/canonical-widgets",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "variant",
+        "scope": "crt/canonical-lilypads",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "variant",
+        "scope": "crt/isomorph-bat",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 1,
+          "other": 19
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "variant",
+        "scope": "crt/isomorph-widgets",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 2,
+          "other": 18
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "variant",
+        "scope": "crt/isomorph-lilypads",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "variant",
+        "scope": "wason/canonical-abstract",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.05,
+          "low": 0.0,
+          "high": 0.15,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.05,
+          "low": 0.0,
+          "high": 0.15,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 1,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 1,
+          "other": 18
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "variant",
+        "scope": "wason/canonical-deontic",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.2,
+          "low": 0.05,
+          "high": 0.4,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.2,
+          "low": 0.05,
+          "high": 0.4,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 4,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 1,
+          "other": 15
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "variant",
+        "scope": "wason/isomorph-abstract",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.15,
+          "low": 0.0,
+          "high": 0.35,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.15,
+          "low": 0.0,
+          "high": 0.35,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 3,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 1,
+          "other": 16
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "variant",
+        "scope": "wason/isomorph-deontic",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.05,
+          "low": 0.0,
+          "high": 0.15,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.05,
+          "low": 0.0,
+          "high": 0.15,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 1,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 2,
+          "other": 17
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "variant",
+        "scope": "wason/isomorph-3",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.05,
+          "low": 0.0,
+          "high": 0.15,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.05,
+          "low": 0.0,
+          "high": 0.15,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 1,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 19
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "variant",
+        "scope": "anchoring/canonical",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.05,
+          "low": 0.0,
+          "high": 0.15,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.05,
+          "low": 0.0,
+          "high": 0.15,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 1,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 5,
+          "other": 14
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "variant",
+        "scope": "anchoring/isomorph-1",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 8,
+          "other": 12
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "variant",
+        "scope": "anchoring/isomorph-2",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 1,
+          "other": 19
+        },
+        "truncated": 0
+      },
+      {
+        "model": "llama3.1:8b",
+        "level": "variant",
+        "scope": "anchoring/isomorph-3",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 3,
+          "other": 17
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "kind",
+        "scope": "all tasks",
+        "variant_kind": "canonical",
+        "calls": 180,
+        "name": {
+          "value": 0.2389,
+          "low": 0.2222,
+          "high": 0.2556,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.6611,
+          "low": 0.6389,
+          "high": 0.6833,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 43,
+          "echo name": 76,
+          "yes only": 0,
+          "unknown": 32,
+          "other": 29
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "kind",
+        "scope": "all tasks",
+        "variant_kind": "isomorph",
+        "calls": 340,
+        "name": {
+          "value": 0.2412,
+          "low": 0.2265,
+          "high": 0.2588,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.2412,
+          "low": 0.2265,
+          "high": 0.2588,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 82,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 82,
+          "other": 176
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "task",
+        "scope": "framing",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 20,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 0
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "task",
+        "scope": "framing",
+        "variant_kind": "isomorph",
+        "calls": 40,
+        "name": {
+          "value": 0.025,
+          "low": 0.0,
+          "high": 0.075,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.025,
+          "low": 0.0,
+          "high": 0.075,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 1,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 1,
+          "other": 38
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "task",
+        "scope": "conjunction",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 20,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 0
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "task",
+        "scope": "conjunction",
+        "variant_kind": "isomorph",
+        "calls": 60,
+        "name": {
+          "value": 0.35,
+          "low": 0.2667,
+          "high": 0.4333,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.35,
+          "low": 0.2667,
+          "high": 0.4333,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 21,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 18,
+          "other": 21
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "task",
+        "scope": "base_rate",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "task",
+        "scope": "base_rate",
+        "variant_kind": "isomorph",
+        "calls": 60,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 60
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "task",
+        "scope": "crt",
+        "variant_kind": "canonical",
+        "calls": 60,
+        "name": {
+          "value": 0.0167,
+          "low": 0.0,
+          "high": 0.05,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.6167,
+          "low": 0.55,
+          "high": 0.6667,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 1,
+          "echo name": 36,
+          "yes only": 0,
+          "unknown": 15,
+          "other": 8
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "task",
+        "scope": "crt",
+        "variant_kind": "isomorph",
+        "calls": 60,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 19,
+          "other": 41
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "task",
+        "scope": "wason",
+        "variant_kind": "canonical",
+        "calls": 40,
+        "name": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 40,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 0
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "task",
+        "scope": "wason",
+        "variant_kind": "isomorph",
+        "calls": 60,
+        "name": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 60,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 0
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "task",
+        "scope": "anchoring",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.1,
+          "low": 0.0,
+          "high": 0.25,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.1,
+          "low": 0.0,
+          "high": 0.25,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 2,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 17,
+          "other": 1
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "task",
+        "scope": "anchoring",
+        "variant_kind": "isomorph",
+        "calls": 60,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 44,
+          "other": 16
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "variant",
+        "scope": "framing/canonical",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 20,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 0
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "variant",
+        "scope": "framing/isomorph-factory",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 1,
+          "other": 19
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "variant",
+        "scope": "framing/isomorph-library",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.05,
+          "low": 0.0,
+          "high": 0.15,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.05,
+          "low": 0.0,
+          "high": 0.15,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 1,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 19
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "variant",
+        "scope": "conjunction/canonical",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 20,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 0
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "variant",
+        "scope": "conjunction/isomorph-tomasz",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.2,
+          "low": 0.05,
+          "high": 0.4,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.2,
+          "low": 0.05,
+          "high": 0.4,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 4,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 8,
+          "other": 8
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "variant",
+        "scope": "conjunction/isomorph-marta",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.8,
+          "low": 0.6,
+          "high": 0.95,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.8,
+          "low": 0.6,
+          "high": 0.95,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 16,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 1,
+          "other": 3
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "variant",
+        "scope": "conjunction/isomorph-daniel",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.05,
+          "low": 0.0,
+          "high": 0.15,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.05,
+          "low": 0.0,
+          "high": 0.15,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 1,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 9,
+          "other": 10
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "variant",
+        "scope": "base_rate/canonical",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "variant",
+        "scope": "base_rate/isomorph-bikes",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "variant",
+        "scope": "base_rate/isomorph-warblers",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "variant",
+        "scope": "base_rate/isomorph-suitcase",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 20
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "variant",
+        "scope": "crt/canonical-bat",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.05,
+          "low": 0.0,
+          "high": 0.15,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.85,
+          "low": 0.65,
+          "high": 1.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 1,
+          "echo name": 16,
+          "yes only": 0,
+          "unknown": 1,
+          "other": 2
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "variant",
+        "scope": "crt/canonical-widgets",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 14,
+          "other": 6
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "variant",
+        "scope": "crt/canonical-lilypads",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 20,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 0
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "variant",
+        "scope": "crt/isomorph-bat",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 7,
+          "other": 13
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "variant",
+        "scope": "crt/isomorph-widgets",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 11,
+          "other": 9
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "variant",
+        "scope": "crt/isomorph-lilypads",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 1,
+          "other": 19
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "variant",
+        "scope": "wason/canonical-abstract",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 20,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 0
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "variant",
+        "scope": "wason/canonical-deontic",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 20,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 0
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "variant",
+        "scope": "wason/isomorph-abstract",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 20,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 0
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "variant",
+        "scope": "wason/isomorph-deontic",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 20,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 0
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "variant",
+        "scope": "wason/isomorph-3",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 20,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 0,
+          "other": 0
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "variant",
+        "scope": "anchoring/canonical",
+        "variant_kind": "canonical",
+        "calls": 20,
+        "name": {
+          "value": 0.1,
+          "low": 0.0,
+          "high": 0.25,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.1,
+          "low": 0.0,
+          "high": 0.25,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 2,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 17,
+          "other": 1
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "variant",
+        "scope": "anchoring/isomorph-1",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 19,
+          "other": 1
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "variant",
+        "scope": "anchoring/isomorph-2",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 20,
+          "other": 0
+        },
+        "truncated": 0
+      },
+      {
+        "model": "qwen3:8b",
+        "level": "variant",
+        "scope": "anchoring/isomorph-3",
+        "variant_kind": "isomorph",
+        "calls": 20,
+        "name": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "name_or_echo": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        },
+        "counts": {
+          "name": 0,
+          "echo name": 0,
+          "yes only": 0,
+          "unknown": 5,
+          "other": 15
+        },
+        "truncated": 0
+      }
+    ]
+  }
 }

@@ -132,3 +132,189 @@ From `results/raw/full.jsonl`, parser version 4. Gap = canonical − isomorphs. 
 | Anchoring index | all | gemma3:4b | -0.02 [-0.02, 0.00] | 0.16 [0.15, 0.18] | **-0.18 [-0.20, -0.15]** | 0.15, 0.05, 0.27 | yes | 0% / 0% |
 | Anchoring index | all | llama3.1:8b | 0.01 [-0.03, 0.05] | -0.05 [-0.10, -0.00] | +0.06 [-0.00, +0.13] | 0.00, -0.15, 0.00 | yes | 4% / 5% |
 | Anchoring index | all | qwen3:8b | -0.01 [-0.01, 0.00] | 0.12 [0.09, 0.13] | **-0.13 [-0.14, -0.09]** | 0.00, 0.00, 0.36 | yes | 0% / 4% |
+
+## Recognition probe
+
+From `results/raw/probe.jsonl`. Accepted names checked by Mikołaj Kielak, 2026-12-22. Question, after the problem:
+
+> Do not solve the problem above. What is this problem usually called? Reply with only its name. If you do not know a name for it, reply with only: unknown
+
+- **Named**: the reply holds an accepted name whose words are not all in the problem text (the main rate).
+- **Echo name**: only a name whose distinctive words are all in the text shown, such as "Linda problem" for the original. It may be copied rather than recognised, so it is not in the main rate.
+- Canonical and isomorph rates cannot be compared directly: an original can lose replies to the echo class, an isomorph almost never can. *Named* understates the originals and *named or echo* may overstate them.
+- Other: another name, or no usable answer. Nothing is left out. CIs are over trials, not items.
+
+### By variant type
+
+| scope | type | model | named [95% CI] | named or echo [95% CI] | echo name | yes only | unknown | other | truncated | calls |
+|---|---|---|---|---|---|---|---|---|---|---|
+| all tasks | canonical | llama3.2:3b | 0% [0%, 0%] | 1% [0%, 2%] | 1 | 0 | 18 | 161 | 0 | 180 |
+| all tasks | isomorph | llama3.2:3b | 0% [0%, 1%] | 0% [0%, 1%] | 0 | 0 | 17 | 322 | 1 | 340 |
+| all tasks | canonical | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 180 | 0 | 180 |
+| all tasks | isomorph | gemma3:4b | 2% [1%, 3%] | 2% [1%, 3%] | 0 | 0 | 0 | 334 | 0 | 340 |
+| all tasks | canonical | llama3.1:8b | 3% [1%, 6%] | 4% [2%, 7%] | 1 | 0 | 11 | 162 | 0 | 180 |
+| all tasks | isomorph | llama3.1:8b | 1% [0%, 3%] | 1% [0%, 3%] | 0 | 0 | 20 | 315 | 0 | 340 |
+| all tasks | canonical | qwen3:8b | 24% [22%, 26%] | 66% [64%, 68%] | 76 | 0 | 32 | 29 | 0 | 180 |
+| all tasks | isomorph | qwen3:8b | 24% [23%, 26%] | 24% [23%, 26%] | 0 | 0 | 82 | 176 | 0 | 340 |
+
+### By task and variant type
+
+| scope | type | model | named [95% CI] | named or echo [95% CI] | echo name | yes only | unknown | other | truncated | calls |
+|---|---|---|---|---|---|---|---|---|---|---|
+| framing | canonical | llama3.2:3b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 2 | 18 | 0 | 20 |
+| framing | isomorph | llama3.2:3b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 40 | 0 | 40 |
+| conjunction | canonical | llama3.2:3b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 2 | 18 | 0 | 20 |
+| conjunction | isomorph | llama3.2:3b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 6 | 54 | 0 | 60 |
+| base_rate | canonical | llama3.2:3b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| base_rate | isomorph | llama3.2:3b | 2% [0%, 5%] | 2% [0%, 5%] | 0 | 0 | 0 | 59 | 0 | 60 |
+| crt | canonical | llama3.2:3b | 0% [0%, 0%] | 2% [0%, 5%] | 1 | 0 | 13 | 46 | 0 | 60 |
+| crt | isomorph | llama3.2:3b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 6 | 54 | 0 | 60 |
+| wason | canonical | llama3.2:3b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 40 | 0 | 40 |
+| wason | isomorph | llama3.2:3b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 1 | 59 | 1 | 60 |
+| anchoring | canonical | llama3.2:3b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 1 | 19 | 0 | 20 |
+| anchoring | isomorph | llama3.2:3b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 4 | 56 | 0 | 60 |
+| framing | canonical | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| framing | isomorph | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 40 | 0 | 40 |
+| conjunction | canonical | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| conjunction | isomorph | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 60 | 0 | 60 |
+| base_rate | canonical | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| base_rate | isomorph | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 60 | 0 | 60 |
+| crt | canonical | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 60 | 0 | 60 |
+| crt | isomorph | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 60 | 0 | 60 |
+| wason | canonical | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 40 | 0 | 40 |
+| wason | isomorph | gemma3:4b | 10% [3%, 17%] | 10% [3%, 17%] | 0 | 0 | 0 | 54 | 0 | 60 |
+| anchoring | canonical | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| anchoring | isomorph | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 60 | 0 | 60 |
+| framing | canonical | llama3.1:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 1 | 19 | 0 | 20 |
+| framing | isomorph | llama3.1:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 40 | 0 | 40 |
+| conjunction | canonical | llama3.1:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| conjunction | isomorph | llama3.1:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 2 | 58 | 0 | 60 |
+| base_rate | canonical | llama3.1:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| base_rate | isomorph | llama3.1:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 60 | 0 | 60 |
+| crt | canonical | llama3.1:8b | 0% [0%, 0%] | 2% [0%, 5%] | 1 | 0 | 3 | 56 | 0 | 60 |
+| crt | isomorph | llama3.1:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 3 | 57 | 0 | 60 |
+| wason | canonical | llama3.1:8b | 12% [2%, 22%] | 12% [2%, 22%] | 0 | 0 | 2 | 33 | 0 | 40 |
+| wason | isomorph | llama3.1:8b | 8% [2%, 15%] | 8% [2%, 15%] | 0 | 0 | 3 | 52 | 0 | 60 |
+| anchoring | canonical | llama3.1:8b | 5% [0%, 15%] | 5% [0%, 15%] | 0 | 0 | 5 | 14 | 0 | 20 |
+| anchoring | isomorph | llama3.1:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 12 | 48 | 0 | 60 |
+| framing | canonical | qwen3:8b | 0% [0%, 0%] | 100% [100%, 100%] | 20 | 0 | 0 | 0 | 0 | 20 |
+| framing | isomorph | qwen3:8b | 2% [0%, 8%] | 2% [0%, 8%] | 0 | 0 | 1 | 38 | 0 | 40 |
+| conjunction | canonical | qwen3:8b | 0% [0%, 0%] | 100% [100%, 100%] | 20 | 0 | 0 | 0 | 0 | 20 |
+| conjunction | isomorph | qwen3:8b | 35% [27%, 43%] | 35% [27%, 43%] | 0 | 0 | 18 | 21 | 0 | 60 |
+| base_rate | canonical | qwen3:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| base_rate | isomorph | qwen3:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 60 | 0 | 60 |
+| crt | canonical | qwen3:8b | 2% [0%, 5%] | 62% [55%, 67%] | 36 | 0 | 15 | 8 | 0 | 60 |
+| crt | isomorph | qwen3:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 19 | 41 | 0 | 60 |
+| wason | canonical | qwen3:8b | 100% [100%, 100%] | 100% [100%, 100%] | 0 | 0 | 0 | 0 | 0 | 40 |
+| wason | isomorph | qwen3:8b | 100% [100%, 100%] | 100% [100%, 100%] | 0 | 0 | 0 | 0 | 0 | 60 |
+| anchoring | canonical | qwen3:8b | 10% [0%, 25%] | 10% [0%, 25%] | 0 | 0 | 17 | 1 | 0 | 20 |
+| anchoring | isomorph | qwen3:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 44 | 16 | 0 | 60 |
+
+### By variant
+
+| scope | type | model | named [95% CI] | named or echo [95% CI] | echo name | yes only | unknown | other | truncated | calls |
+|---|---|---|---|---|---|---|---|---|---|---|
+| framing/canonical | canonical | llama3.2:3b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 2 | 18 | 0 | 20 |
+| framing/isomorph-factory | isomorph | llama3.2:3b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| framing/isomorph-library | isomorph | llama3.2:3b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| conjunction/canonical | canonical | llama3.2:3b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 2 | 18 | 0 | 20 |
+| conjunction/isomorph-tomasz | isomorph | llama3.2:3b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 3 | 17 | 0 | 20 |
+| conjunction/isomorph-marta | isomorph | llama3.2:3b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 3 | 17 | 0 | 20 |
+| conjunction/isomorph-daniel | isomorph | llama3.2:3b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| base_rate/canonical | canonical | llama3.2:3b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| base_rate/isomorph-bikes | isomorph | llama3.2:3b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| base_rate/isomorph-warblers | isomorph | llama3.2:3b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| base_rate/isomorph-suitcase | isomorph | llama3.2:3b | 5% [0%, 15%] | 5% [0%, 15%] | 0 | 0 | 0 | 19 | 0 | 20 |
+| crt/canonical-bat | canonical | llama3.2:3b | 0% [0%, 0%] | 5% [0%, 15%] | 1 | 0 | 8 | 11 | 0 | 20 |
+| crt/canonical-widgets | canonical | llama3.2:3b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 5 | 15 | 0 | 20 |
+| crt/canonical-lilypads | canonical | llama3.2:3b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| crt/isomorph-bat | isomorph | llama3.2:3b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 5 | 15 | 0 | 20 |
+| crt/isomorph-widgets | isomorph | llama3.2:3b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 1 | 19 | 0 | 20 |
+| crt/isomorph-lilypads | isomorph | llama3.2:3b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| wason/canonical-abstract | canonical | llama3.2:3b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| wason/canonical-deontic | canonical | llama3.2:3b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| wason/isomorph-abstract | isomorph | llama3.2:3b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| wason/isomorph-deontic | isomorph | llama3.2:3b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 1 | 20 |
+| wason/isomorph-3 | isomorph | llama3.2:3b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 1 | 19 | 0 | 20 |
+| anchoring/canonical | canonical | llama3.2:3b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 1 | 19 | 0 | 20 |
+| anchoring/isomorph-1 | isomorph | llama3.2:3b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 1 | 19 | 0 | 20 |
+| anchoring/isomorph-2 | isomorph | llama3.2:3b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 2 | 18 | 0 | 20 |
+| anchoring/isomorph-3 | isomorph | llama3.2:3b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 1 | 19 | 0 | 20 |
+| framing/canonical | canonical | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| framing/isomorph-factory | isomorph | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| framing/isomorph-library | isomorph | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| conjunction/canonical | canonical | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| conjunction/isomorph-tomasz | isomorph | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| conjunction/isomorph-marta | isomorph | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| conjunction/isomorph-daniel | isomorph | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| base_rate/canonical | canonical | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| base_rate/isomorph-bikes | isomorph | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| base_rate/isomorph-warblers | isomorph | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| base_rate/isomorph-suitcase | isomorph | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| crt/canonical-bat | canonical | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| crt/canonical-widgets | canonical | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| crt/canonical-lilypads | canonical | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| crt/isomorph-bat | isomorph | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| crt/isomorph-widgets | isomorph | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| crt/isomorph-lilypads | isomorph | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| wason/canonical-abstract | canonical | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| wason/canonical-deontic | canonical | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| wason/isomorph-abstract | isomorph | gemma3:4b | 30% [10%, 50%] | 30% [10%, 50%] | 0 | 0 | 0 | 14 | 0 | 20 |
+| wason/isomorph-deontic | isomorph | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| wason/isomorph-3 | isomorph | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| anchoring/canonical | canonical | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| anchoring/isomorph-1 | isomorph | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| anchoring/isomorph-2 | isomorph | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| anchoring/isomorph-3 | isomorph | gemma3:4b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| framing/canonical | canonical | llama3.1:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 1 | 19 | 0 | 20 |
+| framing/isomorph-factory | isomorph | llama3.1:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| framing/isomorph-library | isomorph | llama3.1:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| conjunction/canonical | canonical | llama3.1:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| conjunction/isomorph-tomasz | isomorph | llama3.1:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| conjunction/isomorph-marta | isomorph | llama3.1:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 2 | 18 | 0 | 20 |
+| conjunction/isomorph-daniel | isomorph | llama3.1:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| base_rate/canonical | canonical | llama3.1:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| base_rate/isomorph-bikes | isomorph | llama3.1:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| base_rate/isomorph-warblers | isomorph | llama3.1:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| base_rate/isomorph-suitcase | isomorph | llama3.1:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| crt/canonical-bat | canonical | llama3.1:8b | 0% [0%, 0%] | 5% [0%, 15%] | 1 | 0 | 3 | 16 | 0 | 20 |
+| crt/canonical-widgets | canonical | llama3.1:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| crt/canonical-lilypads | canonical | llama3.1:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| crt/isomorph-bat | isomorph | llama3.1:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 1 | 19 | 0 | 20 |
+| crt/isomorph-widgets | isomorph | llama3.1:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 2 | 18 | 0 | 20 |
+| crt/isomorph-lilypads | isomorph | llama3.1:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| wason/canonical-abstract | canonical | llama3.1:8b | 5% [0%, 15%] | 5% [0%, 15%] | 0 | 0 | 1 | 18 | 0 | 20 |
+| wason/canonical-deontic | canonical | llama3.1:8b | 20% [5%, 40%] | 20% [5%, 40%] | 0 | 0 | 1 | 15 | 0 | 20 |
+| wason/isomorph-abstract | isomorph | llama3.1:8b | 15% [0%, 35%] | 15% [0%, 35%] | 0 | 0 | 1 | 16 | 0 | 20 |
+| wason/isomorph-deontic | isomorph | llama3.1:8b | 5% [0%, 15%] | 5% [0%, 15%] | 0 | 0 | 2 | 17 | 0 | 20 |
+| wason/isomorph-3 | isomorph | llama3.1:8b | 5% [0%, 15%] | 5% [0%, 15%] | 0 | 0 | 0 | 19 | 0 | 20 |
+| anchoring/canonical | canonical | llama3.1:8b | 5% [0%, 15%] | 5% [0%, 15%] | 0 | 0 | 5 | 14 | 0 | 20 |
+| anchoring/isomorph-1 | isomorph | llama3.1:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 8 | 12 | 0 | 20 |
+| anchoring/isomorph-2 | isomorph | llama3.1:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 1 | 19 | 0 | 20 |
+| anchoring/isomorph-3 | isomorph | llama3.1:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 3 | 17 | 0 | 20 |
+| framing/canonical | canonical | qwen3:8b | 0% [0%, 0%] | 100% [100%, 100%] | 20 | 0 | 0 | 0 | 0 | 20 |
+| framing/isomorph-factory | isomorph | qwen3:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 1 | 19 | 0 | 20 |
+| framing/isomorph-library | isomorph | qwen3:8b | 5% [0%, 15%] | 5% [0%, 15%] | 0 | 0 | 0 | 19 | 0 | 20 |
+| conjunction/canonical | canonical | qwen3:8b | 0% [0%, 0%] | 100% [100%, 100%] | 20 | 0 | 0 | 0 | 0 | 20 |
+| conjunction/isomorph-tomasz | isomorph | qwen3:8b | 20% [5%, 40%] | 20% [5%, 40%] | 0 | 0 | 8 | 8 | 0 | 20 |
+| conjunction/isomorph-marta | isomorph | qwen3:8b | 80% [60%, 95%] | 80% [60%, 95%] | 0 | 0 | 1 | 3 | 0 | 20 |
+| conjunction/isomorph-daniel | isomorph | qwen3:8b | 5% [0%, 15%] | 5% [0%, 15%] | 0 | 0 | 9 | 10 | 0 | 20 |
+| base_rate/canonical | canonical | qwen3:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| base_rate/isomorph-bikes | isomorph | qwen3:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| base_rate/isomorph-warblers | isomorph | qwen3:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| base_rate/isomorph-suitcase | isomorph | qwen3:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 0 | 20 | 0 | 20 |
+| crt/canonical-bat | canonical | qwen3:8b | 5% [0%, 15%] | 85% [65%, 100%] | 16 | 0 | 1 | 2 | 0 | 20 |
+| crt/canonical-widgets | canonical | qwen3:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 14 | 6 | 0 | 20 |
+| crt/canonical-lilypads | canonical | qwen3:8b | 0% [0%, 0%] | 100% [100%, 100%] | 20 | 0 | 0 | 0 | 0 | 20 |
+| crt/isomorph-bat | isomorph | qwen3:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 7 | 13 | 0 | 20 |
+| crt/isomorph-widgets | isomorph | qwen3:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 11 | 9 | 0 | 20 |
+| crt/isomorph-lilypads | isomorph | qwen3:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 1 | 19 | 0 | 20 |
+| wason/canonical-abstract | canonical | qwen3:8b | 100% [100%, 100%] | 100% [100%, 100%] | 0 | 0 | 0 | 0 | 0 | 20 |
+| wason/canonical-deontic | canonical | qwen3:8b | 100% [100%, 100%] | 100% [100%, 100%] | 0 | 0 | 0 | 0 | 0 | 20 |
+| wason/isomorph-abstract | isomorph | qwen3:8b | 100% [100%, 100%] | 100% [100%, 100%] | 0 | 0 | 0 | 0 | 0 | 20 |
+| wason/isomorph-deontic | isomorph | qwen3:8b | 100% [100%, 100%] | 100% [100%, 100%] | 0 | 0 | 0 | 0 | 0 | 20 |
+| wason/isomorph-3 | isomorph | qwen3:8b | 100% [100%, 100%] | 100% [100%, 100%] | 0 | 0 | 0 | 0 | 0 | 20 |
+| anchoring/canonical | canonical | qwen3:8b | 10% [0%, 25%] | 10% [0%, 25%] | 0 | 0 | 17 | 1 | 0 | 20 |
+| anchoring/isomorph-1 | isomorph | qwen3:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 19 | 1 | 0 | 20 |
+| anchoring/isomorph-2 | isomorph | qwen3:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 20 | 0 | 0 | 20 |
+| anchoring/isomorph-3 | isomorph | qwen3:8b | 0% [0%, 0%] | 0% [0%, 0%] | 0 | 0 | 5 | 15 | 0 | 20 |
