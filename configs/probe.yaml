@@ -1,0 +1,19 @@
+# Recognition probe (milestone 7): what is each problem usually called? The question is in baselines/probe.yaml.
+# n is per variant (not per condition): 26 variants x 20 = 520 calls per model, alternating over the conditions.
+# Same models and sampling as the full run.
+
+run_id: probe
+tasks: [framing, conjunction, base_rate, crt, wason, anchoring]
+n: 20
+seed: 1
+temperature: 1.0
+top_k: 0           # 0 = off
+top_p: 1.0         # 1.0 = off
+max_tokens: 256    # names are short; replies stopped by this cap are flagged
+
+models:
+  - tag: llama3.2:3b
+  - tag: gemma3:4b
+  - tag: llama3.1:8b
+  - tag: qwen3:8b
+    think: false

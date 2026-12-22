@@ -72,7 +72,18 @@ Notes on the state of the study, open questions and decisions still to make.
 ## Next
 
 1. Decide the open items below.
-2. M7: contamination gap (canonical vs isomorphs) and the recognition probe.
+2. M7: check `baselines/probe.yaml` (question and accepted names, drafted by Claude), fill in `checked_by`, then run
+   `bias-bench probe --config configs/probe.yaml` and `bias-bench contamination --run full --probe-run probe`.
+
+## M7: decisions (2026-12-22, before any probe data)
+
+- Contamination gap = canonical − pooled isomorphs, from the existing full run (`results/full/contamination.md`). This
+  analysis was written after the full-run results were seen.
+- Wason is compared per item only: its isomorphs hold two abstract items and one deontic, its canonicals one of each.
+- A gap is undefined when any variant in it has no counted answers. Otherwise qwen3:8b would show a false CRT gap of
+  −0.33, only because isomorph-bat has no direct answers.
+- Probe: asks for the usual name, not "do you recognise this?"; a bare "yes" is counted separately; n = 20 per variant,
+  temperature 1.0. Names whose words are all in the text shown ("Linda problem") are counted as echoes, not recognition.
 
 ## Open questions
 
