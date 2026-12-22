@@ -108,3 +108,54 @@ def plot_framing(summary: dict[str, Any], path: Path) -> Path | None:
     fig.savefig(path, metadata={"Software": None})  # no version stamp, so the file only changes when the data do
     plt.close(fig)
     return path
+
+
+def plot_gaps(summary: dict[str, Any], path: Path) -> Path | None:
+    """Contamination gaps of the primary view: one panel per model, one row per metric, with 95% CIs."""
+    rows = [g for g in summary["gaps"] if g["primary"]]
+    items = {g["task"] for g in rows if g["scope"] == "all"}  # tasks with a row over all items need no item rows
+    rows = [g for g in rows if g["scope"] == "all" or g["task"] not in items]
+    if not rows:
+        return None
+    models = list(dict.fromkeys(g["model"] for g in rows))
+
+    def name(g: dict[str, Any]) -> str:
+        return g["label"] if g["scope"] == "all" else f"{g['label']}, {g['scope']}"
+
+    names = list(dict.fromkeys(name(g) for g in rows))
+    fig, axes = plt.subplots(
+        1, len(models), figsize=(2.2 + 2.0 * len(models), 1.5 + 0.36 * len(names)), dpi=200, sharey=True, squeeze=False
+    )
+    for ax, model in zip(axes[0], models, strict=True):
+        for spine in ("top", "right", "left"):
+            ax.spines[spine].set_visible(False)
+        ax.spines["bottom"].set_color(TEXT_SECONDARY)
+        ax.tick_params(colors=TEXT_SECONDARY, labelcolor=TEXT, length=0, labelsize=8)
+        ax.grid(axis="x", color=GRID, linewidth=0.8)
+        ax.set_axisbelow(True)
+        ax.axvline(0, color=TEXT_SECONDARY, linewidth=1)
+        for g in (g for g in rows if g["model"] == model):
+            y, gap = names.index(name(g)), g["gap"]
+            if gap["value"] is None:
+                ax.annotate("n/a", (0, y), xytext=(4, 0), textcoords="offset points", fontsize=7, va="center")
+                continue
+            if gap["low"] is not None:
+                ax.plot(
+                    [gap["low"], gap["high"]], [y, y], color=SERIES, linewidth=1.5, solid_capstyle="round", zorder=2
+                )
+            ax.plot(gap["value"], y, "o", color=SERIES, markersize=4.5, zorder=3)  # small: some intervals are narrow
+        ax.set_title(model, fontsize=9, color=TEXT, loc="left")
+        ax.set_xlim(-1.05, 1.05)
+        ax.set_xticks([-1, -0.5, 0, 0.5, 1], ["−1", "−.5", "0", ".5", "1"])
+    axes[0][0].set_yticks(range(len(names)), names)
+    axes[0][0].set_ylim(len(names) - 0.5, -0.5)
+    fig.suptitle(
+        "Contamination gap: famous wording minus new problems", x=0.01, ha="left", fontsize=11, fontweight="bold"
+    )
+    fig.supxlabel("Canonical − isomorphs, 95% CI over trials (not over items). 0 = no gap.", fontsize=8, color=TEXT)
+    fig.tight_layout()
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, metadata={"Software": None})
+    plt.close(fig)
+    return path
