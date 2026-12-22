@@ -54,7 +54,7 @@ export const TASKS: Record<TaskId, TaskInfo> = {
     scopeNote: "Pooled over the new problems.",
     notes: [
       "A negative value is the reverse of the human pattern.",
-      "The two smallest models mostly pick whichever option is listed first. Option order is balanced, so this cannot create a framing effect, but it can hide one.",
+      "The two smallest models mostly pick whichever option is listed first. Option order is balanced, so this cannot create a framing effect, but it can hide one. See the split by order below.",
     ],
   },
   conjunction: {
@@ -112,7 +112,7 @@ export const TASKS: Record<TaskId, TaskInfo> = {
     notes: [
       "This is the only task where answers given after written-out working count in the main result. That was decided before the full run.",
       "The original study reports a median, not this share, so no human value is drawn.",
-      "Check the share of replies not counted: for llama3.2:3b it is large.",
+      "For llama3.2:3b many replies are not counted, because they give the answer inside a sentence. Counting such closing sentences moves its result on the original from 0% to 25%, so do not rely on that value. The pooled results here change by less than 2 points.",
     ],
   },
   crt: {
@@ -146,7 +146,7 @@ export const TASKS: Record<TaskId, TaskInfo> = {
     scopeNote: "All problems, original and new.",
     notes: [
       "The human value is derived: the paper prints a mean score of 1.24 out of 3.",
-      "qwen3:8b has no counted answers on “New: bat and ball”, because it writes out its working there. Its pooled value therefore leaves that problem out.",
+      "qwen3:8b has no counted answers on “New: bat and ball”, because it writes out its working there in all 100 replies, and reaches the correct answer. On the original it replies “50” all 100 times, which is wrong. Why its style changes is unknown. Its pooled value leaves the new problem out.",
     ],
   },
   anchoring: {
@@ -170,7 +170,11 @@ export const TASKS: Record<TaskId, TaskInfo> = {
     ],
     extra: [],
     scopeNote: "Mean over all questions, original and new.",
-    notes: ["A value near 0 does not mean the estimates are accurate, only that the random number did not move the median."],
+    notes: [
+      "A value near 0 does not mean the estimates are accurate, only that the random number did not move the median.",
+      "A median can miss a shift. For qwen3:8b on question 2 it is 21 after both numbers, but the mean rises from 21 to 28.",
+      "Anchoring depends strongly on the question. The reverse effect of llama3.1:8b on question 2 is a single result without an explanation.",
+    ],
   },
   wason: {
     title: "Wason selection task",
@@ -184,7 +188,10 @@ export const TASKS: Record<TaskId, TaskInfo> = {
     ],
     extra: [],
     scopeNote: "Original and new problems together, shown separately for the two kinds of rule.",
-    notes: ["qwen3:8b calls every version of this task the Wason selection task, so the new problems are not unfamiliar to it."],
+    notes: [
+      "qwen3:8b calls every version of this task the Wason selection task, so the new problems are not unfamiliar to it.",
+      "On the original social rule, llama3.2:3b and llama3.1:8b often reply with numbers or sentences instead of card labels. Even if every such reply were correct, they would reach 46% and 67%, below the human 73%.",
+    ],
   },
 };
 

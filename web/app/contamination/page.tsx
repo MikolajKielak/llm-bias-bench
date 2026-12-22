@@ -30,6 +30,7 @@ export default function Contamination() {
           <li>The intervals cover repeated trials, not the choice of problems. There are only one to three new problems per comparison, and they often differ from each other as much as from the original.</li>
           <li>A gap can also come from answering style. qwen3:8b often answers the original at once but works through the new version step by step.</li>
           <li>n/a: on at least one of the problems the model gave no answer that counts, so the two sides would not be comparable.</li>
+          <li>The base-rate gap of llama3.2:3b is unreliable: only 16 of its 100 replies to the original count. If answers given in a closing sentence were counted too, the gap would change from −0.12 to +0.12.</li>
           <li>This analysis was written after the main results were known.</li>
         </ul>
       </section>
