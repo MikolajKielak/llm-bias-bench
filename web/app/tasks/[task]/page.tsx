@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { DotChart } from "@/components/DotChart";
-import { REPO, human, prompts, rows, variantName, variants } from "@/lib/data";
+import { REPO, RUN, human, optionOrder, prompts, rows, variantName, variants } from "@/lib/data";
 import { TASK_IDS, TASKS, fromSlug, slug, type TaskId } from "@/lib/tasks";
 
 type Props = { params: Promise<{ task: string }> };
@@ -83,6 +83,35 @@ export default async function TaskPage({ params }: Props) {
         </div>
       </section>
 
+      {id === "framing" && (
+        <section className="mt-10">
+          <h2>Does the order of the options matter?</h2>
+          <p className="mt-1 max-w-2xl text-sm text-muted">
+            Exploratory: this split was decided after the results were seen. The main result averages over both orders,
+            which are balanced.
+          </p>
+          <div className="mt-4 grid gap-6 md:grid-cols-2">
+            {(
+              [
+                ["New problems, certain plan listed first", "isomorphs", "certain_first"],
+                ["New problems, risky plan listed first", "isomorphs", "risky_first"],
+                ["Original, certain plan listed first", "canonical", "certain_first"],
+                ["Original, risky plan listed first", "canonical", "risky_first"],
+              ] as const
+            ).map(([title, scope, first]) => (
+              <div key={title} className="rounded-lg border border-line bg-surface p-5">
+                <DotChart title={title} rows={optionOrder(scope, first)} format="signed" domain={[-1, 1]} />
+              </div>
+            ))}
+          </div>
+          <p className="mt-4 max-w-2xl text-sm">
+            For llama3.1:8b and qwen3:8b the effect depends on the order, on new and original problems alike. For
+            gemma3:4b it does so on the original only. An average near 0 can hide two opposite effects, as for
+            llama3.1:8b on the new problems.
+          </p>
+        </section>
+      )}
+
       <section className="mt-10">
         <h2>What the models read</h2>
         <p className="mt-1 max-w-2xl text-sm text-muted">
@@ -106,6 +135,9 @@ export default async function TaskPage({ params }: Props) {
         <h2>Human result</h2>
         <p className="mt-1 max-w-2xl text-sm">{source.citation}</p>
         {source.note && <p className="mt-1 max-w-2xl text-sm text-muted">Note: {source.note}.</p>}
+        <p className="mt-3 text-sm">
+          <a href={`${REPO}/blob/main/results/${RUN}/sensitivity.md`}>Sensitivity checks for all tasks</a>
+        </p>
       </section>
     </>
   );

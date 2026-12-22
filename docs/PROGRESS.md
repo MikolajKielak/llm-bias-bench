@@ -71,11 +71,12 @@ Notes on the state of the study, open questions and decisions still to make.
 
 ## Next
 
-1. Decide the open items below.
-2. M8: the dashboard is in `web/` (Next.js static export). It reads `results/full/`, not `results/summary.json`, which
-   still holds pilot-v2. The new problems are linked, not shown in full. To publish: Settings > Pages > Source =
-   "GitHub Actions", then merge.
-3. M9: write-up.
+1. M9: write-up (written by Mikołaj). Also the README section "How I used AI".
+2. M10: extensions (optional).
+
+M8 is done: the dashboard is live at <https://mikolajkielak.github.io/llm-bias-bench/> and is republished on every merge to
+`main`. It is in `web/` and reads `results/full/`, not `results/summary.json`, which still holds pilot-v2. The new problems
+are linked, not shown in full.
 
 ## M7: decisions (2026-12-22, before any probe data)
 
@@ -106,17 +107,25 @@ Notes on the state of the study, open questions and decisions still to make.
 - The Wason isomorphs are recognised by qwen3:8b as the Wason task, so they do not test it on an unfamiliar problem.
 - Not accepted as names, as decided: "Bayes' theorem (problem)" is the usual reply to the base-rate items.
 
-## Open questions
+## Open questions: decisions (Mikołaj, 2026-12-22, after the full-run results)
 
-- Exploratory question for the analysis plan: does the framing effect depend on option order (llama pilot-v3 hint, n≈30 per cell)?
-- Closing sentences, full run: about 133 llama3.2:3b and 11 qwen3:8b invalid base-rate replies end in a sentence that
-  contains the answer ("... is approximately 76.24%."). They stay invalid for now (parser version 4 did not change this).
-- CRT isomorph-bat, pilot-v4 and full: qwen3:8b gives no direct answers (full: 80 reasoned, 20 invalid; the invalid
-  ones end in a sentence such as "The paddle costs 15."). Measurement problem or result?
-- Anchoring isomorph-2, pilot-v4: llama3.1:8b shows reverse anchoring, index −0.23 [−0.37, −0.03] (one variant, a
-  pilot). qwen3:8b shows no anchoring on the canonical item (median 55 in both conditions; true value 28).
-- Wason canonical-deontic, pilot-v4: 6 llama3.1:8b replies are numbers such as "21, 16, 22" instead of card labels
-  (invalid as the rules stand).
+No main result changes. The extra checks are in `results/full/sensitivity.md` (`bias-bench sensitivity --run full`), and
+the write-up must say that they were decided after seeing the data.
+
+- Closing sentences (base rate): they stay invalid. The report also shows the result with them counted, by a simple rule
+  (last sentence, exactly one percentage). Pooled isomorphs change by less than 2 points, but llama3.2:3b on the
+  original goes from 0% (16 counted replies) to 25%, and its gap from -0.12 to +0.12. That gap is unreliable.
+- CRT isomorph-bat: a result, not a measurement problem. qwen3:8b works it out in 100 of 100 replies (80 reasoned, 20
+  invalid because they end in a sentence; all reach 15) and answers canonical-bat "50" in 100 of 100. The cause is
+  unknown: units and number sizes differ too. The primary value stays n/a.
+- Framing and option order: exploratory split. The two orders differ (CI excludes 0) for llama3.1:8b and qwen3:8b on
+  both scopes and for gemma3:4b on the original. llama3.1:8b on the isomorphs: -0.29 with the certain option first,
+  +0.12 with the risky one first. No model clearly shows the human pattern on the isomorphs in either order.
+- Anchoring: items and median index stay. The reverse effect of llama3.1:8b on isomorph-2 is there again (-0.15
+  [-0.30, -0.02]), one of 16 model-item pairs. Means are added as a check: for qwen3:8b on isomorph-2 the median is 21
+  after both anchors, but the mean rises from 21 to 28.
+- Wason canonical-deontic: card labels stay strict. Even if every reply not counted were correct, llama3.2:3b would
+  reach 46% and llama3.1:8b 67%, below the human 73%.
 
 ## Pre-specified checks
 

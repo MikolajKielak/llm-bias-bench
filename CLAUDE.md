@@ -57,4 +57,5 @@ bias-bench validate
 bias-bench render framing
 bias-bench run --config configs\pilot-v2.yaml
 bias-bench report --run pilot-v2
+bias-bench sensitivity --run full
 ```
