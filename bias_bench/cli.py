@@ -2,6 +2,7 @@
 
 import argparse
 import io
+import json
 import platform
 import re
 import sys
@@ -146,6 +147,51 @@ def _cmd_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_probe(args: argparse.Namespace) -> int:
+    from bias_bench import probe
+
+    try:
+        path = probe.run_probe(
+            load_config(args.config),
+            probe.load_probe(args.probe_file),
+            tasks_dir=args.tasks_dir,
+            raw_dir=args.raw_dir,
+            cache=DiskCache(args.cache_dir / "calls"),
+        )
+    except (InvalidFileError, runner.RunError, ModelError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+    except KeyboardInterrupt:
+        print("\ninterrupted: every finished call is saved; run the same command again to resume", file=sys.stderr)
+        return 130
+    print(f"wrote {path}")
+    return 0
+
+
+def _cmd_contamination(args: argparse.Namespace) -> int:
+    from bias_bench import contamination, figures, probe, report
+
+    try:
+        summary = contamination.build_gaps(args.run, raw_dir=args.raw_dir)
+        lines = ["# Contamination analysis", "", *contamination.gaps_markdown(summary)]
+        if args.probe_run:
+            summary["probe"] = probe.build_probe(
+                args.probe_run, probe.load_probe(args.probe_file), raw_dir=args.raw_dir
+            )
+            lines += probe.probe_markdown(summary["probe"])
+    except (report.ReportError, InvalidFileError, runner.RunError, OSError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+    out = args.out_dir / args.run
+    out.mkdir(parents=True, exist_ok=True)
+    data = json.dumps(summary, indent=2, ensure_ascii=False) + "\n"
+    (out / "contamination.json").write_text(data, encoding="utf-8", newline="\n")
+    (out / "contamination.md").write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8", newline="\n")
+    figure = figures.plot_gaps(summary, args.figures_dir / args.run / "contamination_gap.png")
+    print(f"wrote {out / 'contamination.json'}, {out / 'contamination.md'}" + (f" and {figure}" if figure else ""))
+    return 0
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bias-bench", description="Benchmark classic cognitive biases in open LLMs.")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
@@ -172,6 +218,26 @@ def _build_parser() -> argparse.ArgumentParser:
     run.add_argument("--raw-dir", type=Path, default=Path("results/raw"), help="raw results folder (results/raw)")
     run.add_argument("--cache-dir", type=Path, default=Path(".cache"), help="call cache folder (.cache)")
     run.set_defaults(handler=_cmd_run)
+
+    raw_dir = argparse.ArgumentParser(add_help=False)
+    raw_dir.add_argument("--raw-dir", type=Path, default=Path("results/raw"), help="raw results folder (results/raw)")
+    raw_dir.add_argument(
+        "--probe-file", type=Path, default=Path("baselines/probe.yaml"), help="probe question and accepted names"
+    )
+
+    probe = commands.add_parser(
+        "probe", parents=[tasks_dir, raw_dir], help="ask each model what each problem is called"
+    )
+    probe.add_argument("--config", type=Path, required=True, help="run config; n = trials per variant")
+    probe.add_argument("--cache-dir", type=Path, default=Path(".cache"), help="call cache folder (.cache)")
+    probe.set_defaults(handler=_cmd_probe)
+
+    gaps = commands.add_parser("contamination", parents=[raw_dir], help="canonical minus isomorphs, plus the probe")
+    gaps.add_argument("--run", required=True, help="benchmark run id")
+    gaps.add_argument("--probe-run", help="probe run id to include")
+    gaps.add_argument("--out-dir", type=Path, default=Path("results"), help="files go in a folder per run (results)")
+    gaps.add_argument("--figures-dir", type=Path, default=Path("analysis"), help="same, for the figure (analysis)")
+    gaps.set_defaults(handler=_cmd_contamination)
 
     report = commands.add_parser("report", help="raw results -> results/summary.json, summary.md and figures")
     report.add_argument("--run", action="append", required=True, help="run id to include (repeat for several)")
