@@ -23,9 +23,9 @@ Notes on the state of the study, open questions and decisions still to make.
 - Ollama 0.40.25, **Vulkan** backend (this install has no ROCm libraries). `ollama ps`: 100% GPU for both models,
   context 4096. Both digests are identical to those in the pilot-v4 raw data.
 - Speed test smoke-9070 (`configs/smoke-9070.yaml`: pilot-v4 with n = 4; 328 calls, not for analysis): 3.6 min.
-  On the same 328 trials, latency summed to 104 s for qwen3:8b (564 s on the GTX 1060) and 109 s for llama3.1:8b
-  (906 s),
-  including about 12 s of model loading each. Long replies: about 75 and 101 tokens/s.
+  On the same calls, latency summed to 104 s for qwen3:8b (564 s on the GTX 1060) and 109 s for llama3.1:8b
+  (906 s on the GTX 1060), including about 12 s of model loading each on this PC. Long replies: about 75 and
+  101 tokens/s.
 - Estimate for a pilot-v4-sized run (n = 32, 1,312 calls per model): 11-12 min for qwen3:8b, 13-16 min for
   llama3.1:8b. Time grows linearly with n. Base rate takes most of it (66% and 81% of the smoke time).
 - With the same prompts and seeds, 14% (qwen3:8b) and 18% (llama3.1:8b) of first-turn replies differ in text from
