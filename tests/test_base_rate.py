@@ -50,10 +50,24 @@ def test_proportions_only_strictly_between_0_and_1_without_a_percent_sign() -> N
 
 
 @pytest.mark.parametrize(
-    "reply", ["141", "100.5", "41.", "about 41", "41 percent", "41,4", "-5", ".41", "41 or 42", "", "B"]
+    "reply",
+    ["141", "100.5", "about 41", "41 percent", "41,4", "-5", ".41", "41 or 42", "", "B", "41%.", "41..", "141."],
 )
 def test_everything_else_is_unparseable(reply: str) -> None:
     assert parse_number(reply, "percent").status == "unparseable"
+
+
+@pytest.mark.parametrize(("reply", "value"), [("41.", 41), ("53.", 53), ("41.4.", 41.4), ("0.41.", 41)])
+def test_a_bare_number_may_end_in_one_full_stop(reply: str, value: float) -> None:
+    parsed = parse_number(reply, "percent")
+    assert parsed.status == "ok" and parsed.answer_class == "direct" and parsed.value == pytest.approx(value)
+
+
+def test_a_full_stop_after_a_unit_or_a_dollar_amount_is_still_unparseable() -> None:
+    assert parse_number("5 cents.", "cents").status == "unparseable"
+    assert parse_number("$0.05.", "cents").status == "unparseable"
+    assert parse_number("5.", "cents").value == 5
+    assert parse_number("The ball costs 5 cents.", "cents").status == "unparseable"
 
 
 def test_refusals_are_counted_separately() -> None:
@@ -135,7 +149,7 @@ def answers(cab: str, bag: str) -> Any:
 SCRIPTS = {
     "bayes": answers("41.4", "25%"),
     "neglect": answers("80", "0.75"),  # 0.75 is read as 75%
-    "edge": answers("46.4", "25."),  # on the boundary (near); a final full stop is unparseable
+    "edge": answers("46.4", "25%."),  # on the boundary (near); a full stop after "%" is unparseable
 }
 
 
