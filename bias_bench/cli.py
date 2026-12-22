@@ -192,6 +192,24 @@ def _cmd_contamination(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_sensitivity(args: argparse.Namespace) -> int:
+    from bias_bench import report, sensitivity
+
+    try:
+        summary = sensitivity.build_sensitivity(args.run, raw_dir=args.raw_dir)
+    except (report.ReportError, runner.RunError, OSError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+    out = args.out_dir / args.run
+    out.mkdir(parents=True, exist_ok=True)
+    data = json.dumps(summary, indent=2, ensure_ascii=False) + "\n"
+    (out / "sensitivity.json").write_text(data, encoding="utf-8", newline="\n")
+    text = "\n".join(sensitivity.sensitivity_markdown(summary)).rstrip() + "\n"
+    (out / "sensitivity.md").write_text(text, encoding="utf-8", newline="\n")
+    print(f"wrote {out / 'sensitivity.json'} and {out / 'sensitivity.md'}")
+    return 0
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bias-bench", description="Benchmark classic cognitive biases in open LLMs.")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
@@ -238,6 +256,12 @@ def _build_parser() -> argparse.ArgumentParser:
     gaps.add_argument("--out-dir", type=Path, default=Path("results"), help="files go in a folder per run (results)")
     gaps.add_argument("--figures-dir", type=Path, default=Path("analysis"), help="same, for the figure (analysis)")
     gaps.set_defaults(handler=_cmd_contamination)
+
+    checks = commands.add_parser("sensitivity", help="exploratory checks around the main results of one run")
+    checks.add_argument("--run", required=True, help="benchmark run id")
+    checks.add_argument("--raw-dir", type=Path, default=Path("results/raw"), help="raw results folder (results/raw)")
+    checks.add_argument("--out-dir", type=Path, default=Path("results"), help="files go in a folder per run (results)")
+    checks.set_defaults(handler=_cmd_sensitivity)
 
     report = commands.add_parser("report", help="raw results -> results/summary.json, summary.md and figures")
     report.add_argument("--run", action="append", required=True, help="run id to include (repeat for several)")
