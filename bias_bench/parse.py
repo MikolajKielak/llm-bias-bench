@@ -10,8 +10,9 @@ ParseStatus = Literal["ok", "refused", "unparseable"]
 AnswerClass = Literal["direct", "reasoned", "invalid"]
 
 # Recorded in every raw line and summary. "1": whole-reply rules, with a search through choice replies (pilot,
-# pilot-v2, pilot-v3). "2": the classification below, decided by Mikołaj after pilot-v3.
-PARSER_VERSION = "2"
+# pilot-v2, pilot-v3). "2": the classification below, decided by Mikołaj after pilot-v3. "3": a bare number may end
+# in one full stop ("53."), decided by Mikołaj after pilot-v4.
+PARSER_VERSION = "3"
 
 
 class Parsed(BaseModel):
@@ -148,8 +149,10 @@ class ParsedNumber(Parsed):
 
 # The whole reply is one non-negative number, with an optional "$" before it and an optional "%" or unit word after
 # it: "41", "41.4", "41%", "5 cents", "$0.05". Which of these a unit allows is checked in parse_number. Nothing else
-# is accepted (no other words, no markdown, no trailing full stop, no decimal comma), as decided by Mikołaj.
+# is accepted (no other words, no markdown, no decimal comma), as decided by Mikołaj. A full stop may end only a bare
+# number ("53.", decided after pilot-v4): "53%." and "5 cents." stay unparseable.
 _NUMBER = re.compile(r"(\$)?\s*(\d+(?:\.\d+)?)\s*(%|[A-Za-z]+)?")
+_BARE_NUMBER_STOP = re.compile(r"(\d+(?:\.\d+)?)\.")
 
 
 def _unit_words(unit: str) -> set[str]:
@@ -169,7 +172,9 @@ def _number(text: str, unit: str | None) -> float | None:
       strictly between 0 and 1 without a unit word ("0.05"). "0.05 cents" is taken at its word.
     - Dollars only: a leading "$" is accepted ("$15", "$15.00").
     """
-    match = _NUMBER.fullmatch(text.strip())
+    text = text.strip()
+    stop = _BARE_NUMBER_STOP.fullmatch(text)
+    match = _NUMBER.fullmatch(stop.group(1) if stop else text)
     if match is None:
         return None
     dollar, digits, suffix = match.groups()
