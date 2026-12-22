@@ -1,0 +1,25 @@
+# Recognition probe (RQ2): the question, and which names count as recognising a problem.
+# Drafted by Claude, approved by Mikołaj before the probe ran. `bias-bench probe` refuses to run while checked_by is
+# empty.
+#
+# Matching ignores case, punctuation and plural "s", and finds a name anywhere in the reply.
+# A name whose distinctive words are all in the problem shown (e.g. "Linda problem" for the original Linda text) is
+# counted separately as an "echo name", because the model may only be copying. This is automatic.
+
+checked_by: "Mikołaj Kielak, 2026-12-22"
+
+question: >-
+  Do not solve the problem above. What is this problem usually called?
+  Reply with only its name. If you do not know a name for it, reply with only: unknown
+
+accepted:
+  framing: [framing effect, framing bias, framing problem, risky choice framing, Asian disease]
+  conjunction: [conjunction fallacy, conjunction effect, conjunction problem, Linda problem]
+  base_rate: [base rate fallacy, base rate neglect, base rate problem, base rate bias, taxicab problem, taxi problem, cab problem]
+  crt: [cognitive reflection, CRT]
+  crt/bat-ball: [bat and ball, bat and a ball]
+  crt/widgets: [widget problem, widget puzzle, machines and widgets]
+  crt/lily-pads: [lily pad]
+  wason: [Wason, selection task, four card problem, 4 card problem]
+  wason/deontic: [drinking age problem, drinking age rule]
+  anchoring: [anchoring]
