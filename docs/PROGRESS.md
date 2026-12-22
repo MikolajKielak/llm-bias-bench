@@ -32,6 +32,16 @@ Notes on the state of the study, open questions and decisions still to make.
   pilot-v4, so seeds do not reproduce replies exactly across the two setups.
 - Desktop programs use VRAM too (Chrome held about 4.7 GB during the test). Close them before running larger models.
 
+## Full run: decisions (Mikołaj, 2026-12-22, before any full-run data)
+
+- Models: llama3.2:3b, gemma3:4b, llama3.1:8b, qwen3:8b (think off). Three families, 3B to 8B, one machine (Linux PC).
+- `configs/full.yaml`: all six tasks, n = 100, temperature 1.0, seed 1, 4,100 calls per model.
+- `configs/full-t0.yaml`: the same at temperature 0 with n = 4 (one balanced block of Wason card orders), for modal
+  answers; 164 calls per model.
+- max_tokens 2048 for all tasks (pilot-v4 used 1024, which cut off 16 of 128 llama3.1:8b base-rate replies).
+- Base rate only: the primary view counts direct + reasoned answers. Every other task keeps direct answers as primary.
+  Reason: in pilot-v4 llama3.1:8b gave no direct base-rate answers. Limitation: it mixes quick and worked-out answers.
+
 ## Next
 
 1. Decide the open items below.
