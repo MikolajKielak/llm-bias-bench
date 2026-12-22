@@ -304,6 +304,8 @@ def probe_markdown(summary: dict[str, Any]) -> list[str]:
         "- **Named**: the reply holds an accepted name whose words are not all in the problem text (the main rate).",
         '- **Echo name**: only a name whose distinctive words are all in the text shown, such as "Linda problem" for '
         "the original. It may be copied rather than recognised, so it is not in the main rate.",
+        "- Canonical and isomorph rates cannot be compared directly: an original can lose replies to the echo class, "
+        "an isomorph almost never can. *Named* understates the originals and *named or echo* may overstate them.",
         "- Other: another name, or no usable answer. Nothing is left out. CIs are over trials, not items.",
         "",
     ]
@@ -312,15 +314,18 @@ def probe_markdown(summary: dict[str, Any]) -> list[str]:
         lines += [
             f"### {title}",
             "",
-            "| scope | type | model | named [95% CI] | echo name | yes only | unknown | other | truncated | calls |",
-            "|---|---|---|---|---|---|---|---|---|---|",
+            "| scope | type | model | named [95% CI] | named or echo [95% CI] | echo name | "
+            "yes only | unknown | other | truncated | calls |",
+            "|---|---|---|---|---|---|---|---|---|---|---|",
         ]
         for r in (r for r in summary["rows"] if r["level"] == level):
-            e, c = r["name"], r["counts"]
+            c = r["counts"]
+            named, either = (
+                f"{e['value']:.0%} [{e['low']:.0%}, {e['high']:.0%}]" for e in (r["name"], r["name_or_echo"])
+            )
             lines.append(
-                f"| {r['scope']} | {r['variant_kind']} | {r['model']} | {e['value']:.0%} [{e['low']:.0%}, "
-                f"{e['high']:.0%}] | {c['echo name']} | {c['yes only']} | {c['unknown']} | {c['other']} "
-                f"| {r['truncated']} | {r['calls']} |"
+                f"| {r['scope']} | {r['variant_kind']} | {r['model']} | {named} | {either} | {c['echo name']} "
+                f"| {c['yes only']} | {c['unknown']} | {c['other']} | {r['truncated']} | {r['calls']} |"
             )
         lines.append("")
     return lines

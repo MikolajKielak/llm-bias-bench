@@ -72,8 +72,7 @@ Notes on the state of the study, open questions and decisions still to make.
 ## Next
 
 1. Decide the open items below.
-2. M7: check `baselines/probe.yaml` (question and accepted names, drafted by Claude), fill in `checked_by`, then run
-   `bias-bench probe --config configs/probe.yaml` and `bias-bench contamination --run full --probe-run probe`.
+2. M8: dashboard and GitHub Pages.
 
 ## M7: decisions (2026-12-22, before any probe data)
 
@@ -87,6 +86,22 @@ Notes on the state of the study, open questions and decisions still to make.
   all canonical replies are direct, most isomorph replies are worked out. A gap can come from this, not only from memory.
 - Probe: asks for the usual name, not "do you recognise this?"; a bare "yes" is counted separately; n = 20 per variant,
   temperature 1.0. Names whose words are all in the text shown ("Linda problem") are counted as echoes, not recognition.
+
+## M7: results (2026-12-22)
+
+- Gaps and probe: `results/full/contamination.md`, figure `analysis/full/contamination_gap.png`. Probe: 2,080 calls
+  (`results/raw/probe.jsonl`), question and names approved before the run.
+- Largest gaps: gemma3:4b framing +0.33 [+0.21, +0.45] and lily pads (99% intuitive on the original, 0% on the
+  isomorph); llama3.1:8b bat and ball (61% intuitive on the original, 0% on the isomorph).
+- Only qwen3:8b names the problems: 24% named on the originals, 66% with echo names; 24% on the isomorphs. It says
+  "Wason selection task" on every Wason variant, new ones included, "Asian disease problem" and "Linda problem" on every
+  original, and names the Marta isomorph in 80% of trials. The other three models name at most 4%.
+- Its echo names are probably recognition, not copying: it never makes such names from the CRT, framing or conjunction
+  isomorphs. This was checked after seeing the data.
+- Recognition does not track the gap: gemma3:4b has the largest gaps and names no original. So failing to name a problem
+  does not show that the wording was absent from training, and a gap alone does not prove memorisation.
+- The Wason isomorphs are recognised by qwen3:8b as the Wason task, so they do not test it on an unfamiliar problem.
+- Not accepted as names, as decided: "Bayes' theorem (problem)" is the usual reply to the base-rate items.
 
 ## Open questions
 
