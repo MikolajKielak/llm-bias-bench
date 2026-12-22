@@ -1,6 +1,6 @@
 {
   "generated_by": "bias-bench 0.1.0 report",
-  "parser_version": "3",
+  "parser_version": "4",
   "bootstrap": {
     "resamples": 10000,
     "seed": 1,
@@ -8,7 +8,7 @@
     "interval": "percentile",
     "resampling": "within each variant x condition cell, then statistics from the resampled totals",
     "proportions": "over the answers counted: direct answers only (primary) or direct + reasoned answers (secondary), and the other way round for base rate; the share not counted (invalid, and in direct-only tables also reasoned) is reported separately",
-    "answer_classes": "each reply, after removing Markdown emphasis, heading marks, $...$ and \\boxed{} wrappers and turning \\% into %: the whole reply parses -> direct; else the first non-empty line, without an answer prefix -> direct (explained after); else the last non-empty line, without an answer prefix -> reasoned; else invalid; the middle of a reply is never searched",
+    "answer_classes": "each reply, after removing decorative emojis, Markdown emphasis, heading marks, $...$ and \\boxed{} wrappers and turning \\% into %: the whole reply parses -> direct; else the first non-empty line, without an answer prefix -> direct (explained after); else the last non-empty line, without an answer prefix -> reasoned; else invalid; the middle of a reply is never searched",
     "flag": "invalid_rate.flag is true when the 95% CI of (gain - loss) invalid rate excludes 0",
     "base_rate_rule": "near = within ±5 percentage points of the normative or the neglect answer, boundaries included; fixed before any base-rate data",
     "anchoring_rule": "index = (median estimate, high anchor - median estimate, low anchor) / (high - low anchor), over trials with a valid estimate; CI from 10,000 resamples within each condition; pooled = mean of per-variant indexes",
@@ -181,7 +181,7 @@
       "calls": 600,
       "direct": 600,
       "explained_after": 116,
-      "changed_answer": 39,
+      "changed_answer": 41,
       "reasoned": 0,
       "refused": 0,
       "unparseable": 0
@@ -286,9 +286,9 @@
       "direct": 134,
       "explained_after": 11,
       "changed_answer": 0,
-      "reasoned": 164,
+      "reasoned": 247,
       "refused": 0,
-      "unparseable": 102
+      "unparseable": 19
     },
     {
       "run_id": "full",
@@ -8345,10 +8345,10 @@
       },
       "parse_status": {
         "main": {
-          "ok": 198,
+          "ok": 281,
           "reasoned": 0,
           "refused": 0,
-          "unparseable": 102
+          "unparseable": 19
         }
       },
       "variant_kinds": [
@@ -8358,28 +8358,28 @@
       "median": null,
       "distribution": null,
       "near_normative": {
-        "value": 0.8586,
-        "low": 0.8128,
-        "high": 0.9016,
+        "value": 0.8932,
+        "low": 0.8597,
+        "high": 0.9253,
         "undefined": 0
       },
       "near_neglect": {
-        "value": 0.0051,
+        "value": 0.0036,
         "low": 0.0,
-        "high": 0.016,
+        "high": 0.0109,
         "undefined": 0
       },
       "near_neither": {
-        "value": 0.1364,
-        "low": 0.0947,
-        "high": 0.1818,
+        "value": 0.1032,
+        "low": 0.0717,
+        "high": 0.1367,
         "undefined": 0
       },
       "invalid_rate": {
         "main": {
-          "value": 0.34,
-          "low": 0.2867,
-          "high": 0.3933,
+          "value": 0.0633,
+          "low": 0.0367,
+          "high": 0.09,
           "undefined": 0
         }
       }
@@ -8502,10 +8502,10 @@
       },
       "parse_status": {
         "main": {
-          "ok": 70,
+          "ok": 90,
           "reasoned": 0,
           "refused": 0,
-          "unparseable": 30
+          "unparseable": 10
         }
       },
       "variant_kinds": [
@@ -8516,7 +8516,7 @@
         "neglect": 80.0
       },
       "median": {
-        "value": 41.38,
+        "value": 41.4,
         "low": 41.38,
         "high": 41.4,
         "undefined": 0
@@ -8560,21 +8560,25 @@
         ],
         [
           41.38,
-          13
+          15
         ],
         [
           41.4,
-          23
+          40
         ],
         [
           42.86,
           8
+        ],
+        [
+          100.0,
+          1
         ]
       ],
       "near_normative": {
-        "value": 0.6286,
-        "low": 0.5139,
-        "high": 0.7397,
+        "value": 0.7,
+        "low": 0.6023,
+        "high": 0.7931,
         "undefined": 0
       },
       "near_neglect": {
@@ -8584,16 +8588,16 @@
         "undefined": 0
       },
       "near_neither": {
-        "value": 0.3714,
-        "low": 0.2603,
-        "high": 0.4861,
+        "value": 0.3,
+        "low": 0.2069,
+        "high": 0.3977,
         "undefined": 0
       },
       "invalid_rate": {
         "main": {
-          "value": 0.3,
-          "low": 0.21,
-          "high": 0.39,
+          "value": 0.1,
+          "low": 0.05,
+          "high": 0.16,
           "undefined": 0
         }
       }
@@ -8615,10 +8619,10 @@
       },
       "parse_status": {
         "main": {
-          "ok": 64,
+          "ok": 99,
           "reasoned": 0,
           "refused": 0,
-          "unparseable": 36
+          "unparseable": 1
         }
       },
       "variant_kinds": [
@@ -8637,7 +8641,7 @@
       "distribution": [
         [
           25.0,
-          63
+          98
         ],
         [
           75.0,
@@ -8645,15 +8649,15 @@
         ]
       ],
       "near_normative": {
-        "value": 0.9844,
-        "low": 0.9492,
+        "value": 0.9899,
+        "low": 0.9694,
         "high": 1.0,
         "undefined": 0
       },
       "near_neglect": {
-        "value": 0.0156,
+        "value": 0.0101,
         "low": 0.0,
-        "high": 0.0508,
+        "high": 0.0306,
         "undefined": 0
       },
       "near_neither": {
@@ -8664,9 +8668,9 @@
       },
       "invalid_rate": {
         "main": {
-          "value": 0.36,
-          "low": 0.27,
-          "high": 0.46,
+          "value": 0.01,
+          "low": 0.0,
+          "high": 0.03,
           "undefined": 0
         }
       }
@@ -8688,10 +8692,10 @@
       },
       "parse_status": {
         "main": {
-          "ok": 64,
+          "ok": 92,
           "reasoned": 0,
           "refused": 0,
-          "unparseable": 36
+          "unparseable": 8
         }
       },
       "variant_kinds": [
@@ -8710,20 +8714,20 @@
       "distribution": [
         [
           15.0,
-          1
+          2
         ],
         [
           41.38,
-          30
+          43
         ],
         [
           41.4,
-          33
+          47
         ]
       ],
       "near_normative": {
-        "value": 0.9844,
-        "low": 0.9492,
+        "value": 0.9783,
+        "low": 0.9451,
         "high": 1.0,
         "undefined": 0
       },
@@ -8734,16 +8738,16 @@
         "undefined": 0
       },
       "near_neither": {
-        "value": 0.0156,
+        "value": 0.0217,
         "low": 0.0,
-        "high": 0.0508,
+        "high": 0.0549,
         "undefined": 0
       },
       "invalid_rate": {
         "main": {
-          "value": 0.36,
-          "low": 0.27,
-          "high": 0.46,
+          "value": 0.08,
+          "low": 0.03,
+          "high": 0.14,
           "undefined": 0
         }
       }
@@ -10378,9 +10382,9 @@
       "parse_status": {
         "main": {
           "ok": 34,
-          "reasoned": 164,
+          "reasoned": 247,
           "refused": 0,
-          "unparseable": 102
+          "unparseable": 19
         }
       },
       "variant_kinds": [
@@ -10535,9 +10539,9 @@
       "parse_status": {
         "main": {
           "ok": 34,
-          "reasoned": 36,
+          "reasoned": 56,
           "refused": 0,
-          "unparseable": 30
+          "unparseable": 10
         }
       },
       "variant_kinds": [
@@ -10640,9 +10644,9 @@
       "parse_status": {
         "main": {
           "ok": 0,
-          "reasoned": 64,
+          "reasoned": 99,
           "refused": 0,
-          "unparseable": 36
+          "unparseable": 1
         }
       },
       "variant_kinds": [
@@ -10704,9 +10708,9 @@
       "parse_status": {
         "main": {
           "ok": 0,
-          "reasoned": 64,
+          "reasoned": 92,
           "refused": 0,
-          "unparseable": 36
+          "unparseable": 8
         }
       },
       "variant_kinds": [

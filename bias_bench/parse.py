@@ -11,8 +11,9 @@ AnswerClass = Literal["direct", "reasoned", "invalid"]
 
 # Recorded in every raw line and summary. "1": whole-reply rules, with a search through choice replies (pilot,
 # pilot-v2, pilot-v3). "2": the classification below, decided by Mikołaj after pilot-v3. "3": a bare number may end
-# in one full stop ("53."), decided by Mikołaj after pilot-v4.
-PARSER_VERSION = "3"
+# in one full stop ("53."), decided by Mikołaj after pilot-v4. "4": decorative emojis are ignored ("Answer: 25% ✅"),
+# decided by Mikołaj after seeing the full run.
+PARSER_VERSION = "4"
 
 
 class Parsed(BaseModel):
@@ -40,13 +41,19 @@ class ParsedChoice(Parsed):
 _BOXED = re.compile(r"\\boxed\{([^{}]*)\}")
 _MATH = re.compile(r"\$\$(.*?)\$\$|\$([^$]*)\$")
 _HEADING = re.compile(r"^\s*#+\s*")
+# Decorative emojis (symbols, dingbats, pictographs and the emoji variation selector). Kept, because they can carry
+# meaning: crosses and "no" signs (they may reject an answer), circled digits, and plus/minus/divide signs.
+_EMOJI = re.compile(
+    "(?![\u2715-\u2718\u274c\u274e\u26d4\U0001f6ab\U0001f44e\u2776-\u2793\u2795-\u2797])"
+    "[\u2600-\u27bf\u2b00-\u2bff\ufe0f\U0001f300-\U0001faff]"
+)
 # An optional answer prefix at the start of the first or last line, as decided by Mikołaj.
 _PREFIX = re.compile(r"^(?:the\s+final\s+answer\s+is|the\s+answer\s+is|final\s+answer\s*:|answer\s*:)\s*:?\s*", re.I)
 
 
 def clean_line(line: str) -> str:
-    """One line with its wrappers and Markdown removed (see above), stripped."""
-    line = line.replace("\u2019", "'").replace("\\%", "%")
+    """One line with its wrappers, Markdown and decorative emojis removed (see above), stripped."""
+    line = _EMOJI.sub("", line).replace("\u2019", "'").replace("\\%", "%")
     while _BOXED.search(line):
         line = _BOXED.sub(r"\1", line)
     line = _MATH.sub(lambda m: m.group(1) if m.group(1) is not None else m.group(2), line)

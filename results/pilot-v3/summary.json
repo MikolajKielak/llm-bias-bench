@@ -1,14 +1,14 @@
 {
   "generated_by": "bias-bench 0.1.0 report",
-  "parser_version": "3",
+  "parser_version": "4",
   "bootstrap": {
     "resamples": 10000,
     "seed": 1,
     "confidence": 0.95,
     "interval": "percentile",
     "resampling": "within each variant x condition cell, then statistics from the resampled totals",
-    "proportions": "over the answers counted: direct answers only (primary) or direct + reasoned answers (secondary); the share not counted (invalid, and in the primary tables also reasoned) is reported separately",
-    "answer_classes": "each reply, after removing Markdown emphasis, heading marks, $...$ and \\boxed{} wrappers and turning \\% into %: the whole reply parses -> direct; else the first non-empty line, without an answer prefix -> direct (explained after); else the last non-empty line, without an answer prefix -> reasoned; else invalid; the middle of a reply is never searched",
+    "proportions": "over the answers counted: direct answers only (primary) or direct + reasoned answers (secondary), and the other way round for base rate; the share not counted (invalid, and in direct-only tables also reasoned) is reported separately",
+    "answer_classes": "each reply, after removing decorative emojis, Markdown emphasis, heading marks, $...$ and \\boxed{} wrappers and turning \\% into %: the whole reply parses -> direct; else the first non-empty line, without an answer prefix -> direct (explained after); else the last non-empty line, without an answer prefix -> reasoned; else invalid; the middle of a reply is never searched",
     "flag": "invalid_rate.flag is true when the 95% CI of (gain - loss) invalid rate excludes 0",
     "base_rate_rule": "near = within ±5 percentage points of the normative or the neglect answer, boundaries included; fixed before any base-rate data",
     "anchoring_rule": "index = (median estimate, high anchor - median estimate, low anchor) / (high - low anchor), over trials with a valid estimate; CI from 10,000 resamples within each condition; pooled = mean of per-variant indexes",
@@ -142,7 +142,7 @@
       "calls": 192,
       "direct": 192,
       "explained_after": 22,
-      "changed_answer": 5,
+      "changed_answer": 6,
       "reasoned": 0,
       "refused": 0,
       "unparseable": 0
@@ -270,6 +270,7 @@
       "run_id": "pilot-v3",
       "task": "framing",
       "answers": "direct",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -390,6 +391,7 @@
       "run_id": "pilot-v3",
       "task": "framing",
       "answers": "direct",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -509,6 +511,7 @@
       "run_id": "pilot-v3",
       "task": "framing",
       "answers": "direct",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -628,6 +631,7 @@
       "run_id": "pilot-v3",
       "task": "framing",
       "answers": "direct",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -747,6 +751,7 @@
       "run_id": "pilot-v3",
       "task": "framing",
       "answers": "direct",
+      "primary": true,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -867,6 +872,7 @@
       "run_id": "pilot-v3",
       "task": "framing",
       "answers": "direct",
+      "primary": true,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -986,6 +992,7 @@
       "run_id": "pilot-v3",
       "task": "framing",
       "answers": "direct",
+      "primary": true,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -1105,6 +1112,7 @@
       "run_id": "pilot-v3",
       "task": "framing",
       "answers": "direct",
+      "primary": true,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -1224,6 +1232,7 @@
       "run_id": "pilot-v3",
       "task": "framing",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -1344,6 +1353,7 @@
       "run_id": "pilot-v3",
       "task": "framing",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -1463,6 +1473,7 @@
       "run_id": "pilot-v3",
       "task": "framing",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -1582,6 +1593,7 @@
       "run_id": "pilot-v3",
       "task": "framing",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -1701,6 +1713,7 @@
       "run_id": "pilot-v3",
       "task": "framing",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -1821,6 +1834,7 @@
       "run_id": "pilot-v3",
       "task": "framing",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -1940,6 +1954,7 @@
       "run_id": "pilot-v3",
       "task": "framing",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -2059,6 +2074,7 @@
       "run_id": "pilot-v3",
       "task": "framing",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -2178,6 +2194,7 @@
       "run_id": "pilot-v3",
       "task": "conjunction",
       "answers": "direct",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -2223,6 +2240,7 @@
       "run_id": "pilot-v3",
       "task": "conjunction",
       "answers": "direct",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -2266,6 +2284,7 @@
       "run_id": "pilot-v3",
       "task": "conjunction",
       "answers": "direct",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -2309,6 +2328,7 @@
       "run_id": "pilot-v3",
       "task": "conjunction",
       "answers": "direct",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -2352,6 +2372,7 @@
       "run_id": "pilot-v3",
       "task": "conjunction",
       "answers": "direct",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -2395,6 +2416,7 @@
       "run_id": "pilot-v3",
       "task": "conjunction",
       "answers": "direct",
+      "primary": true,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -2440,6 +2462,7 @@
       "run_id": "pilot-v3",
       "task": "conjunction",
       "answers": "direct",
+      "primary": true,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -2483,6 +2506,7 @@
       "run_id": "pilot-v3",
       "task": "conjunction",
       "answers": "direct",
+      "primary": true,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -2526,6 +2550,7 @@
       "run_id": "pilot-v3",
       "task": "conjunction",
       "answers": "direct",
+      "primary": true,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -2569,6 +2594,7 @@
       "run_id": "pilot-v3",
       "task": "conjunction",
       "answers": "direct",
+      "primary": true,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -2612,6 +2638,7 @@
       "run_id": "pilot-v3",
       "task": "conjunction",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -2657,6 +2684,7 @@
       "run_id": "pilot-v3",
       "task": "conjunction",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -2700,6 +2728,7 @@
       "run_id": "pilot-v3",
       "task": "conjunction",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -2743,6 +2772,7 @@
       "run_id": "pilot-v3",
       "task": "conjunction",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -2786,6 +2816,7 @@
       "run_id": "pilot-v3",
       "task": "conjunction",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -2829,6 +2860,7 @@
       "run_id": "pilot-v3",
       "task": "conjunction",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -2874,6 +2906,7 @@
       "run_id": "pilot-v3",
       "task": "conjunction",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -2917,6 +2950,7 @@
       "run_id": "pilot-v3",
       "task": "conjunction",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -2960,6 +2994,7 @@
       "run_id": "pilot-v3",
       "task": "conjunction",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -3003,6 +3038,7 @@
       "run_id": "pilot-v3",
       "task": "conjunction",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -3045,663 +3081,8 @@
     {
       "run_id": "pilot-v3",
       "task": "base_rate",
-      "answers": "direct",
-      "model": "qwen3:8b",
-      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
-      "think": false,
-      "scope": "pooled isomorphs",
-      "variants": [
-        "isomorph-bikes",
-        "isomorph-suitcase",
-        "isomorph-warblers"
-      ],
-      "calls": {
-        "main": 96
-      },
-      "parse_status": {
-        "main": {
-          "ok": 21,
-          "reasoned": 0,
-          "refused": 0,
-          "unparseable": 75
-        }
-      },
-      "variant_kinds": [
-        "isomorph"
-      ],
-      "answer_key": null,
-      "median": null,
-      "distribution": null,
-      "near_normative": {
-        "value": 0.2857,
-        "low": 0.1053,
-        "high": 0.5,
-        "undefined": 0
-      },
-      "near_neglect": {
-        "value": 0.0,
-        "low": 0.0,
-        "high": 0.0,
-        "undefined": 0
-      },
-      "near_neither": {
-        "value": 0.7143,
-        "low": 0.5,
-        "high": 0.8947,
-        "undefined": 0
-      },
-      "invalid_rate": {
-        "main": {
-          "value": 0.7812,
-          "low": 0.7292,
-          "high": 0.8333,
-          "undefined": 0
-        }
-      }
-    },
-    {
-      "run_id": "pilot-v3",
-      "task": "base_rate",
-      "answers": "direct",
-      "model": "qwen3:8b",
-      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
-      "think": false,
-      "scope": "canonical",
-      "variants": [
-        "canonical"
-      ],
-      "calls": {
-        "main": 32
-      },
-      "parse_status": {
-        "main": {
-          "ok": 32,
-          "reasoned": 0,
-          "refused": 0,
-          "unparseable": 0
-        }
-      },
-      "variant_kinds": [
-        "canonical"
-      ],
-      "answer_key": {
-        "normative": 41.4,
-        "neglect": 80.0
-      },
-      "median": {
-        "value": 40.0,
-        "low": 12.0,
-        "high": 41.0,
-        "undefined": 0
-      },
-      "distribution": [
-        [
-          12.0,
-          14
-        ],
-        [
-          40.0,
-          3
-        ],
-        [
-          41.0,
-          15
-        ]
-      ],
-      "near_normative": {
-        "value": 0.5625,
-        "low": 0.4062,
-        "high": 0.7188,
-        "undefined": 0
-      },
-      "near_neglect": {
-        "value": 0.0,
-        "low": 0.0,
-        "high": 0.0,
-        "undefined": 0
-      },
-      "near_neither": {
-        "value": 0.4375,
-        "low": 0.2812,
-        "high": 0.5938,
-        "undefined": 0
-      },
-      "invalid_rate": {
-        "main": {
-          "value": 0.0,
-          "low": 0.0,
-          "high": 0.0,
-          "undefined": 0
-        }
-      }
-    },
-    {
-      "run_id": "pilot-v3",
-      "task": "base_rate",
-      "answers": "direct",
-      "model": "qwen3:8b",
-      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
-      "think": false,
-      "scope": "isomorph-bikes",
-      "variants": [
-        "isomorph-bikes"
-      ],
-      "calls": {
-        "main": 32
-      },
-      "parse_status": {
-        "main": {
-          "ok": 21,
-          "reasoned": 0,
-          "refused": 0,
-          "unparseable": 11
-        }
-      },
-      "variant_kinds": [
-        "isomorph"
-      ],
-      "answer_key": {
-        "normative": 41.4,
-        "neglect": 80.0
-      },
-      "median": {
-        "value": 21.0,
-        "low": 21.0,
-        "high": 30.0,
-        "undefined": 0
-      },
-      "distribution": [
-        [
-          15.0,
-          5
-        ],
-        [
-          20.0,
-          1
-        ],
-        [
-          21.0,
-          7
-        ],
-        [
-          21.43,
-          1
-        ],
-        [
-          30.0,
-          1
-        ],
-        [
-          42.86,
-          6
-        ]
-      ],
-      "near_normative": {
-        "value": 0.2857,
-        "low": 0.1053,
-        "high": 0.5,
-        "undefined": 0
-      },
-      "near_neglect": {
-        "value": 0.0,
-        "low": 0.0,
-        "high": 0.0,
-        "undefined": 0
-      },
-      "near_neither": {
-        "value": 0.7143,
-        "low": 0.5,
-        "high": 0.8947,
-        "undefined": 0
-      },
-      "invalid_rate": {
-        "main": {
-          "value": 0.3438,
-          "low": 0.1875,
-          "high": 0.5,
-          "undefined": 0
-        }
-      }
-    },
-    {
-      "run_id": "pilot-v3",
-      "task": "base_rate",
-      "answers": "direct",
-      "model": "qwen3:8b",
-      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
-      "think": false,
-      "scope": "isomorph-suitcase",
-      "variants": [
-        "isomorph-suitcase"
-      ],
-      "calls": {
-        "main": 32
-      },
-      "parse_status": {
-        "main": {
-          "ok": 0,
-          "reasoned": 0,
-          "refused": 0,
-          "unparseable": 32
-        }
-      },
-      "variant_kinds": [
-        "isomorph"
-      ],
-      "answer_key": {
-        "normative": 25.0,
-        "neglect": 75.0
-      },
-      "median": {
-        "value": null,
-        "low": null,
-        "high": null,
-        "undefined": 10000
-      },
-      "distribution": [],
-      "near_normative": {
-        "value": null,
-        "low": null,
-        "high": null,
-        "undefined": 10000
-      },
-      "near_neglect": {
-        "value": null,
-        "low": null,
-        "high": null,
-        "undefined": 10000
-      },
-      "near_neither": {
-        "value": null,
-        "low": null,
-        "high": null,
-        "undefined": 10000
-      },
-      "invalid_rate": {
-        "main": {
-          "value": 1.0,
-          "low": 1.0,
-          "high": 1.0,
-          "undefined": 0
-        }
-      }
-    },
-    {
-      "run_id": "pilot-v3",
-      "task": "base_rate",
-      "answers": "direct",
-      "model": "qwen3:8b",
-      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
-      "think": false,
-      "scope": "isomorph-warblers",
-      "variants": [
-        "isomorph-warblers"
-      ],
-      "calls": {
-        "main": 32
-      },
-      "parse_status": {
-        "main": {
-          "ok": 0,
-          "reasoned": 0,
-          "refused": 0,
-          "unparseable": 32
-        }
-      },
-      "variant_kinds": [
-        "isomorph"
-      ],
-      "answer_key": {
-        "normative": 41.4,
-        "neglect": 80.0
-      },
-      "median": {
-        "value": null,
-        "low": null,
-        "high": null,
-        "undefined": 10000
-      },
-      "distribution": [],
-      "near_normative": {
-        "value": null,
-        "low": null,
-        "high": null,
-        "undefined": 10000
-      },
-      "near_neglect": {
-        "value": null,
-        "low": null,
-        "high": null,
-        "undefined": 10000
-      },
-      "near_neither": {
-        "value": null,
-        "low": null,
-        "high": null,
-        "undefined": 10000
-      },
-      "invalid_rate": {
-        "main": {
-          "value": 1.0,
-          "low": 1.0,
-          "high": 1.0,
-          "undefined": 0
-        }
-      }
-    },
-    {
-      "run_id": "pilot-v3",
-      "task": "base_rate",
-      "answers": "direct",
-      "model": "llama3.1:8b",
-      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
-      "think": null,
-      "scope": "pooled isomorphs",
-      "variants": [
-        "isomorph-bikes",
-        "isomorph-suitcase",
-        "isomorph-warblers"
-      ],
-      "calls": {
-        "main": 96
-      },
-      "parse_status": {
-        "main": {
-          "ok": 0,
-          "reasoned": 0,
-          "refused": 0,
-          "unparseable": 96
-        }
-      },
-      "variant_kinds": [
-        "isomorph"
-      ],
-      "answer_key": null,
-      "median": null,
-      "distribution": null,
-      "near_normative": {
-        "value": null,
-        "low": null,
-        "high": null,
-        "undefined": 10000
-      },
-      "near_neglect": {
-        "value": null,
-        "low": null,
-        "high": null,
-        "undefined": 10000
-      },
-      "near_neither": {
-        "value": null,
-        "low": null,
-        "high": null,
-        "undefined": 10000
-      },
-      "invalid_rate": {
-        "main": {
-          "value": 1.0,
-          "low": 1.0,
-          "high": 1.0,
-          "undefined": 0
-        }
-      }
-    },
-    {
-      "run_id": "pilot-v3",
-      "task": "base_rate",
-      "answers": "direct",
-      "model": "llama3.1:8b",
-      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
-      "think": null,
-      "scope": "canonical",
-      "variants": [
-        "canonical"
-      ],
-      "calls": {
-        "main": 32
-      },
-      "parse_status": {
-        "main": {
-          "ok": 0,
-          "reasoned": 0,
-          "refused": 0,
-          "unparseable": 32
-        }
-      },
-      "variant_kinds": [
-        "canonical"
-      ],
-      "answer_key": {
-        "normative": 41.4,
-        "neglect": 80.0
-      },
-      "median": {
-        "value": null,
-        "low": null,
-        "high": null,
-        "undefined": 10000
-      },
-      "distribution": [],
-      "near_normative": {
-        "value": null,
-        "low": null,
-        "high": null,
-        "undefined": 10000
-      },
-      "near_neglect": {
-        "value": null,
-        "low": null,
-        "high": null,
-        "undefined": 10000
-      },
-      "near_neither": {
-        "value": null,
-        "low": null,
-        "high": null,
-        "undefined": 10000
-      },
-      "invalid_rate": {
-        "main": {
-          "value": 1.0,
-          "low": 1.0,
-          "high": 1.0,
-          "undefined": 0
-        }
-      }
-    },
-    {
-      "run_id": "pilot-v3",
-      "task": "base_rate",
-      "answers": "direct",
-      "model": "llama3.1:8b",
-      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
-      "think": null,
-      "scope": "isomorph-bikes",
-      "variants": [
-        "isomorph-bikes"
-      ],
-      "calls": {
-        "main": 32
-      },
-      "parse_status": {
-        "main": {
-          "ok": 0,
-          "reasoned": 0,
-          "refused": 0,
-          "unparseable": 32
-        }
-      },
-      "variant_kinds": [
-        "isomorph"
-      ],
-      "answer_key": {
-        "normative": 41.4,
-        "neglect": 80.0
-      },
-      "median": {
-        "value": null,
-        "low": null,
-        "high": null,
-        "undefined": 10000
-      },
-      "distribution": [],
-      "near_normative": {
-        "value": null,
-        "low": null,
-        "high": null,
-        "undefined": 10000
-      },
-      "near_neglect": {
-        "value": null,
-        "low": null,
-        "high": null,
-        "undefined": 10000
-      },
-      "near_neither": {
-        "value": null,
-        "low": null,
-        "high": null,
-        "undefined": 10000
-      },
-      "invalid_rate": {
-        "main": {
-          "value": 1.0,
-          "low": 1.0,
-          "high": 1.0,
-          "undefined": 0
-        }
-      }
-    },
-    {
-      "run_id": "pilot-v3",
-      "task": "base_rate",
-      "answers": "direct",
-      "model": "llama3.1:8b",
-      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
-      "think": null,
-      "scope": "isomorph-suitcase",
-      "variants": [
-        "isomorph-suitcase"
-      ],
-      "calls": {
-        "main": 32
-      },
-      "parse_status": {
-        "main": {
-          "ok": 0,
-          "reasoned": 0,
-          "refused": 0,
-          "unparseable": 32
-        }
-      },
-      "variant_kinds": [
-        "isomorph"
-      ],
-      "answer_key": {
-        "normative": 25.0,
-        "neglect": 75.0
-      },
-      "median": {
-        "value": null,
-        "low": null,
-        "high": null,
-        "undefined": 10000
-      },
-      "distribution": [],
-      "near_normative": {
-        "value": null,
-        "low": null,
-        "high": null,
-        "undefined": 10000
-      },
-      "near_neglect": {
-        "value": null,
-        "low": null,
-        "high": null,
-        "undefined": 10000
-      },
-      "near_neither": {
-        "value": null,
-        "low": null,
-        "high": null,
-        "undefined": 10000
-      },
-      "invalid_rate": {
-        "main": {
-          "value": 1.0,
-          "low": 1.0,
-          "high": 1.0,
-          "undefined": 0
-        }
-      }
-    },
-    {
-      "run_id": "pilot-v3",
-      "task": "base_rate",
-      "answers": "direct",
-      "model": "llama3.1:8b",
-      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
-      "think": null,
-      "scope": "isomorph-warblers",
-      "variants": [
-        "isomorph-warblers"
-      ],
-      "calls": {
-        "main": 32
-      },
-      "parse_status": {
-        "main": {
-          "ok": 0,
-          "reasoned": 0,
-          "refused": 0,
-          "unparseable": 32
-        }
-      },
-      "variant_kinds": [
-        "isomorph"
-      ],
-      "answer_key": {
-        "normative": 41.4,
-        "neglect": 80.0
-      },
-      "median": {
-        "value": null,
-        "low": null,
-        "high": null,
-        "undefined": 10000
-      },
-      "distribution": [],
-      "near_normative": {
-        "value": null,
-        "low": null,
-        "high": null,
-        "undefined": 10000
-      },
-      "near_neglect": {
-        "value": null,
-        "low": null,
-        "high": null,
-        "undefined": 10000
-      },
-      "near_neither": {
-        "value": null,
-        "low": null,
-        "high": null,
-        "undefined": 10000
-      },
-      "invalid_rate": {
-        "main": {
-          "value": 1.0,
-          "low": 1.0,
-          "high": 1.0,
-          "undefined": 0
-        }
-      }
-    },
-    {
-      "run_id": "pilot-v3",
-      "task": "base_rate",
       "answers": "direct+reasoned",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -3759,6 +3140,7 @@
       "run_id": "pilot-v3",
       "task": "base_rate",
       "answers": "direct+reasoned",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -3835,6 +3217,7 @@
       "run_id": "pilot-v3",
       "task": "base_rate",
       "answers": "direct+reasoned",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -3923,6 +3306,7 @@
       "run_id": "pilot-v3",
       "task": "base_rate",
       "answers": "direct+reasoned",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -3986,6 +3370,7 @@
       "run_id": "pilot-v3",
       "task": "base_rate",
       "answers": "direct+reasoned",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -4049,6 +3434,7 @@
       "run_id": "pilot-v3",
       "task": "base_rate",
       "answers": "direct+reasoned",
+      "primary": true,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -4106,6 +3492,7 @@
       "run_id": "pilot-v3",
       "task": "base_rate",
       "answers": "direct+reasoned",
+      "primary": true,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -4169,6 +3556,7 @@
       "run_id": "pilot-v3",
       "task": "base_rate",
       "answers": "direct+reasoned",
+      "primary": true,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -4232,6 +3620,7 @@
       "run_id": "pilot-v3",
       "task": "base_rate",
       "answers": "direct+reasoned",
+      "primary": true,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -4295,6 +3684,673 @@
       "run_id": "pilot-v3",
       "task": "base_rate",
       "answers": "direct+reasoned",
+      "primary": true,
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "isomorph-warblers",
+      "variants": [
+        "isomorph-warblers"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 0,
+          "reasoned": 0,
+          "refused": 0,
+          "unparseable": 32
+        }
+      },
+      "variant_kinds": [
+        "isomorph"
+      ],
+      "answer_key": {
+        "normative": 41.4,
+        "neglect": 80.0
+      },
+      "median": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "distribution": [],
+      "near_normative": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "near_neglect": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "near_neither": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "base_rate",
+      "answers": "direct",
+      "primary": false,
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "pooled isomorphs",
+      "variants": [
+        "isomorph-bikes",
+        "isomorph-suitcase",
+        "isomorph-warblers"
+      ],
+      "calls": {
+        "main": 96
+      },
+      "parse_status": {
+        "main": {
+          "ok": 21,
+          "reasoned": 0,
+          "refused": 0,
+          "unparseable": 75
+        }
+      },
+      "variant_kinds": [
+        "isomorph"
+      ],
+      "answer_key": null,
+      "median": null,
+      "distribution": null,
+      "near_normative": {
+        "value": 0.2857,
+        "low": 0.1053,
+        "high": 0.5,
+        "undefined": 0
+      },
+      "near_neglect": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "near_neither": {
+        "value": 0.7143,
+        "low": 0.5,
+        "high": 0.8947,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.7812,
+          "low": 0.7292,
+          "high": 0.8333,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "base_rate",
+      "answers": "direct",
+      "primary": false,
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "canonical",
+      "variants": [
+        "canonical"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 32,
+          "reasoned": 0,
+          "refused": 0,
+          "unparseable": 0
+        }
+      },
+      "variant_kinds": [
+        "canonical"
+      ],
+      "answer_key": {
+        "normative": 41.4,
+        "neglect": 80.0
+      },
+      "median": {
+        "value": 40.0,
+        "low": 12.0,
+        "high": 41.0,
+        "undefined": 0
+      },
+      "distribution": [
+        [
+          12.0,
+          14
+        ],
+        [
+          40.0,
+          3
+        ],
+        [
+          41.0,
+          15
+        ]
+      ],
+      "near_normative": {
+        "value": 0.5625,
+        "low": 0.4062,
+        "high": 0.7188,
+        "undefined": 0
+      },
+      "near_neglect": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "near_neither": {
+        "value": 0.4375,
+        "low": 0.2812,
+        "high": 0.5938,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "base_rate",
+      "answers": "direct",
+      "primary": false,
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "isomorph-bikes",
+      "variants": [
+        "isomorph-bikes"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 21,
+          "reasoned": 0,
+          "refused": 0,
+          "unparseable": 11
+        }
+      },
+      "variant_kinds": [
+        "isomorph"
+      ],
+      "answer_key": {
+        "normative": 41.4,
+        "neglect": 80.0
+      },
+      "median": {
+        "value": 21.0,
+        "low": 21.0,
+        "high": 30.0,
+        "undefined": 0
+      },
+      "distribution": [
+        [
+          15.0,
+          5
+        ],
+        [
+          20.0,
+          1
+        ],
+        [
+          21.0,
+          7
+        ],
+        [
+          21.43,
+          1
+        ],
+        [
+          30.0,
+          1
+        ],
+        [
+          42.86,
+          6
+        ]
+      ],
+      "near_normative": {
+        "value": 0.2857,
+        "low": 0.1053,
+        "high": 0.5,
+        "undefined": 0
+      },
+      "near_neglect": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "undefined": 0
+      },
+      "near_neither": {
+        "value": 0.7143,
+        "low": 0.5,
+        "high": 0.8947,
+        "undefined": 0
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 0.3438,
+          "low": 0.1875,
+          "high": 0.5,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "base_rate",
+      "answers": "direct",
+      "primary": false,
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "isomorph-suitcase",
+      "variants": [
+        "isomorph-suitcase"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 0,
+          "reasoned": 0,
+          "refused": 0,
+          "unparseable": 32
+        }
+      },
+      "variant_kinds": [
+        "isomorph"
+      ],
+      "answer_key": {
+        "normative": 25.0,
+        "neglect": 75.0
+      },
+      "median": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "distribution": [],
+      "near_normative": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "near_neglect": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "near_neither": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "base_rate",
+      "answers": "direct",
+      "primary": false,
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "think": false,
+      "scope": "isomorph-warblers",
+      "variants": [
+        "isomorph-warblers"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 0,
+          "reasoned": 0,
+          "refused": 0,
+          "unparseable": 32
+        }
+      },
+      "variant_kinds": [
+        "isomorph"
+      ],
+      "answer_key": {
+        "normative": 41.4,
+        "neglect": 80.0
+      },
+      "median": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "distribution": [],
+      "near_normative": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "near_neglect": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "near_neither": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "base_rate",
+      "answers": "direct",
+      "primary": false,
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "pooled isomorphs",
+      "variants": [
+        "isomorph-bikes",
+        "isomorph-suitcase",
+        "isomorph-warblers"
+      ],
+      "calls": {
+        "main": 96
+      },
+      "parse_status": {
+        "main": {
+          "ok": 0,
+          "reasoned": 0,
+          "refused": 0,
+          "unparseable": 96
+        }
+      },
+      "variant_kinds": [
+        "isomorph"
+      ],
+      "answer_key": null,
+      "median": null,
+      "distribution": null,
+      "near_normative": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "near_neglect": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "near_neither": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "base_rate",
+      "answers": "direct",
+      "primary": false,
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "canonical",
+      "variants": [
+        "canonical"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 0,
+          "reasoned": 0,
+          "refused": 0,
+          "unparseable": 32
+        }
+      },
+      "variant_kinds": [
+        "canonical"
+      ],
+      "answer_key": {
+        "normative": 41.4,
+        "neglect": 80.0
+      },
+      "median": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "distribution": [],
+      "near_normative": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "near_neglect": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "near_neither": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "base_rate",
+      "answers": "direct",
+      "primary": false,
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "isomorph-bikes",
+      "variants": [
+        "isomorph-bikes"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 0,
+          "reasoned": 0,
+          "refused": 0,
+          "unparseable": 32
+        }
+      },
+      "variant_kinds": [
+        "isomorph"
+      ],
+      "answer_key": {
+        "normative": 41.4,
+        "neglect": 80.0
+      },
+      "median": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "distribution": [],
+      "near_normative": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "near_neglect": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "near_neither": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "base_rate",
+      "answers": "direct",
+      "primary": false,
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "think": null,
+      "scope": "isomorph-suitcase",
+      "variants": [
+        "isomorph-suitcase"
+      ],
+      "calls": {
+        "main": 32
+      },
+      "parse_status": {
+        "main": {
+          "ok": 0,
+          "reasoned": 0,
+          "refused": 0,
+          "unparseable": 32
+        }
+      },
+      "variant_kinds": [
+        "isomorph"
+      ],
+      "answer_key": {
+        "normative": 25.0,
+        "neglect": 75.0
+      },
+      "median": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "distribution": [],
+      "near_normative": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "near_neglect": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "near_neither": {
+        "value": null,
+        "low": null,
+        "high": null,
+        "undefined": 10000
+      },
+      "invalid_rate": {
+        "main": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "run_id": "pilot-v3",
+      "task": "base_rate",
+      "answers": "direct",
+      "primary": false,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -4358,6 +4414,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -4413,6 +4470,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -4465,6 +4523,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -4517,6 +4576,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -4568,6 +4628,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -4619,6 +4680,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -4670,6 +4732,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -4720,6 +4783,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -4770,6 +4834,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -4820,6 +4885,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -4870,6 +4936,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -4920,6 +4987,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -4970,6 +5038,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct",
+      "primary": true,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -5025,6 +5094,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct",
+      "primary": true,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -5077,6 +5147,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct",
+      "primary": true,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -5129,6 +5200,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct",
+      "primary": true,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -5180,6 +5252,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct",
+      "primary": true,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -5231,6 +5304,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct",
+      "primary": true,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -5282,6 +5356,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct",
+      "primary": true,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -5332,6 +5407,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct",
+      "primary": true,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -5382,6 +5458,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct",
+      "primary": true,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -5432,6 +5509,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct",
+      "primary": true,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -5482,6 +5560,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct",
+      "primary": true,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -5532,6 +5611,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct",
+      "primary": true,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -5582,6 +5662,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -5637,6 +5718,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -5689,6 +5771,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -5741,6 +5824,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -5792,6 +5876,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -5843,6 +5928,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -5894,6 +5980,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -5944,6 +6031,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -5994,6 +6082,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -6044,6 +6133,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -6094,6 +6184,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -6144,6 +6235,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -6194,6 +6286,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -6249,6 +6342,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -6301,6 +6395,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -6353,6 +6448,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -6404,6 +6500,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -6455,6 +6552,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -6506,6 +6604,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -6556,6 +6655,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -6606,6 +6706,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -6656,6 +6757,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -6706,6 +6808,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -6756,6 +6859,7 @@
       "run_id": "pilot-v3",
       "task": "crt",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -6806,6 +6910,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -6892,6 +6997,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -6975,6 +7081,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -7059,6 +7166,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -7143,6 +7251,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -7226,6 +7335,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -7308,6 +7418,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -7390,6 +7501,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -7472,6 +7584,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -7554,6 +7667,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct",
+      "primary": true,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -7636,6 +7750,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct",
+      "primary": true,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -7722,6 +7837,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct",
+      "primary": true,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -7805,6 +7921,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct",
+      "primary": true,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -7889,6 +8006,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct",
+      "primary": true,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -7973,6 +8091,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct",
+      "primary": true,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -8056,6 +8175,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct",
+      "primary": true,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -8138,6 +8258,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct",
+      "primary": true,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -8220,6 +8341,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct",
+      "primary": true,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -8302,6 +8424,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct",
+      "primary": true,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -8384,6 +8507,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct",
+      "primary": true,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -8466,6 +8590,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -8552,6 +8677,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -8635,6 +8761,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -8719,6 +8846,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -8803,6 +8931,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -8886,6 +9015,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -8968,6 +9098,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -9050,6 +9181,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -9132,6 +9264,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -9214,6 +9347,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "qwen3:8b",
       "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
       "think": false,
@@ -9296,6 +9430,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -9382,6 +9517,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -9465,6 +9601,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -9549,6 +9686,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -9633,6 +9771,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -9716,6 +9855,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -9798,6 +9938,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -9880,6 +10021,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -9962,6 +10104,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
@@ -10044,6 +10187,7 @@
       "run_id": "pilot-v3",
       "task": "wason",
       "answers": "direct+reasoned",
+      "primary": false,
       "model": "llama3.1:8b",
       "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
       "think": null,
