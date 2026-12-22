@@ -72,7 +72,10 @@ Notes on the state of the study, open questions and decisions still to make.
 ## Next
 
 1. Decide the open items below.
-2. M8: dashboard and GitHub Pages.
+2. M8: the dashboard is in `web/` (Next.js static export). It reads `results/full/`, not `results/summary.json`, which
+   still holds pilot-v2. The new problems are linked, not shown in full. To publish: Settings > Pages > Source =
+   "GitHub Actions", then merge.
+3. M9: write-up.
 
 ## M7: decisions (2026-12-22, before any probe data)
 
