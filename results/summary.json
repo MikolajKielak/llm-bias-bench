@@ -1,6 +1,6 @@
 {
   "generated_by": "bias-bench 0.1.0 report",
-  "parser_version": "2",
+  "parser_version": "3",
   "bootstrap": {
     "resamples": 10000,
     "seed": 1,

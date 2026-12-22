@@ -1,0 +1,20 @@
+# Pilot run v4 (milestone 5): all six tasks, with parser version 2 and max_tokens 1024, before the freeze.
+# Same models, sampling and thinking setting as pilot-v3; anchoring is new (two turns per trial).
+# n = 32 per variant and condition: a multiple of 4, so the Wason card positions are exactly balanced.
+# Sampling is the same for every model: temperature 1.0 from the full distribution (top_k and top_p off).
+# Thinking is off for the pilot and the main study; thinking on vs off is RQ4, tested later.
+# Pre-specified check (docs/PROGRESS.md): the share of canonical anchoring estimates at or above 90.
+
+run_id: pilot-v4
+tasks: [framing, conjunction, base_rate, crt, wason, anchoring]
+n: 32
+seed: 1
+temperature: 1.0
+top_k: 0           # 0 = off
+top_p: 1.0         # 1.0 = off
+max_tokens: 1024   # decided after pilot-v3; replies stopped by this cap are flagged "truncated"
+
+models:
+  - tag: qwen3:8b
+    think: false
+  - tag: llama3.1:8b   # no thinking mode, so `think` is not sent (recorded as null)

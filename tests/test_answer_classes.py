@@ -130,7 +130,7 @@ def test_reparse_reads_old_lines_without_an_answer_type() -> None:
     old = {"response": "**B**", "options": [{"letter": "A", "role": "certain"}, {"letter": "B", "role": "risky"}]}
     old |= {"parse_status": "unparseable", "parsed_letter": None, "parsed_role": None}  # as parser version 1 stored it
     again = reparse(old)
-    assert (again["parse_status"], again["parsed_role"], again["parser_version"]) == ("ok", "risky", "2")
+    assert (again["parse_status"], again["parsed_role"], again["parser_version"]) == ("ok", "risky", PARSER_VERSION)
     assert old["parse_status"] == "unparseable"  # the record itself is not changed
 
 
@@ -184,7 +184,7 @@ def test_runner_stores_the_class_and_the_report_shows_both_views(folders: dict[s
     assert "| r1 | framing | thinker | 40 | 50% (20) | 20 | 0 | 50% (20) | 0% (0) | 0 | 0 |" in markdown
     assert markdown.index("## Primary: direct answers only") < markdown.index("## Secondary: direct + reasoned")
     assert "| n gain / loss |" in markdown and "| 20 / 0 |" in markdown and "| 20 / 20 |" in markdown
-    assert "parser version 2" in markdown
+    assert f"parser version {PARSER_VERSION}" in markdown
 
 
 # --- "A) <text>": the letter with exactly the option shown under it (decided on PR #14) ---------------------------
