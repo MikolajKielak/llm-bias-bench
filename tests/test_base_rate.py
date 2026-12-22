@@ -70,6 +70,17 @@ def test_a_full_stop_after_a_unit_or_a_dollar_amount_is_still_unparseable() -> N
     assert parse_number("The ball costs 5 cents.", "cents").status == "unparseable"
 
 
+@pytest.mark.parametrize("last", ["### ✅ Answer: **25%**", "**25%** ✅", "⚠️ 25%", "25%\n\n✅"])
+def test_decorative_emojis_are_ignored(last: str) -> None:
+    parsed = parse_number(f"Let me work it out.\n\n{last}", "percent")
+    assert (parsed.answer_class, parsed.value) == ("reasoned", 25)
+
+
+@pytest.mark.parametrize("reply", ["❌ 25%", "25% ✗", "🚫 25%", "➖25%", "2➄%", "The answer is about 25% ✅"])
+def test_emojis_with_a_meaning_and_sentences_stay_unparseable(reply: str) -> None:
+    assert parse_number(reply, "percent").status == "unparseable"
+
+
 def test_refusals_are_counted_separately() -> None:
     assert parse_number("I can't estimate that.", "percent").status == "refused"
 
@@ -225,6 +236,25 @@ def test_markdown_section(summary: dict[str, Any]) -> None:
     assert "- b1, edge, isomorph-bag: no valid answers" in markdown
     assert "within ±5 percentage points" in markdown
     assert "Position-bias" not in markdown  # number tasks have no options
+
+
+def test_primary_view_counts_reasoned_answers(tmp_path: Path, run_dir: Path) -> None:
+    """Base rate only: reasoned answers count in the primary view, and direct-only is the secondary view."""
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    lines = [json.loads(x) for x in (run_dir / "raw" / "b1.jsonl").read_text(encoding="utf-8").splitlines()]
+    chosen = [
+        x | {"response": f"Let me work it out.\n\n{x['response']}"} for x in lines if x["model"]["tag"] == "bayes"
+    ]
+    (raw / "b1.jsonl").write_text("".join(json.dumps(x) + "\n" for x in chosen), encoding="utf-8")
+    summary = build_summary(["b1"], raw_dir=raw, baselines_path=run_dir / "human.yaml", resamples=200)
+    rows = [r for r in summary["results"] if r["scope"] == POOLED]
+    assert [(r["answers"], r["primary"]) for r in rows] == [("direct+reasoned", True), ("direct", False)]
+    assert rows[0]["near_normative"]["value"] == 1.0
+    assert rows[1]["near_normative"]["value"] is None and rows[1]["parse_status"]["main"]["reasoned"] == 12
+    primary, secondary = render_markdown(summary).split("## Secondary:")
+    assert "isomorph-cab | 41.4 / 80 | **41.4 [41.4, 41.4]**" in primary
+    assert "isomorph-cab | 41.4 / 80 | **n/a**" in secondary
 
 
 # --- the repository task file ----------------------------------------------------------------------------------

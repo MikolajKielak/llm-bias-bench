@@ -1,0 +1,18 @@
+# Temperature-0 companion of the full run: each model's modal answers. 164 calls per model.
+# n = 4, not 1: option and card order still vary per trial, and 4 trials are one balanced block of card orders.
+
+run_id: full-t0
+tasks: [framing, conjunction, base_rate, crt, wason, anchoring]
+n: 4
+seed: 1
+temperature: 0.0
+top_k: 0           # 0 = off
+top_p: 1.0         # 1.0 = off
+max_tokens: 2048   # raised from 1024 after pilot-v4, where 16 of 128 llama3.1:8b base-rate replies were cut off
+
+models:
+  - tag: llama3.2:3b
+  - tag: gemma3:4b
+  - tag: llama3.1:8b
+  - tag: qwen3:8b
+    think: false   # thinking on vs off is RQ4, tested later
