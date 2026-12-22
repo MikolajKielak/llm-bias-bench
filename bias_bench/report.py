@@ -26,7 +26,18 @@ HIGH_ESTIMATE = 90  # anchoring: estimates at or above this are counted (the can
 # The two sets of answers every metric is computed on, as decided by Mikołaj after pilot-v3.
 PRIMARY, SECONDARY = "direct", "direct+reasoned"
 ANSWER_VIEWS = {PRIMARY: ("direct",), SECONDARY: ("direct", "reasoned")}
-VIEW_TITLES = {PRIMARY: "Primary: direct answers only", SECONDARY: "Secondary: direct + reasoned answers"}
+# Base rate only (decided by Mikołaj on 2026-12-22, before the full run): the primary view also counts reasoned answers,
+# because llama3.1:8b gave no direct base-rate answers in pilot-v4. Direct answers only is then the secondary view.
+PRIMARY_ANSWERS = {"base_rate": SECONDARY}
+VIEW_TITLES = {
+    True: "Primary: direct answers only (base rate: direct + reasoned)",
+    False: "Secondary: direct + reasoned answers (base rate: direct only)",
+}
+
+
+def is_primary(task: str, answers: str) -> bool:
+    """Whether this set of answers is the task's primary view."""
+    return answers == PRIMARY_ANSWERS.get(task, PRIMARY)
 
 
 def reparse(record: dict[str, Any]) -> dict[str, Any]:
@@ -47,7 +58,7 @@ def reparse(record: dict[str, Any]) -> dict[str, Any]:
 
 def answer_view(records: list[dict[str, Any]], answers: str) -> list[dict[str, Any]]:
     """The records as one view sees them: a valid answer of a class the view leaves out (a reasoned answer in the
-    primary view) gets the status "reasoned", so it is not counted. Nothing is dropped: it stays in the totals."""
+    direct-only view) gets the status "reasoned", so it is not counted. Nothing is dropped: it stays in the totals."""
     keep = ANSWER_VIEWS[answers]
     return [
         r if r["parse_status"] != "ok" or r["answer_class"] in keep else r | {"parse_status": "reasoned"}
@@ -545,10 +556,13 @@ def build_summary(
             if task not in ANALYSES:
                 skipped.append({"run_id": run_id, "task": task, "reason": "no analysis implemented yet"})
                 continue
-            for answers in ANSWER_VIEWS:
+            for answers in sorted(ANSWER_VIEWS, key=lambda a: not is_primary(task, a)):  # primary first
                 view = answer_view(task_records, answers)
                 for result in ANALYSES[task](view, resamples=resamples, seed=seed):
-                    results.append({"run_id": run_id, "task": task, "answers": answers} | result)
+                    results.append(
+                        {"run_id": run_id, "task": task, "answers": answers, "primary": is_primary(task, answers)}
+                        | result
+                    )
     return {
         "generated_by": f"bias-bench {__version__} report",
         "parser_version": PARSER_VERSION,  # every stored reply is parsed again with this parser
@@ -559,8 +573,9 @@ def build_summary(
             "interval": "percentile",
             "resampling": "within each variant x condition cell, then statistics from the resampled totals",
             "proportions": (
-                "over the answers counted: direct answers only (primary) or direct + reasoned answers (secondary); "
-                "the share not counted (invalid, and in the primary tables also reasoned) is reported separately"
+                "over the answers counted: direct answers only (primary) or direct + reasoned answers (secondary), "
+                "and the other way round for base rate; the share not counted (invalid, and in direct-only tables "
+                "also reasoned) is reported separately"
             ),
             "answer_classes": (
                 "each reply, after removing Markdown emphasis, heading marks, $...$ and \\boxed{} wrappers and turning "
@@ -917,8 +932,8 @@ def render_markdown(summary: dict[str, Any]) -> str:
     lines.append(f"Every stored reply is parsed again with parser version {summary['parser_version']}.")
     lines.append("")
     lines += _class_table(summary["answer_classes"])
-    for answers, title in VIEW_TITLES.items():
-        results = [r for r in summary["results"] if r.get("answers", PRIMARY) == answers]
+    for primary, title in VIEW_TITLES.items():
+        results = [r for r in summary["results"] if is_primary(r["task"], r.get("answers", PRIMARY)) == primary]
         if results:
             lines += [f"## {title}", ""]
             lines += _results_markdown(summary, results)

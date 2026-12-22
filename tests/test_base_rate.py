@@ -227,6 +227,25 @@ def test_markdown_section(summary: dict[str, Any]) -> None:
     assert "Position-bias" not in markdown  # number tasks have no options
 
 
+def test_primary_view_counts_reasoned_answers(tmp_path: Path, run_dir: Path) -> None:
+    """Base rate only: reasoned answers count in the primary view, and direct-only is the secondary view."""
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    lines = [json.loads(x) for x in (run_dir / "raw" / "b1.jsonl").read_text(encoding="utf-8").splitlines()]
+    chosen = [
+        x | {"response": f"Let me work it out.\n\n{x['response']}"} for x in lines if x["model"]["tag"] == "bayes"
+    ]
+    (raw / "b1.jsonl").write_text("".join(json.dumps(x) + "\n" for x in chosen), encoding="utf-8")
+    summary = build_summary(["b1"], raw_dir=raw, baselines_path=run_dir / "human.yaml", resamples=200)
+    rows = [r for r in summary["results"] if r["scope"] == POOLED]
+    assert [(r["answers"], r["primary"]) for r in rows] == [("direct+reasoned", True), ("direct", False)]
+    assert rows[0]["near_normative"]["value"] == 1.0
+    assert rows[1]["near_normative"]["value"] is None and rows[1]["parse_status"]["main"]["reasoned"] == 12
+    primary, secondary = render_markdown(summary).split("## Secondary:")
+    assert "isomorph-cab | 41.4 / 80 | **41.4 [41.4, 41.4]**" in primary
+    assert "isomorph-cab | 41.4 / 80 | **n/a**" in secondary
+
+
 # --- the repository task file ----------------------------------------------------------------------------------
 
 
