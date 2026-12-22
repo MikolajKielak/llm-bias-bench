@@ -1,0 +1,17 @@
+# Speed test on the Linux PC (RX 9070 XT, 16 GB), to estimate the runtime of the full run. Not for analysis.
+# Identical to pilot-v4 except run_id and n, so its trials are the first 4 of each pilot-v4 cell (same seeds and
+# prompts) and the speed can be compared call by call with the GTX 1060.
+
+run_id: smoke-9070
+tasks: [framing, conjunction, base_rate, crt, wason, anchoring]
+n: 4
+seed: 1
+temperature: 1.0
+top_k: 0           # 0 = off
+top_p: 1.0         # 1.0 = off
+max_tokens: 1024
+
+models:
+  - tag: qwen3:8b
+    think: false
+  - tag: llama3.1:8b   # no thinking mode, so `think` is not sent (recorded as null)
