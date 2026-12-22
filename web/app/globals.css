@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+/* Colours by role. The chart blue is slot 1 of the palette also used by the Python figures. */
+:root {
+  color-scheme: light dark;
+  --page: #f7f7f7;
+  --surface: #ffffff;
+  --ink: #191919;
+  --muted: #5c5c5c;
+  --line: #dedede;
+  --series: #257de0;
+  --link: #1757ac;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101010;
+    --surface: #191919;
+    --ink: #efefef;
+    --muted: #ababab;
+    --line: #383838;
+    --series: #338ced;
+    --link: #84b9f3;
+  }
+}
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-series: var(--series);
+  --color-link: var(--link);
+}
+@layer base {
+  body { background: var(--page); color: var(--ink); }
+  a { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
+  :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 2px; }
+  h1 { font-size: 1.875rem; line-height: 1.2; font-weight: 700; text-wrap: balance; }
+  h2 { font-size: 1.375rem; line-height: 1.3; font-weight: 700; }
+  h3 { font-size: 1rem; font-weight: 600; }
+}

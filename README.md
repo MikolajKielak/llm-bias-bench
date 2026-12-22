@@ -31,7 +31,14 @@ Details: [`docs/SPEC.md`](docs/SPEC.md) · related work: [`docs/RELATED_WORK.md`
 
 ## Results
 
-*Coming soon.*
+**Dashboard:** <https://mikolajkielak.github.io/llm-bias-bench/> (published from `main` by GitHub Actions)
+
+Four models, 100 trials per problem and condition. Full tables with confidence intervals:
+[`results/full/summary.md`](results/full/summary.md) and, for famous vs new problems,
+[`results/full/contamination.md`](results/full/contamination.md).
+
+To build the dashboard locally (Node 26): `cd web`, `npm ci`, `npm run dev`, then open
+<http://localhost:3000/llm-bias-bench/>. It reads `results/full/` and `results/raw/full.jsonl` at build time.
 
 ## How I used AI
 
