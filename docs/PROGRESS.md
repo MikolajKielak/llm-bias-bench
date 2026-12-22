@@ -80,8 +80,11 @@ Notes on the state of the study, open questions and decisions still to make.
 - Contamination gap = canonical − pooled isomorphs, from the existing full run (`results/full/contamination.md`). This
   analysis was written after the full-run results were seen.
 - Wason is compared per item only: its isomorphs hold two abstract items and one deontic, its canonicals one of each.
-- A gap is undefined when any variant in it has no counted answers. Otherwise qwen3:8b would show a false CRT gap of
-  −0.33, only because isomorph-bat has no direct answers.
+- A gap is undefined when any variant in it has no counted answers. Otherwise isomorph-bat, where
+  qwen3:8b gives no direct answers, would silently drop out of its primary CRT gap.
+- Confound to discuss: qwen3:8b changes its answer style with the wording. In the full run it answers canonical-bat with
+  a bare "50" every time (wrong), but works isomorph-bat out and gets 15 in every counted reply. Base rate is similar:
+  all canonical replies are direct, most isomorph replies are worked out. A gap can come from this, not only from memory.
 - Probe: asks for the usual name, not "do you recognise this?"; a bare "yes" is counted separately; n = 20 per variant,
   temperature 1.0. Names whose words are all in the text shown ("Linda problem") are counted as echoes, not recognition.
 
