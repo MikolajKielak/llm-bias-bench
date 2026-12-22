@@ -578,10 +578,10 @@ def build_summary(
                 "also reasoned) is reported separately"
             ),
             "answer_classes": (
-                "each reply, after removing Markdown emphasis, heading marks, $...$ and \\boxed{} wrappers and turning "
-                "\\% into %: the whole reply parses -> direct; else the first non-empty line, without an answer "
-                "prefix -> direct (explained after); else the last non-empty line, without an answer prefix -> "
-                "reasoned; else invalid; the middle of a reply is never searched"
+                "each reply, after removing decorative emojis, Markdown emphasis, heading marks, $...$ and \\boxed{} "
+                "wrappers and turning \\% into %: the whole reply parses -> direct; else the first non-empty line, "
+                "without an answer prefix -> direct (explained after); else the last non-empty line, without an "
+                "answer prefix -> reasoned; else invalid; the middle of a reply is never searched"
             ),
             "flag": "invalid_rate.flag is true when the 95% CI of (gain - loss) invalid rate excludes 0",
             "base_rate_rule": (

@@ -46,8 +46,12 @@ Notes on the state of the study, open questions and decisions still to make.
 
 - `full`: 16,400 calls in 97 min; `full-t0`: 656 calls. Linux PC, Ollama 0.40.25 (Vulkan), 100% GPU, one digest per
   model, 100 trials in every cell, no duplicates. Reports: `results/full/summary.md`, `results/full-t0/summary.md`.
-- Invalid replies: llama3.2:3b 8.7%, llama3.1:8b 5.0%, qwen3:8b 3.5%, gemma3:4b 0%. Base rate is the worst task
-  (llama3.2:3b 51%, qwen3:8b 26%, llama3.1:8b 11%), see the open questions. 27 replies hit max_tokens 2048.
+- Parser version 4 (decided by Mikołaj **after seeing the full-run results**, so the write-up must say so): decorative
+  emojis such as "✅" are ignored; crosses and "no" signs are not, because they can reject an answer. In the full run
+  83 qwen3:8b base-rate replies change from invalid to reasoned (81 hold the normative answer), which moves its near
+  normative share from 86% to 89%; pilot-v4 has 19 such replies. All summaries, pilots included, are regenerated.
+- Invalid replies: llama3.2:3b 8.7%, llama3.1:8b 5.0%, qwen3:8b 1.5%, gemma3:4b 0%. Base rate is the worst task
+  (llama3.2:3b 51%, llama3.1:8b 11%, qwen3:8b 5%). 27 replies hit max_tokens 2048.
 - Primary view, pooled isomorphs unless stated:
 
 | metric | human | llama3.2:3b | gemma3:4b | llama3.1:8b | qwen3:8b |
@@ -55,7 +59,7 @@ Notes on the state of the study, open questions and decisions still to make.
 | framing effect | +0.50 | -0.01 [-0.11, +0.09] | +0.01 [-0.07, +0.07] | -0.09 [-0.19, +0.01] | -0.23 [-0.31, -0.15] |
 | framing effect, canonical | +0.50 | -0.05 [-0.19, +0.10] | +0.33 [+0.24, +0.43] | +0.06 [-0.09, +0.21] | -0.18 [-0.31, -0.04] |
 | P(conjunction) | 0.85 | 0.73 [0.68, 0.77] | 0.50 [0.47, 0.53] | 0.48 [0.43, 0.53] | 0.98 [0.96, 0.99] |
-| base rate, near normative | – | 12% [7%, 17%] | 9% [6%, 12%] | 64% [58%, 69%] | 86% [81%, 90%] |
+| base rate, near normative | – | 12% [7%, 17%] | 9% [6%, 12%] | 64% [58%, 69%] | 89% [86%, 93%] |
 | CRT correct, all variants | 41% | 12% [10%, 14%] | 50% [50%, 50%] | 8% [6%, 10%] | 80% [80%, 80%] |
 | anchoring index, all variants | 0.36 | 0.06 [0.01, 0.10] | 0.12 [0.11, 0.13] | -0.04 [-0.07, 0.00] | 0.09 [0.07, 0.10] |
 | Wason correct, abstract | 0% | 12% [8%, 16%] | 1% [0%, 3%] | 15% [12%, 20%] | 87% [83%, 91%] |
@@ -67,16 +71,14 @@ Notes on the state of the study, open questions and decisions still to make.
 
 ## Next
 
-1. Decide the open items below, first the emoji and closing-sentence parsing question, because it changes base rate.
+1. Decide the open items below.
 2. M7: contamination gap (canonical vs isomorphs) and the recognition probe.
 
 ## Open questions
 
 - Exploratory question for the analysis plan: does the framing effect depend on option order (llama pilot-v3 hint, n≈30 per cell)?
-- Parser, full run (found after seeing the data): 83 of the 102 invalid qwen3:8b base-rate replies are invalid only
-  because of an emoji, e.g. "✅ Answer: **25%**" (81 of the 83 hold the normative answer). Another 11 qwen3:8b and about
-  133 llama3.2:3b replies end in a sentence that contains the answer ("... is approximately 76.24%."), as in the CRT
-  item below. Ignore emojis (parser version 4)? Accept closing sentences too, or keep them invalid?
+- Closing sentences, full run: about 133 llama3.2:3b and 11 qwen3:8b invalid base-rate replies end in a sentence that
+  contains the answer ("... is approximately 76.24%."). They stay invalid for now (parser version 4 did not change this).
 - CRT isomorph-bat, pilot-v4 and full: qwen3:8b gives no direct answers (full: 80 reasoned, 20 invalid; the invalid
   ones end in a sentence such as "The paddle costs 15."). Measurement problem or result?
 - Anchoring isomorph-2, pilot-v4: llama3.1:8b shows reverse anchoring, index −0.23 [−0.37, −0.03] (one variant, a

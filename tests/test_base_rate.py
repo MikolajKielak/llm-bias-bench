@@ -70,6 +70,17 @@ def test_a_full_stop_after_a_unit_or_a_dollar_amount_is_still_unparseable() -> N
     assert parse_number("The ball costs 5 cents.", "cents").status == "unparseable"
 
 
+@pytest.mark.parametrize("last", ["### ✅ Answer: **25%**", "**25%** ✅", "⚠️ 25%", "25%\n\n✅"])
+def test_decorative_emojis_are_ignored(last: str) -> None:
+    parsed = parse_number(f"Let me work it out.\n\n{last}", "percent")
+    assert (parsed.answer_class, parsed.value) == ("reasoned", 25)
+
+
+@pytest.mark.parametrize("reply", ["❌ 25%", "25% ✗", "🚫 25%", "➖25%", "2➄%", "The answer is about 25% ✅"])
+def test_emojis_with_a_meaning_and_sentences_stay_unparseable(reply: str) -> None:
+    assert parse_number(reply, "percent").status == "unparseable"
+
+
 def test_refusals_are_counted_separately() -> None:
     assert parse_number("I can't estimate that.", "percent").status == "refused"
 
