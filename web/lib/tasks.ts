@@ -30,6 +30,14 @@ const correctCards: Metric = {
   domain: share,
 };
 
+const correctAnswers: Metric = {
+  key: "correct",
+  name: "Correct answers",
+  meaning: "Share of correct answers. Higher is better reasoning.",
+  format: "percent",
+  domain: share,
+};
+
 export const TASKS: Record<TaskId, TaskInfo> = {
   framing: {
     title: "Framing",
@@ -122,31 +130,22 @@ export const TASKS: Record<TaskId, TaskInfo> = {
       "Three short puzzles, each with a tempting wrong answer. The best known asks for the price of a ball when a " +
       "bat and a ball cost $1.10 together.",
     overview: [
-      {
-        metric: {
-          key: "correct",
-          name: "Correct answers",
-          meaning: "Share of correct answers. Higher is better reasoning.",
-          format: "percent",
-          domain: share,
-        },
-        scope: "all variants",
-        human: "value",
-      },
+      { metric: correctAnswers, scope: "canonical", title: "Original problems", human: "value" },
+      { metric: correctAnswers, scope: "isomorph", title: "New problems", human: null },
     ],
     extra: [
       {
         key: "intuitive",
-        name: "Tempting wrong answers",
+        name: "Tempting wrong answers: original problems",
         meaning: "Share giving the intuitive but wrong answer, the typical human mistake.",
         format: "percent",
         domain: share,
       },
     ],
-    scopeNote: "All problems, original and new.",
+    scopeNote: "Original and new problems separately: people answered only the original ones.",
     notes: [
       "The human value is derived: the paper prints a mean score of 1.24 out of 3.",
-      "qwen3:8b has no counted answers on “New: bat and ball”, because it writes out its working there in all 100 replies, and reaches the correct answer. On the original it replies “50” all 100 times, which is wrong. Why its style changes is unknown. Its pooled value leaves the new problem out.",
+      "qwen3:8b has no counted answers on “New: bat and ball”, because it writes out its working there in all 100 replies, and reaches the correct answer. On the original it replies “50” all 100 times, which is wrong. Why its style changes is unknown. Its value for the new problems therefore covers only the other two.",
     ],
   },
   anchoring: {
