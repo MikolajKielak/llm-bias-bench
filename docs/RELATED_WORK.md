@@ -42,4 +42,24 @@ Read these before you write the report. At minimum, read the abstract, the metho
 
 ## How this project differs (write this paragraph yourself after reading)
 
-> *Draft:* Unlike large benchmarks, we study six classic paradigms in depth on locally runnable open models. We explicitly measure the gap between canonical and structurally identical novel items (contamination gap), test whether effects hold in Polish, and compare reasoning on vs off within the same model. All raw responses are released.
+## How this project differs
+
+Large benchmarks such as Malberg et al. (2025) and Knipper et al. (2025)
+cover many biases across many models, mostly with scenarios written for the
+benchmark. On the other hand, this project goes the other way: six classic paradigms studied in
+depth, each tied to the original human study through a page-cited baseline,
+so model results can be read directly against the human data. Following the
+warning in Machine Psychology (Hagendorff et al.) and the token-bias results
+of Jiang et al. (2024), every task pairs the canonical textbook wording with
+structurally identical new items, from near variants that change only surface
+details to far variants with a new setting. That way the gap between famous
+and new problems is measured rather than assumed. Unlike much earlier work on
+closed API models (Binz & Schulz, 2023; Hagendorff, Fabi & Kosinski, 2023),
+it uses open models run locally, and every raw response is logged with its
+model digest and sampling parameters, so every number can be regenerated from
+the logs. Two choices matter for reading the results. First, answers are
+classified by whether they came before or after visible reasoning, and only
+answers given before any reasoning count towards the primary metrics. Second,
+the rules for revising items and handling problem cases were fixed before the
+main run, and checks decided after seeing the results are reported
+separately.
