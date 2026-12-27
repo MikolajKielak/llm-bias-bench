@@ -1,6 +1,5 @@
 # Related work: reading list
 
-Read these before you write the report. At minimum, read the abstract, the method section and the main figure of each. Add one line to each entry saying what you took from it.
 
 ## LLMs on cognitive-psychology tasks
 
@@ -39,8 +38,6 @@ Read these before you write the report. At minimum, read the abstract, the metho
 - Bar-Hillel (1980). The base-rate fallacy in probability judgments. *Acta Psychologica* 44, 211–233.
 - Wason (1968). Reasoning about a rule. *Quarterly Journal of Experimental Psychology* 20, 273–281.
 - Griggs & Cox (1982). The elusive thematic-materials effect in Wason's selection task. *British Journal of Psychology* 73, 407–420.
-
-## How this project differs (write this paragraph yourself after reading)
 
 ## How this project differs
 
