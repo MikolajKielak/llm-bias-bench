@@ -6,7 +6,8 @@ Guidance for Claude Code working in this repository.
 
 A small, careful benchmark of classic cognitive biases (framing, conjunction fallacy, CRT, anchoring,
 base-rate neglect, Wason) in open LLMs run locally with Ollama. The research questions are in `docs/SPEC.md`,
-the reading list in `docs/RELATED_WORK.md`, and the build plan in `docs/PROMPTS.md`.
+and the reading list in `docs/RELATED_WORK.md`. The project notes and decisions (`docs/PROGRESS.md`) and the build plan
+(`docs/PROMPTS.md`) were removed when the project was finished; both are in the Git history at commit `e0a432a`.
 
 The owner, Mikołaj, is a Cognitive Science & AI student building this as a portfolio and research project.
 **He must understand and be able to defend every design decision**, so:
