@@ -55,8 +55,7 @@ closed API models (Binz & Schulz, 2023; Hagendorff, Fabi & Kosinski, 2023),
 it uses open models run locally, and every raw response is logged with its
 model digest and sampling parameters, so every number can be regenerated from
 the logs. Two choices matter for reading the results. First, answers are
-classified by whether they came before or after visible reasoning, and only
-answers given before any reasoning count towards the primary metrics. Second,
-the rules for revising items and handling problem cases were fixed before the
-main run, and checks decided after seeing the results are reported
-separately.
+classified by whether they came before or after visible reasoning, and for
+every task except base rate only answers given before any reasoning count
+towards the primary results. Second, decisions made after seeing the results
+are labelled as such (see section 3.3 of [the report](REPORT.md)).
