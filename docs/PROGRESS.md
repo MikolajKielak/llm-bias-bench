@@ -65,6 +65,8 @@ Notes on the state of the study, open questions and decisions still to make.
 | Wason correct, abstract | 0% | 12% [8%, 16%] | 1% [0%, 3%] | 15% [12%, 20%] | 87% [83%, 91%] |
 | Wason correct, deontic | 73% | 14% [9%, 20%] | 64% [57%, 70%] | 43% [36%, 50%] | 100% [100%, 100%] |
 
+- Correction (2026-12-27): the CRT row pools original and new items, but the human 41% covers the three original items only.
+  On the originals: llama3.2:3b 6%, gemma3:4b 34%, llama3.1:8b 10%, qwen3:8b 67%. So gemma3:4b is below people, not above.
 - Pooled values hide large differences between variants. P(conjunction) for gemma3:4b is 1.00, 0.00 and 0.50 on the
   three isomorphs. The CIs resample trials within the variants, so they do not cover the choice of items.
 - Strong position effects: llama3.2:3b chose the first option in 89% of framing trials, gemma3:4b in 75%.
