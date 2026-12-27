@@ -43,4 +43,26 @@ To build the dashboard locally (Node 26): `cd web`, `npm ci`, `npm run dev`, the
 
 ## How I used AI
 
-*Write this yourself at the end. Say what you did and what the coding assistant did, how you checked its work, and one thing it got wrong.*
+**Tools:** 
+Claude Code for writing and checking some parts of the code that I had problem with.
+
+**What AI did**
+- Used for checks and some code improvements
+- Proposed the study design and laid out the options for each
+  methodological decision.
+
+
+**What I did**
+- Made the design decisions, choosing between the alternatives at each step:
+  the counterbalancing scheme, the scoring and parsing rules, how to treat
+  answers given after visible reasoning, and strict pooling.
+- Found the original papers, and the canonical items and human baselines
+  are taken from them and cited by page.
+- Reviewed and merged every pull request.
+- Ran four pilot studies on my own hardware and decided how to respond to
+  what they showed, including the rule that items are revised only for
+  measurement problems, never because a model did or did not show a bias.
+  Proposed the study design and laid out the options for each
+  methodological decision.
+- Drafted the isomorph variants of each task. 
+- Transcribed the canonical problems from the original papers I provided.
