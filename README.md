@@ -29,6 +29,8 @@ Details: [`docs/SPEC.md`](docs/SPEC.md) · related work: [`docs/RELATED_WORK.md`
 
 ## Results
 
+**Report:** [`docs/REPORT.md`](docs/REPORT.md)
+
 **Dashboard:** <https://mikolajkielak.github.io/llm-bias-bench/> (published from `main` by GitHub Actions)
 
 Four models, 100 trials per problem and condition. Full tables with confidence intervals:
