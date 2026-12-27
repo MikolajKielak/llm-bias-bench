@@ -2,8 +2,6 @@
 
 **A small, controlled and fully reproducible benchmark of classic cognitive biases in open language models.**
 
-> 🚧 Work in progress: see [`docs/PROMPTS.md`](docs/PROMPTS.md) for the build plan.
-
 Do language models fall for the same reasoning traps as people, or do they only recognise the famous textbook problems? This project gives six classic paradigms from cognitive psychology to open models running locally, and compares them with the original human data:
 
 - framing
