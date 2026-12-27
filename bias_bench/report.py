@@ -21,7 +21,7 @@ from bias_bench.runner import read_raw
 from bias_bench.tasks import read_yaml
 
 POOLED = "pooled isomorphs"
-HIGH_ESTIMATE = 90  # anchoring: estimates at or above this are counted (the canonical-wording check in PROGRESS.md)
+HIGH_ESTIMATE = 90  # anchoring: estimates at or above this are counted (the pre-specified wording check)
 
 # The two sets of answers every metric is computed on, as decided by Mikołaj after pilot-v3.
 PRIMARY, SECONDARY = "direct", "direct+reasoned"
@@ -398,7 +398,7 @@ def _anchoring_variant(
         samples[name] = index
         if name == "all":
             out["median_estimate"] = {c: stats.from_samples(observed[c], medians[c]).as_dict() for c in anchors}
-            # Mikołaj's pre-specified check (docs/PROGRESS.md): share of valid estimates at or above 90, per condition
+            # Mikołaj's pre-specified check: share of valid estimates at or above 90, per condition
             out["estimates_90_or_above"] = {c: high_estimates(v) for c, v in values.items()}
     return out, samples
 
